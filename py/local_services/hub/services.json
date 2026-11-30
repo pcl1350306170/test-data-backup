@@ -125,12 +125,14 @@
       "id": "audio_tag_editor",
       "name": "音频标签编辑",
       "icon": "🎵",
-      "desc": "MP3/M4A/APE/FLAC/WMA 标签精修/批量套用/JSON歌曲清单按歌匹配/文件名清洗标题/随机封面（原地编辑磁盘文件，非 MP3 仅封面）",
+      "desc": "MP3/M4A/APE/FLAC/WMA 标签精修/批量套用/JSON歌曲清单按歌匹配/文件名清洗标题/随机封面/WAV转MP3/一键从备份还原（原地编辑磁盘文件，非 MP3 仅封面，WAV 需先转码）",
       "path": "D:\\CODE\\Python\\test-data-backup\\py\\local_services\\audio_tag_editor",
       "cmd": ["python", "server.py"],
       "port": 8804,
       "health_path": "/api/ping",
-      "checks": []
+      "checks": [
+        {"type": "exe", "target": "ffmpeg", "label": "ffmpeg 在 PATH（WAV 转 MP3 需要）"}
+      ]
     },
     {
       "id": "video_merger",
@@ -143,6 +145,36 @@
       "health_path": "/api/ping",
       "checks": [
         {"type": "exe", "target": "ffmpeg", "label": "ffmpeg 在 PATH"}
+      ]
+    },
+    {
+      "id": "base_service",
+      "name": "base-service (Java)",
+      "icon": "☕",
+      "desc": "my-blog-api 后端 / general-data 服务，Chrome 插件与多个脚本依赖它，Hub 启动时自动拉起",
+      "path": "D:\\CODE\\Java\\my-blog-api",
+      "cmd": ["java", "-jar", "D:\\CODE\\Java\\my-blog-api\\target\\base-service-3.0.0-SNAPSHOT.jar"],
+      "port": 28019,
+      "health_path": "/doc.html",
+      "autostart": true,
+      "checks": [
+        {"type": "exe", "target": "java", "label": "java 在 PATH"},
+        {"type": "file", "target": "D:\\CODE\\Java\\my-blog-api\\target\\base-service-3.0.0-SNAPSHOT.jar", "label": "jar 已构建（未构建先跑 mvn package）"}
+      ]
+    },
+    {
+      "id": "geeker_service",
+      "name": "geekeradmin (Java)",
+      "icon": "🍍",
+      "desc": "Geeker-Admin-Java 后台服务，Hub 启动时自动拉起",
+      "path": "D:\\CODE\\Java\\Geeker-Admin-Java",
+      "cmd": ["java", "-jar", "D:\\CODE\\Java\\Geeker-Admin-Java\\target\\geekeradmin-0.0.1-SNAPSHOT.jar"],
+      "port": 8880,
+      "health_path": "/",
+      "autostart": true,
+      "checks": [
+        {"type": "exe", "target": "java", "label": "java 在 PATH"},
+        {"type": "file", "target": "D:\\CODE\\Java\\Geeker-Admin-Java\\target\\geekeradmin-0.0.1-SNAPSHOT.jar", "label": "jar 已构建（未构建先跑 mvn package）"}
       ]
     }
   ]

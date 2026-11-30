@@ -6,6 +6,7 @@
 - 状态三态：Hub 启动中 / 外部占用（手动启动，Hub 不提供停止）/ 已停止
 - 启动绕过 start.bat 的 pause：直接执行注册表里的 cmd，日志落盘 hub/logs/
 - 停止 taskkill /F /T 杀进程树（覆盖 uvicorn 派生的 conda worker 子进程）
+- autostart: true 的服务在 Hub 启动后自动拉起（如 Java 后端）；进程脱离 Hub 控制台，关 Hub 不影响其存活
 """
 import asyncio
 import json
@@ -18,6 +19,7 @@ import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -39,7 +41,16 @@ _PROBE_POOL = ThreadPoolExecutor(max_workers=8)
 _DETACHED = (subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
              if sys.platform == "win32" else 0)
 
-app = FastAPI(title="Local Service Hub")
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    # 后台拉起 autostart 服务，不阻塞 Hub 绑定端口
+    asyncio.create_task(_autostart_services())
+    yield
+    # 退出时不回收已拉起的服务：Java 后端被多个外部工具依赖，需独立存活
+
+
+app = FastAPI(title="Local Service Hub", lifespan=_lifespan)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
@@ -354,6 +365,31 @@ async def start_service(sid: str, force: bool = False):
 
     pid = await loop.run_in_executor(_PROBE_POOL, _do_start)
     return {"ok": True, "pid": pid}
+
+
+async def _autostart_services():
+    """Hub 启动后拉起注册表里 autostart=true 的服务（如 Java 后端）。
+
+    复用 start_service 的端口占用判定、依赖预检、日志落盘与状态登记，
+    不另起一套启动路径。预检不通过只跳过并打印原因，不阻断 Hub 启动。
+    """
+    for svc in load_registry():
+        if not svc.get("autostart"):
+            continue
+        sid = svc["id"]
+        try:
+            r = await start_service(sid)
+        except HTTPException as e:
+            print("  [autostart] 跳过 %s：%s" % (sid, e.detail))
+            continue
+        except Exception as e:
+            print("  [autostart] 启动 %s 异常：%s: %s" % (sid, type(e).__name__, e))
+            continue
+        if not r.get("ok"):
+            bad = "、".join(c["label"] for c in r.get("checks", []) if not c["ok"])
+            print("  [autostart] 跳过 %s：预检未通过（%s）" % (sid, bad or "见预检项"))
+            continue
+        print("  [autostart] 已拉起 %s → pid %s，端口 %d" % (sid, r["pid"], svc["port"]))
 
 
 @app.post("/api/services/{sid}/claim")

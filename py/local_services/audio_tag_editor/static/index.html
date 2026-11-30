@@ -30,6 +30,8 @@
                 <div class="row">
                     <input type="text" class="grow" data-cfg="input_dir" placeholder="填写本机音频目录路径，如 D:\AUDIO\mp3">
                     <button id="btn-refresh">刷新列表</button>
+                    <button id="btn-wav2mp3">WAV 转 MP3</button>
+                    <button id="btn-restore" class="warn">从备份还原</button>
                     <button id="btn-cleanup" class="warn">清理备份</button>
                 </div>
             </div>
@@ -195,7 +197,7 @@
                 <div id="manifest-preview" class="manifest-preview muted small"></div>
                 <div class="row">
                     <button id="btn-manifest-start" class="primary">按清单批量套用</button>
-                    <span class="muted small">匹配规则：文件名（去序号/分隔符容错）→ 歌名+歌手 → 清洗标题唯一回退；未匹配项不修改</span>
+                    <span class="muted small">匹配规则：文件名精确 → 文件名容错 → 歌名+歌手正反序 → 清洗标题唯一回退；未匹配项不修改</span>
                 </div>
             </div>
         </section>

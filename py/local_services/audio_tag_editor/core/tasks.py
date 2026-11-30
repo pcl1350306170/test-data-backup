@@ -4,6 +4,7 @@
 迁移自旧 GUI 的 queue + 线程模型：工作线程只写状态字典，不碰任何界面；
 前端通过 GET /api/task 轮询 logs/progress/state。
 """
+import shutil
 import threading
 import time
 from pathlib import Path
@@ -246,3 +247,118 @@ def run_manifest(tm, cfg, pairs, rename):
     except Exception as e:
         tm.finish("error", message="任务异常：%s" % e)
         logger.exception("JSON 清单套用异常")
+
+
+def _free_path(dst):
+    """目标已存在时追加 (1)(2) 序号，避免覆盖暂存文件"""
+    if not dst.exists():
+        return dst
+    i = 1
+    while True:
+        cand = dst.parent / ("%s(%d)%s" % (dst.stem, i, dst.suffix))
+        if not cand.exists():
+            return cand
+        i += 1
+
+
+def run_convert(tm, dir_str, files, quality="v0"):
+    """WAV 批量转 MP3：逐个转码成功后删除原 wav，失败的保留原件不中断"""
+    try:
+        d = Path(dir_str)
+        total = len(files)
+        if total == 0:
+            tm.finish("empty", message="目录下没有 .wav 文件:\n%s" % d)
+            return
+        label = (engine.CONVERT_QUALITY.get(quality) or engine.CONVERT_QUALITY["v0"])[1]
+        tm.log("=" * 60)
+        tm.log("WAV 转 MP3: %s（%d 个文件）" % (d, total))
+        tm.log("码率: %s | 原 wav: 转码成功后删除" % label)
+        tm.log("=" * 60)
+
+        done = failed = 0
+        failed_list = []
+        start_ts = time.time()
+        for idx, path in enumerate(files, start=1):
+            src = Path(path)
+            if tm.stopped():
+                tm.finish("stopped", message="已在第 %d/%d 个后停止" % (idx - 1, total),
+                          done=done, failed=failed, dir=str(d))
+                return
+            tm.progress(idx, total)
+            try:
+                dst, notes = engine.convert_wav_to_mp3(src, quality)
+                done += 1
+                tm.log("[%d/%d] 完成: %s  (%s)" % (idx, total, dst.name, "；".join(notes)))
+                logger.info("WAV 转码完成: %s", dst)
+            except Exception as e:
+                failed += 1
+                brief = engine._short_err(e)
+                failed_list.append((src.name, brief))
+                tm.log("      [警告] 已跳过（原 wav 保留）: %s\n             原因: %s" % (src.name, brief))
+                logger.error("WAV 转码失败 %s: %s", src.name, brief)
+
+        elapsed = time.time() - start_ts
+        for note in engine.write_fail_list(d, failed_list):
+            tm.log(note)
+        tm.finish("done", done=done, failed=failed, elapsed=elapsed, dir=str(d))
+    except Exception as e:
+        tm.finish("error", message="任务异常：%s" % e)
+        logger.exception("WAV 转码异常")
+
+
+def run_restore(tm, plan):
+    """从备份还原：先把上次改名产生的文件移入暂存子目录，再把备份原件按原名写回"""
+    try:
+        d = Path(plan["dir"])
+        bak_files = sorted(p for p in Path(plan["backup_dir"]).iterdir() if p.is_file())
+        trash = Path(plan["trash_dir"])
+        orphans = plan["orphan_names"]
+        total = len(bak_files) + len(orphans)
+        tm.log("=" * 60)
+        tm.log("从备份还原: %s" % d)
+        tm.log("备份原件: %d 个 | 待移走的改名文件: %d 个（移入 %s，不删除）" % (
+            len(bak_files), len(orphans), trash.name))
+        tm.log("=" * 60)
+
+        done = failed = moved = 0
+        start_ts = time.time()
+        if orphans:
+            trash.mkdir(parents=True, exist_ok=True)
+        for i, name in enumerate(orphans, start=1):
+            if tm.stopped():
+                tm.finish("stopped", message="已在处理第 %d/%d 项后停止，尚未写回备份" % (i, total),
+                          done=done, failed=failed, dir=str(d))
+                return
+            tm.progress(i, total)
+            src = d / name
+            try:
+                if src.is_file():
+                    shutil.move(str(src), str(_free_path(trash / name)))
+                    moved += 1
+                    tm.log("[%d/%d] 移入暂存: %s" % (i, total, name))
+            except Exception as e:
+                failed += 1
+                tm.log("      [警告] 移走失败: %s  原因: %s" % (name, engine._short_err(e)))
+
+        for j, bp in enumerate(bak_files, start=1):
+            if tm.stopped():
+                tm.finish("stopped", message="已在还原第 %d/%d 个后停止" % (j - 1, len(bak_files)),
+                          done=done, failed=failed, dir=str(d))
+                return
+            k = len(orphans) + j
+            tm.progress(k, total)
+            try:
+                shutil.copy2(str(bp), str(d / bp.name))
+                done += 1
+                tm.log("[%d/%d] 已还原: %s" % (k, total, bp.name))
+            except Exception as e:
+                failed += 1
+                tm.log("      [警告] 还原失败: %s  原因: %s" % (bp.name, engine._short_err(e)))
+
+        elapsed = time.time() - start_ts
+        tm.finish("done", done=done, failed=failed, elapsed=elapsed, dir=str(d),
+                  message="还原 %d 个，移走改名文件 %d 个" % (done, moved))
+        logger.info("从备份还原完成: %s（%d 个）", d, done)
+    except Exception as e:
+        tm.finish("error", message="任务异常：%s" % e)
+        logger.exception("从备份还原异常")

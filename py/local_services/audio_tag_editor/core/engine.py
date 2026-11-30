@@ -8,9 +8,14 @@ import os
 import random
 import re
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 from .formats import get_adapter, SUPPORTED_EXTS, UnsupportedFormat  # noqa: F401
+
+# Windows 下调用 ffmpeg 不弹黑窗
+_NO_WINDOW = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 
 # ---------- 可选依赖：zhconv（繁转简，标题清洗用） ----------
 try:
@@ -20,9 +25,10 @@ except Exception:
     zhconv = None
     HAVE_ZHCONV = False
 
-# 备份子目录名 / 失败清单文件名
+# 备份子目录名 / 失败清单文件名 / 还原暂存子目录名（在备份目录内）
 BACKUP_SUBDIR = "_backup_标签编辑"
 FAIL_LIST_NAME = "标签编辑失败清单.txt"
+RESTORE_TRASH_SUBDIR = "_还原暂存"
 
 # 头像目录扫描的图片扩展名
 IMAGE_EXTS = {".jpg", ".jpeg", ".png"}
@@ -190,6 +196,105 @@ def cleanup_backups(input_dir):
     return count, str(bak_dir)
 
 
+def scan_restore(input_dir):
+    """还原计划（只读扫描）：备份原件清单 + 主目录中不在备份清单里的改名产物
+    :return: dict(dir/backup_dir/backup_count/trash_dir/restore_names/orphan_names)
+    :raises FileNotFoundError: 备份目录不存在时抛出
+    """
+    d = Path(input_dir)
+    bak_dir = d / BACKUP_SUBDIR
+    if not bak_dir.is_dir():
+        raise FileNotFoundError("备份目录不存在: %s" % bak_dir)
+    bak = sorted(p for p in bak_dir.iterdir() if p.is_file())
+    bak_names = {p.name.lower() for p in bak}
+    orphans = [p for p in list_audio_files(d) if p.name.lower() not in bak_names]
+    return {"dir": str(d), "backup_dir": str(bak_dir), "backup_count": len(bak),
+            "cur_count": len(list_audio_files(d)),
+            "trash_dir": str(bak_dir / RESTORE_TRASH_SUBDIR),
+            "restore_names": [p.name for p in bak],
+            "orphan_names": [p.name for p in orphans]}
+
+
+# ---------- WAV 转 MP3（服务不直接编辑 WAV，先转格式再套标签） ----------
+
+WAV_EXT = ".wav"
+
+# 转码档位：lame VBR V0 / CBR 320k / CBR 192k
+CONVERT_QUALITY = {
+    "v0": (["-codec:a", "libmp3lame", "-q:a", "0"], "VBR V0（约 245kbps）"),
+    "320": (["-codec:a", "libmp3lame", "-b:a", "320k"], "CBR 320kbps"),
+    "192": (["-codec:a", "libmp3lame", "-b:a", "192k"], "CBR 192kbps"),
+}
+
+
+def find_ffmpeg():
+    """ffmpeg 可执行文件路径；不在 PATH 返回 None"""
+    return shutil.which("ffmpeg")
+
+
+def list_wav_files(directory):
+    """目录顶层的 .wav 文件（按名排序）；目录无效返回空列表"""
+    try:
+        d = Path(directory)
+        if not d.is_dir():
+            return []
+        return sorted(p for p in d.iterdir()
+                      if p.is_file() and p.suffix.lower() == WAV_EXT)
+    except Exception:
+        return []
+
+
+def mp3_target_for(src):
+    """目标 mp3 路径；同名已存在时追加 (2)(3) 后缀，绝不覆盖现有文件"""
+    src = Path(src)
+    dst = src.parent / (src.stem + ".mp3")
+    i = 2
+    while dst.exists():
+        dst = src.parent / ("%s (%d).mp3" % (src.stem, i))
+        i += 1
+    return dst
+
+
+def convert_wav_to_mp3(src, quality="v0", delete_source=True):
+    """单个 wav 转 mp3：先写 .conv.mp3 再改名落盘，校验通过后才删原件
+    :return: (最终 mp3 Path, 提示语列表)
+    :raises RuntimeError: ffmpeg 缺失 / 转码失败 / 产物校验不通过（此时原 wav 保留）
+    """
+    src = Path(src)
+    ff = find_ffmpeg()
+    if not ff:
+        raise RuntimeError("ffmpeg 不在 PATH 中，无法转码")
+    if src.suffix.lower() != WAV_EXT:
+        raise RuntimeError("不是 wav 文件：%s" % src.name)
+    args = CONVERT_QUALITY.get(quality) or CONVERT_QUALITY["v0"]
+    tmp = src.parent / (src.stem + ".conv.mp3")
+    cmd = [ff, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
+           "-i", str(src), "-vn"] + args[0] + [str(tmp)]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace",
+                              creationflags=_NO_WINDOW)
+        if proc.returncode != 0 or not tmp.is_file() or tmp.stat().st_size < 1024:
+            reason = (proc.stderr or "").strip().splitlines()
+            raise RuntimeError("转码失败：%s" % (reason[-1] if reason else "产物为空或不存在"))
+        dst = mp3_target_for(src)
+        os.replace(str(tmp), str(dst))
+    finally:
+        if tmp.exists():
+            try:
+                os.unlink(str(tmp))
+            except OSError:
+                pass
+    notes = ["已转码: %s" % dst.name]
+    if delete_source:
+        try:
+            src.unlink()
+            notes.append("已删除原 wav")
+        except OSError as e:
+            notes.append("原 wav 未能删除（请手动处理）: %s" % e.strerror)
+    return dst, notes
+
+
 def validate_images(cfg, mode="batch"):
     """图片配置校验；返回 (标题, 消息, 级别) 或 None。精修只校验随机头像目录"""
     if mode == "fine":
@@ -302,7 +407,9 @@ def _entry_field(entry, *names):
 
 
 def match_manifest(files, entries, t2s=True, filter_words=""):
-    """音频文件与 JSON 条目匹配：
+    """音频文件与 JSON 条目匹配（按置信度从高到低）：
+      0) 条目 file 与磁盘文件名（含扩展名，大小写不敏感）完全一致——最高置信，
+         同名不同后缀（x.mp3 / x.wav）也能各自命中
       1) 文件名(去扩展名)归一化 == 条目 file/title/artist 组合键
       2) 条目仅 title+artist 时兼容 “歌名 - 歌手” 与 “歌手 - 歌名” 两种文件名
       3) 回退：文件名清洗后标题唯一命中条目 title
@@ -323,17 +430,25 @@ def match_manifest(files, entries, t2s=True, filter_words=""):
         return [k for k in dict.fromkeys(keys) if k]
 
     by_key = {}
+    by_exact = {}       # file 原文(小写) -> 条目下标：同名不同后缀靠它区分
     for i, e in enumerate(entries):
         for k in keys_for(e):
             by_key.setdefault(k, i)
+        f = _entry_field(e, "file", "name", "文件名", "filename")
+        if f:
+            by_exact.setdefault(f.lower(), i)
 
     used = set()        # 已被直接命中占用的条目（防一个条目被多个文件名抢）
     consumed = set()    # 任何进入 pairs 的条目（含弱匹配，用于未命中统计）
     pairs = []
     um_files = []
     for p in files:
-        nk = manifest_normalize(p.name)
-        i = by_key.get(nk)
+        # 先按 file 原文（含扩展名）精确命中；抄错空格/标点再走归一化容错
+        i = by_exact.get(p.name.lower())
+        if i is not None and i in used:
+            i = None
+        if i is None:
+            i = by_key.get(manifest_normalize(p.name))
         weak = False
         if i is None:
             # 回退：文件名清洗后标题唯一命中条目 title（低置信，不占用条目）

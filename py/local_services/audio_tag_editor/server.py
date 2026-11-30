@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """音频标签编辑 Web 服务（FastAPI）
 
-迁移自 MP3信息编辑.pyw：单文件精修 / 多文件精修 / 批量处理 / JSON 清单套用 / 随机头像 / 清理备份。
+迁移自 MP3信息编辑.pyw：单文件精修 / 多文件精修 / 批量处理 / JSON 清单套用 / WAV 转 MP3 / 从备份还原 / 随机头像 / 清理备份。
 引擎按格式适配器分层（MP3 / M4A / APE / FLAC / WMA）。本机原地编辑磁盘文件，
 路径手动填写；进度通过 GET /api/task 轮询。
 """
@@ -23,7 +23,7 @@ from core import engine, formats                     # noqa: E402
 from core.config import (load_config, save_config, DEFAULT_CONFIG,  # noqa: E402
                          TUTORIAL, logger, CONFIG_PATH)
 from core.tasks import (TaskManager, run_batch, run_fine,  # noqa: E402
-                        run_manifest)
+                        run_manifest, run_restore, run_convert)
 
 try:
     import mutagen
@@ -354,6 +354,74 @@ async def task_status():
 async def task_stop():
     tm.stop()
     return {"ok": True}
+
+
+# ================== WAV 转 MP3 ==================
+
+@app.get("/api/convert/preview")
+async def convert_preview(dir: str = Query("")):
+    """只读：待转 wav 清单、ffmpeg 可用性、会撞名的目标 mp3"""
+    d = (dir or "").strip() or load_config()["input_dir"]
+    if not d or not Path(d).is_dir():
+        raise HTTPException(400, "音频目录不存在：%s" % (d or "（未填写）"))
+    wavs = engine.list_wav_files(d)
+    conflict = [w.stem + ".mp3" for w in wavs if (Path(d) / (w.stem + ".mp3")).exists()]
+    return {"ok": True, "dir": str(d), "ffmpeg": engine.find_ffmpeg(),
+            "count": len(wavs), "files": [p.name for p in wavs[:200]],
+            "conflict": conflict}
+
+
+@app.post("/api/convert/start")
+async def convert_start(body: dict):
+    d = (body.get("dir") or "").strip() or load_config()["input_dir"]
+    if not d or not Path(d).is_dir():
+        raise HTTPException(400, "请先填写有效的音频目录。")
+    if not engine.find_ffmpeg():
+        raise HTTPException(400, "ffmpeg 不在 PATH 中，无法转码。")
+    quality = (body.get("quality") or "v0").strip()
+    if quality not in engine.CONVERT_QUALITY:
+        raise HTTPException(400, "未知的码率选项：%s" % quality)
+    wavs = engine.list_wav_files(d)
+    if not wavs:
+        raise HTTPException(400, "该目录下没有 .wav 文件。")
+    try:
+        tm.start(run_convert, "convert", d, [str(p) for p in wavs], quality)
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
+    return {"ok": True, "count": len(wavs), "quality": quality}
+
+
+# ================== 从备份还原 ==================
+
+@app.get("/api/restore/preview")
+async def restore_preview(dir: str = Query("")):
+    """只读扫描：备份能恢复多少文件、有多少上次改名的产物待移走"""
+    d = (dir or "").strip() or load_config()["input_dir"]
+    if not d or not Path(d).is_dir():
+        raise HTTPException(400, "音频目录不存在：%s" % (d or "（未填写）"))
+    try:
+        return engine.scan_restore(d)
+    except FileNotFoundError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/restore/start")
+async def restore_start(body: dict):
+    d = (body.get("dir") or "").strip() or load_config()["input_dir"]
+    if not d or not Path(d).is_dir():
+        raise HTTPException(400, "请先填写有效的音频目录。")
+    try:
+        plan = engine.scan_restore(d)
+    except FileNotFoundError as e:
+        raise HTTPException(400, str(e))
+    if not plan["backup_count"]:
+        raise HTTPException(400, "备份目录里没任何文件，无法还原。")
+    try:
+        tm.start(run_restore, "restore", plan)
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
+    return {"ok": True, "backup_count": plan["backup_count"],
+            "orphan_count": len(plan["orphan_names"])}
 
 
 # ================== 备份清理 ==================

@@ -411,7 +411,7 @@ function bindManifest() {
 function setRunning(b) {
     state.running = b;
     ["#btn-batch", "#btn-fine-save", "#btn-fine-load", "#btn-fine-reclean",
-     "#btn-manifest-start", "#btn-manifest-preview"]
+     "#btn-manifest-start", "#btn-manifest-preview", "#btn-restore", "#btn-wav2mp3"]
         .forEach(s => { $(s).disabled = b; });
     $("#btn-stop").disabled = !b;
 }
@@ -456,7 +456,8 @@ async function pollTask() {
         if (st.failed)
             toast("完成（有失败）", "成功 " + st.done + "，失败 " + st.failed + "\n明细见目录的『标签编辑失败清单.txt』", "warning", 7000);
         else
-            toast({ fine: "精修完成", manifest: "清单套用完成" }[mode] || "批量完成",
+            toast({ fine: "精修完成", manifest: "清单套用完成", restore: "还原完成",
+                    convert: "转码完成" }[mode] || "批量完成",
                 "成功 " + st.done + " 个，用时 " + st.elapsed.toFixed(1) + " 秒", "success", 5000);
         refreshFiles();
         if (mode === "fine") loadFine();
@@ -481,6 +482,46 @@ async function stopTask() {
     try { await api("POST", "/api/task/stop"); }
     catch (e) { /* ignore */ }
     $("#status").textContent = "正在停止（等当前文件结束）...";
+}
+
+// ---------- WAV 转 MP3 ----------
+async function convertWavs() {
+    const dir = state.config.input_dir || "";
+    let p;
+    try { p = await api("GET", "/api/convert/preview?dir=" + encodeURIComponent(dir)); }
+    catch (e) { toast("无法转码", e.message, "warning", 6000); return; }
+    if (!p.ffmpeg) { toast("缺少 ffmpeg", "ffmpeg 不在 PATH 中，无法转码", "error", 7000); return; }
+    if (!p.count) { toast("没有文件", "该目录下没有 .wav 文件", "info"); return; }
+    const conflictTip = p.conflict.length
+        ? "\n其中 " + p.conflict.length + " 个已有同名 mp3，会另存为“名称 (2).mp3”：\n"
+          + p.conflict.slice(0, 3).join("、") + (p.conflict.length > 3 ? " …" : "")
+        : "";
+    if (!confirm("将把 " + p.count + " 个 .wav 转成 MP3（VBR V0，约 245kbps），\n"
+        + "转码成功后删除原 .wav 文件（不可恢复）。" + conflictTip
+        + "\n\n转完后可直接走批量 / JSON 清单处理。确定继续吗？")) return;
+    try {
+        await api("POST", "/api/convert/start", { dir });
+        startPolling();
+    } catch (e) { toast("转码失败", e.message, "error", 6000); }
+}
+
+// ---------- 从备份还原 ----------
+async function restoreFromBackup() {
+    const dir = state.config.input_dir || "";
+    let plan;
+    try { plan = await api("GET", "/api/restore/preview?dir=" + encodeURIComponent(dir)); }
+    catch (e) { toast("无法还原", e.message, "warning", 6000); return; }
+    const orphanTip = plan.orphan_names.length
+        ? "\n上次改过名的 " + plan.orphan_names.length + " 个文件会移入备份目录下的「" +
+          plan.trash_dir.split(/[\\/]/).pop() + "」（不删除，可再对照）。"
+        : "\n没有发现改名产生的文件。";
+    if (!confirm("将用备份里的原件覆盖当前 " + plan.backup_count + " 个音频，\n"
+        + "标签与文件名都回到上一次编辑之前。" + orphanTip
+        + "\n\n备份目录保留不动。确定还原吗？")) return;
+    try {
+        await api("POST", "/api/restore/start", { dir });
+        startPolling();
+    } catch (e) { toast("还原失败", e.message, "error", 6000); }
 }
 
 // ---------- 清理备份 ----------
@@ -543,6 +584,8 @@ async function init() {
     bindManifest();
 
     $("#btn-refresh").addEventListener("click", refreshFiles);
+    $("#btn-wav2mp3").addEventListener("click", convertWavs);
+    $("#btn-restore").addEventListener("click", restoreFromBackup);
     $("#btn-cleanup").addEventListener("click", cleanupBackups);
     $("#btn-reload").addEventListener("click", () => { if (state.currentPath) loadFile(state.currentPath); });
     $("#btn-save-current").addEventListener("click", saveCurrent);
