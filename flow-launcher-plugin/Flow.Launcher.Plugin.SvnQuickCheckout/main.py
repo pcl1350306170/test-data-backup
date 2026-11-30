@@ -4,37 +4,31 @@ import json
 import os
 import subprocess
 import sys
-import threading
-import time
 
 from flowlauncher import FlowLauncher
 
 import notify
 from models import SvnDirItem
-from svn_client import SvnBrowser, extract_order_no, svn_info, svn_mkdir, svn_checkout
+from svn_client import SvnBrowser, extract_order_no
 from settings import Settings
 import plugin_log
 
 PLUGIN_DIR = os.path.abspath(os.path.dirname(__file__))
 ICON_PATH = os.path.join("Images", "icon.png")
-# 新建（svn mkdir）二次确认的有效时长（秒）
-_ARM_TTL = 180
 
 
 class SvnQuickCheckout(FlowLauncher):
     """Flow Launcher 插件：快速检索在线 SVN 目录（病房/门诊）
 
-    - 普通浏览行：已检出 → 打开本地目录；未检出 → 复制 SVN URL
-    - 输入带编号（YYYY-NNNN）时置顶一行：编号已存在→回车检出；
-      不存在→回车一次“准备新建”，再回车确认“新建并检出”
-    - 检出/新建在后台线程执行，完成后弹 Windows 通知并打开目录
+    - 普通浏览行：已检出 → 打开本地目录（并复制 SVN 地址）；未检出 → 复制 SVN URL
+    - 输入带编号（YYYY-NNNN）时置顶一行：编号已存在→回车直接检出；
+      不存在→回车后弹出屏幕中央确认窗，点“是”才新建
+    - 检出/新建在脱离式后台子进程执行，完成后弹 Windows 通知并打开目录
     """
 
     def __init__(self):
         self.settings = Settings()
         self.browser = SvnBrowser(cache_seconds=self.settings.cache_seconds)
-        # 待确认新建状态：从磁盘恢复，扛得住 Flow 重启插件进程
-        self._pending_create = plugin_log.load_pending()
         super().__init__()
 
     # ── 查询 ──────────────────────────────────────────────
@@ -105,12 +99,10 @@ class SvnQuickCheckout(FlowLauncher):
         res_json = json.dumps(
             {"type": type_name, **resolution}, ensure_ascii=False
         )
-        key = f"{type_name}|{order_no}"
-        pending = self._get_pending(key)
         plugin_log.log(
-            "order_row: type=%s no=%s exists=%s need_hospital=%s pending=%s"
+            "order_row: type=%s no=%s exists=%s need_hospital=%s"
             % (type_name, order_no, resolution["exists"],
-               resolution.get("need_hospital"), bool(pending))
+               resolution.get("need_hospital"))
         )
 
         if resolution["exists"]:
@@ -122,37 +114,17 @@ class SvnQuickCheckout(FlowLauncher):
                 "JsonRPCAction": {"method": "do_checkout", "parameters": [res_json, "0"]},
             }
 
+        # 不存在：单次回车 → 后台子进程弹出屏幕中央确认窗，点“是”才写服务器
         if resolution["need_hospital"]:
             scope = f"将新建医院目录“{resolution['hospital_name']}”及订单“{resolution['order_name']}”"
         else:
             scope = f"将新建目录“{resolution['order_name']}”"
-
-        if pending:
-            # 二次确认：真正新建并检出
-            return {
-                "Title": f"⚠️ 再次回车确认：新建并检出【{type_name}】{resolution['order_name']}",
-                "SubTitle": f"{scope}（{order_no} 在服务器上不存在）",
-                "IcoPath": ICON_PATH,
-                "JsonRPCAction": {"method": "do_checkout", "parameters": [res_json, "1"]},
-            }
-
-        # 首次回车：仅“准备新建”，不写盘
         return {
             "Title": f"🆕 新建并检出【{type_name}】{resolution['order_name']}",
-            "SubTitle": f"{scope}—回车一次准备，再回车才执行",
+            "SubTitle": f"{scope}—回车后在弹窗中确认才执行",
             "IcoPath": ICON_PATH,
-            "JsonRPCAction": {"method": "arm_create", "parameters": [key, res_json]},
+            "JsonRPCAction": {"method": "do_checkout", "parameters": [res_json, "1"]},
         }
-
-    def _get_pending(self, key: str):
-        item = self._pending_create.get(key)
-        if not item:
-            return None
-        if time.time() > item["expire"]:
-            self._pending_create.pop(key, None)
-            plugin_log.save_pending(self._pending_create)
-            return None
-        return item
 
     def _type_hint_result(self, first_type: str, query: str, has_results: bool) -> dict:
         """未命中类型名时的引导行"""
@@ -256,20 +228,27 @@ class SvnQuickCheckout(FlowLauncher):
         return (0 if item.checked_out else 1, hit, item.rel_path)
 
     def _build_result(self, item: SvnDirItem) -> dict:
-        """构造单条 Flow 结果"""
+        """构造单条 Flow 结果（回车弹出详情窗：复制/检出/打开目录）"""
         mark = " ✔" if item.checked_out else ""
-        status = "已检出，回车打开本地目录" if item.checked_out else "未检出，回车复制 SVN URL"
+        status = (
+            "已检出，回车查看详情（复制/打开/更新）"
+            if item.checked_out
+            else "未检出，回车查看详情（复制/检出）"
+        )
         subtitle = f"{item.type_name}/{item.rel_path}  |  {status}"
-        if item.checked_out:
-            action = {
-                "method": "open_local_dir",
-                "parameters": [item.local_path],
-            }
-        else:
-            action = {
-                "method": "copy_to_clipboard",
-                "parameters": [item.url],
-            }
+        res_json = json.dumps(
+            {
+                "type_name": item.type_name,
+                "rel_path": item.rel_path,
+                "url": item.url,
+                "local_path": item.local_path,
+            },
+            ensure_ascii=False,
+        )
+        action = {
+            "method": "show_detail",
+            "parameters": [res_json],
+        }
 
         contexts = [
             {
@@ -309,7 +288,7 @@ class SvnQuickCheckout(FlowLauncher):
                 },
             })
 
-        return {
+        result = {
             "Title": f"[{item.type_name}] {item.rel_path}{mark}",
             "SubTitle": subtitle,
             "IcoPath": ICON_PATH,
@@ -317,7 +296,10 @@ class SvnQuickCheckout(FlowLauncher):
             "JsonRPCAction": action,
             "ContextData": [item.url, item.local_path],
             "ContextMenu": contexts,
+            # 回车时先静默把 SVN 地址写入剪贴板，再弹出详情窗
+            "copyText": item.url,
         }
+        return result
 
     # ── 动作 ──────────────────────────────────────────────
 
@@ -329,22 +311,35 @@ class SvnQuickCheckout(FlowLauncher):
         else:
             notify.show_toast("❌ 复制失败", f"未能写入剪贴板：{text}")
 
-    # ── 检出 / 新建 ──────────────────────────
+    def show_detail(self, res_json):
+        """启动脱离子进程弹出目录详情窗（复制/检出/打开目录）。
 
-    def arm_create(self, key, res_json):
-        """首次回车：登记“准备新建”，不执行任何写操作"""
+        Flow 插件进程执行完方法就退出，Tkinter 窗口必须跑在独立进程里。
+        """
         try:
-            resolution = json.loads(res_json)
+            item = json.loads(res_json)
         except Exception as e:
-            plugin_log.log("arm_create json failed: %r" % e)
+            plugin_log.log("show_detail json failed: %r" % e)
             return
-        self._pending_create[key] = {"resolution": resolution, "expire": time.time() + _ARM_TTL}
-        plugin_log.save_pending(self._pending_create)
-        plugin_log.log("arm_create: key=%s (未写盘，等待二次确认)" % key)
-        notify.show_toast(
-            "⚠️ 已准备新建（未执行）",
-            f"请重新输入相同内容，会变成确认行，再回车才真正执行：{resolution.get('order_name', '')}",
-        )
+        cfg = self._cfg_for(item.get("type_name", "")) or {}
+        payload = base64.b64encode(json.dumps(
+            {"item": item, "cfg": cfg}, ensure_ascii=False).encode("utf-8")).decode("ascii")
+        ui = os.path.join(PLUGIN_DIR, "detail_ui.py")
+        flags = 0
+        if os.name == "nt":
+            flags = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
+        try:
+            subprocess.Popen(
+                [sys.executable, ui, payload],
+                creationflags=flags,
+                close_fds=True,
+            )
+        except Exception as e:
+            plugin_log.log("show_detail spawn failed: %r" % e)
+            # 弹窗起不来时兜底：至少把 SVN URL 复制走
+            notify.copy_to_clipboard(item.get("url", ""))
+
+    # ── 检出 / 新建 ──────────────────────────
 
     def do_checkout(self, res_json, need_create):
         """启动脱离式子进程执行（可选新建）+ 检出。
