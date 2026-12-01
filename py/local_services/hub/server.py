@@ -3,12 +3,14 @@
 
 - 端口 8700，绑定 0.0.0.0（局域网可见，暂不加口令）
 - 服务注册表 services.json（新增服务只需加一条配置，无需改代码）
-- 状态三态：Hub 启动中 / 外部占用（手动启动，Hub 不提供停止）/ 已停止
+- 状态四态：Hub 启动中 / 外部占用（手动启动，Hub 不提供停止）/ 无响应（端口在但不应答，可强制重启）/ 已停止
+- 启动后校验进程存活与端口就绪，失败则回滚状态记录；停止时按端口补杀残留占用者
 - 启动绕过 start.bat 的 pause：直接执行注册表里的 cmd，日志落盘 hub/logs/
 - 停止 taskkill /F /T 杀进程树（覆盖 uvicorn 派生的 conda worker 子进程）
 - autostart: true 的服务在 Hub 启动后自动拉起（如 Java 后端）；进程脱离 Hub 控制台，关 Hub 不影响其存活
 """
 import asyncio
+import glob
 import json
 import os
 import shutil
@@ -37,9 +39,14 @@ STATIC_DIR = os.path.join(BASE_DIR, "static")
 HUB_PORT = 8700
 LOG_KEEP_PER_SERVICE = 10
 _PROBE_POOL = ThreadPoolExecutor(max_workers=8)
+_BUILDING = set()          # 正在打包的服务 id，防重复触发
 
 _DETACHED = (subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
              if sys.platform == "win32" else 0)
+# 打包是同步等待：不能用 DETACHED_PROCESS——实测它会让 .cmd（mvn/mvnw）的
+# 输出重定向变成 0 字节，日志全空；java.exe 不受影响，故保留 _DETACHED 给后者。
+_SYNC_FLAGS = (subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
+               if sys.platform == "win32" else 0)
 
 
 @asynccontextmanager
@@ -86,9 +93,13 @@ def _find(sid: str) -> dict:
 
 # ── 探测 ─────────────────────────────────────────────
 
-def port_open(port: int, host: str = "127.0.0.1") -> bool:
+PROBE_TIMEOUT = 1.5      # TCP 连接超时：0.5s 会把"慢但仍活着"的服务误判成未运行
+START_WAIT_SEC = 10.0    # 启动后等端口就绪的上限（Java 冷启动约 4~6s）
+
+
+def port_open(port: int, host: str = "127.0.0.1", timeout: float = None) -> bool:
     try:
-        with socket.create_connection((host, port), timeout=0.5):
+        with socket.create_connection((host, port), timeout=timeout or PROBE_TIMEOUT):
             return True
     except OSError:
         return False
@@ -132,6 +143,33 @@ def port_pid(port: int):
     return None
 
 
+def listening_map() -> dict:
+    """一次 netstat 得到 {端口: PID}。
+
+    比逐个 TCP 连接可靠：进程卡死时连接会超时，但内核里 LISTENING 还在，
+    据此才能区分"真的没起来"与"端口被占但服务不应答"。
+    """
+    result = {}
+    try:
+        out = subprocess.run(["netstat", "-ano"], capture_output=True,
+                             encoding="gbk", errors="replace",
+                             creationflags=_SYNC_FLAGS).stdout or ""
+    except Exception:
+        return result
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) < 5 or parts[0].upper() != "TCP" or parts[3].upper() != "LISTENING":
+            continue
+        addr = parts[1]
+        if ":" not in addr:
+            continue
+        try:
+            result.setdefault(int(addr.rsplit(":", 1)[1]), int(parts[4]))
+        except ValueError:
+            continue
+    return result
+
+
 def proc_cmdline(pid: int) -> str:
     """查进程命令行，供接管时人工确认。"""
     try:
@@ -144,13 +182,26 @@ def proc_cmdline(pid: int) -> str:
         return ""
 
 
-def _probe(svc: dict) -> str:
-    """返回 running | unresponsive | external | stopped"""
-    if not port_open(svc["port"]):
-        return "stopped"
+def _probe(svc: dict, listeners: dict = None) -> str:
+    """返回 running | unresponsive | external | stopped
+
+    listeners: 批量探测时共用的 {端口: PID}，避免每个服务各跑一次 netstat。
+    """
+    port = svc["port"]
+    if listeners:
+        if port not in listeners:
+            return "stopped"
+        if not port_open(port):
+            # 端口在 LISTENING 但连不上：进程卡死/半死，需强制重启
+            return "unresponsive"
+    else:
+        # netstat 不可用（极少见）：退化为 TCP 探测，至少不会把所有服务误判成未运行；
+        # 代价是此时识别不出"端口在但不应答"的半死状态。
+        if not port_open(port):
+            return "stopped"
     rec = load_state().get(svc["id"])
     if rec:
-        return "running" if http_alive(svc["port"], svc.get("health_path", "/"),
+        return "running" if http_alive(port, svc.get("health_path", "/"),
                                        scheme=svc.get("scheme", "http")) \
             else "unresponsive"
     return "external"
@@ -160,6 +211,10 @@ def _probe(svc: dict) -> str:
 
 def _log_path(sid: str) -> str:
     return os.path.join(LOGS_DIR, "%s.log" % sid)
+
+
+def _build_log_path(sid: str) -> str:
+    return os.path.join(LOGS_DIR, "%s.build.log" % sid)
 
 
 def _rotate_logs(sid: str):
@@ -182,8 +237,8 @@ def _rotate_logs(sid: str):
             pass
 
 
-def _tail_log(sid: str, lines: int = 200) -> str:
-    path = _log_path(sid)
+def _tail_log(sid: str, lines: int = 200, kind: str = "run") -> str:
+    path = _build_log_path(sid) if kind == "build" else _log_path(sid)
     if not os.path.isfile(path):
         return ""
     with open(path, "rb") as f:
@@ -192,6 +247,33 @@ def _tail_log(sid: str, lines: int = 200) -> str:
         f.seek(max(0, size - 64 * 1024))
         data = f.read().decode("utf-8", errors="replace")
     return "\n".join(data.splitlines()[-lines:])
+
+
+# ── 业务 jar 解析（cmd 里的 {jar} 占位） ─────────
+
+def _is_biz_jar(path: str) -> bool:
+    name = os.path.basename(path).lower()
+    if not name.endswith(".jar"):
+        return False
+    return not (name.startswith("original-") or "-sources" in name or "-javadoc" in name)
+
+
+def _newest_jar(svc: dict):
+    """取 jar_dir 下最新的业务 jar；pom 升版本导致文件名变化时无需改配置。"""
+    jd = svc.get("jar_dir") or "target"
+    if not os.path.isabs(jd):
+        jd = os.path.join(svc["path"], jd)
+    best, best_mtime = None, -1.0
+    for p in glob.glob(os.path.join(jd, "*.jar")):
+        if not _is_biz_jar(p):
+            continue
+        try:
+            mt = os.path.getmtime(p)
+        except OSError:
+            continue
+        if mt > best_mtime:
+            best, best_mtime = p, mt
+    return best
 
 
 # ── 依赖预检 ───────────────────────────────────
@@ -232,6 +314,14 @@ def _run_checks(svc: dict) -> list:
         elif ctype == "dir":
             item["ok"] = bool(target) and os.path.isdir(target)
             item["detail"] = target or "(空)"
+        elif ctype == "glob":
+            # 相对路径按服务目录解析；排除 original-/sources/javadoc，与取 jar 的口径一致
+            pattern = target or ""
+            if pattern and not os.path.isabs(pattern):
+                pattern = os.path.join(svc["path"], pattern.replace("/", os.sep))
+            hits = [p for p in glob.glob(pattern) if _is_biz_jar(p)] if pattern else []
+            item["ok"] = bool(hits)
+            item["detail"] = os.path.basename(hits[0]) if hits else "无匹配: %s" % (pattern or "(空)")
         elif ctype == "url":
             try:
                 urllib.request.urlopen(target, timeout=2)
@@ -303,12 +393,14 @@ async def services_status():
     reg = load_registry()
     state = load_state()
     loop = asyncio.get_event_loop()
+    listeners = await loop.run_in_executor(_PROBE_POOL, listening_map)
     results = await asyncio.gather(*[
-        loop.run_in_executor(_PROBE_POOL, lambda s=svc: _probe(s)) for svc in reg])
+        loop.run_in_executor(_PROBE_POOL, lambda s=svc: _probe(s, listeners)) for svc in reg])
     out = []
     for svc, st in zip(reg, results):
         rec = state.get(svc["id"]) or {}
         alive = st in ("running", "unresponsive")
+        owner = listeners.get(svc["port"], 0)
         out.append({
             "id": svc["id"],
             "name": svc["name"],
@@ -319,9 +411,14 @@ async def services_status():
             "path": svc["path"],
             "status": st,
             "started_at": rec.get("started_at", "") if alive else "",
-            "pid": rec.get("pid", 0) if alive else 0,
+            # 以端口真实占用者为准：记录里的 pid 可能是启动即退出留下的死 pid
+            "pid": owner or (rec.get("pid", 0) if alive else 0),
+            "owner_pid": owner,
             "claimed": bool(rec.get("claimed")) if alive else False,
             "cmdline": rec.get("cmdline", "") if alive else "",
+            "has_build": bool(svc.get("build")),
+            "build_label": (svc.get("build") or {}).get("label", "打包"),
+            "building": svc["id"] in _BUILDING,
         })
     return {"services": out}
 
@@ -330,8 +427,12 @@ async def services_status():
 async def start_service(sid: str, force: bool = False):
     svc = _find(sid)
     loop = asyncio.get_event_loop()
-    if await loop.run_in_executor(_PROBE_POOL, port_open, svc["port"]):
-        raise HTTPException(409, "端口 %d 已被占用，无需重复启动" % svc["port"])
+    # 用 netstat 判占用，而不是 TCP 连接：进程卡死时连接会超时，被误判成
+    # "端口空闲"后就会再起一个实例去撞 10048 绑定失败，状态从此错乱。
+    owner = (await loop.run_in_executor(_PROBE_POOL, listening_map)).get(svc["port"])
+    if owner:
+        raise HTTPException(409, "端口 %d 已被 PID %s 占用；若界面显示未运行，点「强制重启」清理后重试"
+                            % (svc["port"], owner))
 
     checks = await loop.run_in_executor(_PROBE_POOL, _run_checks, svc)
     if not force and checks and not all(c["ok"] for c in checks):
@@ -351,6 +452,13 @@ async def start_service(sid: str, force: bool = False):
         if os.path.isfile(pythonw):
             cmd[0] = pythonw
 
+    # {jar} 占位：取 jar_dir 下最新的业务 jar，pom 升版本后无需改配置
+    if any("{jar}" in a for a in cmd):
+        jar = _newest_jar(svc)
+        if not jar:
+            raise HTTPException(500, "%s 下没有可用 jar，请先点打包" % (svc.get("jar_dir") or "target"))
+        cmd = [a.replace("{jar}", jar) for a in cmd]
+
     def _do_start():
         _ensure_deps(svc)
         logf = open(_log_path(sid), "ab")
@@ -361,10 +469,33 @@ async def start_service(sid: str, force: bool = False):
         state[sid] = {"pid": proc.pid,
                       "started_at": time.strftime("%Y-%m-%d %H:%M:%S")}
         save_state(state)
-        return proc.pid
 
-    pid = await loop.run_in_executor(_PROBE_POOL, _do_start)
-    return {"ok": True, "pid": pid}
+        # 启动后校验：进程必须活下来，端口必须在限期内就绪。
+        # 否则（如 bind 失败 10048 启动即退）回滚记录，避免把死 pid
+        # 留在 state 里，导致界面状态长期错乱、停止又杀不到人。
+        wait = float(svc.get("start_wait_sec", START_WAIT_SEC))
+        deadline = time.time() + wait
+        while time.time() < deadline:
+            rc = proc.poll()
+            if rc is not None:
+                st = load_state()
+                st.pop(sid, None)
+                save_state(st)
+                return {"ok": False, "pid": proc.pid,
+                        "detail": "进程启动即退出（退出码 %s），多为端口被占用或配置错误，详见日志" % rc}
+            if port_open(svc["port"], timeout=0.5):
+                return {"ok": True, "pid": proc.pid}
+            time.sleep(0.4)
+        return {"ok": True, "pid": proc.pid,
+                "warning": "已拉起但 %d 秒内端口未就绪，可能仍在启动中" % int(wait)}
+
+    res = await loop.run_in_executor(_PROBE_POOL, _do_start)
+    if not res.get("ok"):
+        raise HTTPException(500, res.get("detail") or "启动失败")
+    out = {"ok": True, "pid": res["pid"]}
+    if res.get("warning"):
+        out["warning"] = res["warning"]
+    return out
 
 
 async def _autostart_services():
@@ -436,23 +567,159 @@ async def stop_service(sid: str):
     state = load_state()
     rec = state.get(sid)
     if not rec:
-        raise HTTPException(409, "该服务不是 Hub 启动的，无法停止（可手动关闭其窗口）")
-    pid = rec.get("pid")
+        raise HTTPException(409, "该服务不是 Hub 启动的，无法停止；若端口被占用，请点「强制重启」")
+    rec_pid = rec.get("pid")
 
     def _kill():
-        subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)],
-                       capture_output=True, creationflags=_DETACHED)
+        killed = []
+        if rec_pid:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(rec_pid)],
+                           capture_output=True, creationflags=_DETACHED)
+            killed.append(rec_pid)
+        # 兜底：记录里的 pid 已失效（启动即退/被外部杀）时，端口可能仍被
+        # 另一个实例占着，按端口反查真实占用者补杀，否则会“点了停止还在跑”。
+        time.sleep(0.3)
+        owner = listening_map().get(svc["port"])
+        if owner and owner != rec_pid:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(owner)],
+                           capture_output=True, creationflags=_DETACHED)
+            killed.append(owner)
+        return killed
 
-    await asyncio.get_event_loop().run_in_executor(_PROBE_POOL, _kill)
+    killed = await asyncio.get_event_loop().run_in_executor(_PROBE_POOL, _kill)
     state.pop(sid, None)
     save_state(state)
-    return {"ok": True}
+    return {"ok": True, "killed": killed}
+
+
+@app.post("/api/services/{sid}/restart")
+async def restart_service(sid: str):
+    """强制重启：按端口反查真实占用者杀掉，清状态记录后再启动。
+
+    用于端口被卡死/半死进程占着、普通启动被 409 挡住的自愈场景。
+    """
+    svc = _find(sid)
+    loop = asyncio.get_event_loop()
+
+    def _kill_owner():
+        owner = listening_map().get(svc["port"])
+        if owner:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(owner)],
+                           capture_output=True, creationflags=_DETACHED)
+        return owner
+
+    owner = await loop.run_in_executor(_PROBE_POOL, _kill_owner)
+    # 用 netstat 等端口真正释放：半死进程连不上但仍在 LISTENING，
+    # 只看 TCP 连接会误判为已释放，后面又撞 10048。
+    for _ in range(30):
+        left = await loop.run_in_executor(_PROBE_POOL, listening_map)
+        if svc["port"] not in left:
+            break
+        await asyncio.sleep(0.4)
+
+    state = load_state()
+    state.pop(sid, None)
+    save_state(state)
+
+    r = await start_service(sid, force=True)
+    out = {"ok": True, "killed": owner, "pid": r.get("pid")}
+    if r.get("warning"):
+        out["warning"] = r["warning"]
+    return out
 
 
 @app.get("/api/services/{sid}/log")
-async def service_log(sid: str, tail: int = 200):
+async def service_log(sid: str, tail: int = 200, kind: str = "run"):
     _find(sid)
-    return {"text": _tail_log(sid, tail)}
+    return {"text": _tail_log(sid, tail, kind)}
+
+
+def _run_build(svc: dict, spec: dict):
+    """同步执行打包，返回 (是否成功, 说明)。
+
+    mvn / mvnw 实为 .cmd 批处理，Popen 列表形式若不解析成完整路径会报 WinError 2；
+    Maven 在 Windows 输出 GBK，故先落盘字节再择编码转 UTF-8，避免日志乱码。
+    """
+    cmd = list(spec.get("cmd") or [])
+    if not cmd:
+        return False, "build.cmd 未配置"
+    exe = cmd[0]
+    wrapper = os.path.join(svc["path"], exe + ".cmd")
+    if os.path.isfile(wrapper):
+        exe = wrapper
+    else:
+        found = shutil.which(exe)
+        if not found:
+            return False, "找不到 %s（请确认已安装并加入 PATH）" % cmd[0]
+        exe = found
+    cmd[0] = exe
+
+    os.makedirs(LOGS_DIR, exist_ok=True)
+    raw_path = os.path.join(LOGS_DIR, "_%s.build.raw" % svc["id"])
+    with open(raw_path, "wb") as f:
+        proc = subprocess.run(cmd, cwd=svc["path"], stdin=subprocess.DEVNULL,
+                              stdout=f, stderr=subprocess.STDOUT,
+                              creationflags=_SYNC_FLAGS)
+    try:
+        with open(raw_path, "rb") as f:
+            data = f.read()
+        text = None
+        for enc in ("utf-8", "gbk"):
+            try:
+                text = data.decode(enc)
+                break
+            except UnicodeDecodeError:
+                continue
+        if text is None:
+            text = data.decode("utf-8", errors="replace")
+        with open(_build_log_path(svc["id"]), "w", encoding="utf-8") as f:
+            f.write(text)
+    finally:
+        try:
+            os.unlink(raw_path)
+        except OSError:
+            pass
+    return proc.returncode == 0, "退出码 %d（%s）" % (proc.returncode, os.path.basename(exe))
+
+
+@app.post("/api/services/{sid}/build")
+async def build_service(sid: str):
+    """打包并重启：停止 → 执行 build.cmd → 成功后重新启动。
+
+    打包失败时不自动重启（保留旧 jar 供人工判断），错误与日志一并返回。
+    """
+    svc = _find(sid)
+    spec = svc.get("build")
+    if not spec:
+        raise HTTPException(400, "该服务未配置 build")
+    if sid in _BUILDING:
+        raise HTTPException(409, "正在打包中，请稍候")
+    _BUILDING.add(sid)
+    loop = asyncio.get_event_loop()
+    try:
+        # 打包前必须先停：Windows 上运行中的 jar 会锁住 target，mvn 无法覆写
+        if await loop.run_in_executor(_PROBE_POOL, port_open, svc["port"]):
+            if not load_state().get(sid):
+                raise HTTPException(409, "端口 %d 上的服务不是 Hub 启动的，请先「接管」再打包（打包前需停服）" % svc["port"])
+            await stop_service(sid)
+            for _ in range(20):
+                if not await loop.run_in_executor(_PROBE_POOL, port_open, svc["port"]):
+                    break
+                await asyncio.sleep(0.5)
+
+        ok, detail = await loop.run_in_executor(_PROBE_POOL, _run_build, svc, spec)
+        log = _tail_log(sid, 300, "build")
+        if not ok:
+            return {"ok": False, "stage": "build", "detail": detail, "build_log": log}
+        try:
+            r = await start_service(sid, force=True)
+        except HTTPException as e:
+            return {"ok": False, "stage": "start", "detail": e.detail,
+                    "build_log": log}
+        return {"ok": bool(r.get("ok")), "stage": "start", "pid": r.get("pid"),
+                "detail": detail, "build_log": log}
+    finally:
+        _BUILDING.discard(sid)
 
 
 def _which_or_fail(exe: str) -> str:

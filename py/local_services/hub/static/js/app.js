@@ -7,6 +7,7 @@ var Hub = (function () {
   var lanIps = [];
   var modalSid = null;
   var modalMode = 'log';   // log | check
+  var modalKind = 'run';   // run | build（日志弹窗展示哪份日志）
 
   var STATUS_LABELS = {
     running: '● Hub 启动中',
@@ -98,6 +99,11 @@ var Hub = (function () {
       html += '<div class="svc-meta">' + esc(s.path) + '</div>';
 
       html += '<div class="svc-actions">';
+      if (s.has_build) {
+        html += '<button class="btn"' + (s.building ? ' disabled' : '')
+          + ' onclick="Hub.rebuild(\'' + s.id + '\')" title="' + esc(s.build_label || '打包') + '">'
+          + (s.building ? '⏳ 打包中…' : '📦 打包并重启') + '</button>';
+      }
       if (s.status === 'stopped') {
         html += '<button class="btn btn-primary" onclick="Hub.start(\'' + s.id + '\')">▶ 启动</button>';
       } else {
@@ -108,6 +114,7 @@ var Hub = (function () {
         } else if (s.status === 'external') {
           html += '<button class="btn" onclick="Hub.claim(\'' + s.id + '\')">🙋 接管</button>';
         } else if (s.status === 'unresponsive') {
+          html += '<button class="btn btn-primary" onclick="Hub.forceRestart(\'' + s.id + '\')">🔁 强制重启</button>';
           html += '<button class="btn btn-danger" onclick="Hub.stop(\'' + s.id + '\')">⏹ 强停</button>';
         }
       }
@@ -140,6 +147,7 @@ var Hub = (function () {
           }).join('\n') + '\n\n仍要启动吗？';
           if (confirm(msg)) { pendingStart[sid] = Date.now(); doStart(sid, true); }
         }
+        if (res.d.warning) toast(res.d.warning, 6000);
         setTimeout(load, 1200);
       }).catch(function (e) {
         delete pendingStart[sid];
@@ -156,6 +164,54 @@ var Hub = (function () {
       if (!res.ok) throw new Error(res.d.detail || '停止失败');
       setTimeout(load, 1200);
     }).catch(function (e) { toast(e.message, 3500); load(); });
+  }
+
+  // 强制重启：按端口反查真实占用者杀掉再启动，用于"端口被占但服务不应答"
+  function forceRestart(sid) {
+    var s = services.filter(function (x) { return x.id === sid; })[0];
+    var name = s ? s.name : sid;
+    var port = s ? s.port : '?';
+    if (!confirm('将结束占用端口 ' + port + ' 的进程，然后重新启动「' + name + '」。\n\n'
+                 + '用于服务卡死、点启动一直提示端口被占用的情况。继续？')) return;
+    pendingStart[sid] = Date.now();
+    toast('正在强制重启…', 4000);
+    fetch('/api/services/' + sid + '/restart', { method: 'POST' }).then(function (r) {
+      return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+    }).then(function (res) {
+      if (!res.ok) throw new Error(res.d.detail || '强制重启失败');
+      toast(name + ' 已重启，PID ' + res.d.pid
+            + (res.d.killed ? '（已结束旧进程 ' + res.d.killed + '）' : ''), 5000);
+      if (res.d.warning) toast(res.d.warning, 6000);
+      setTimeout(load, 1200);
+    }).catch(function (e) { delete pendingStart[sid]; toast(e.message, 5000); load(); });
+  }
+
+  // 打包并重启：停服 → mvn package → 成功后自动重启；过程与结果都展示在日志弹窗
+  function rebuild(sid) {
+    var s = services.filter(function (x) { return x.id === sid; })[0];
+    var label = (s && s.build_label) ? s.build_label : 'mvn package';
+    if (!confirm('将停止「' + (s ? s.name : sid) + '」→ 执行 ' + label + ' → 成功后自动重启。\n\n'
+                 + '打包期间该服务不可用；打包失败不会自动重启（旧 jar 保留）。\n继续？')) return;
+    modalMode = 'log'; modalSid = sid; modalKind = 'build';
+    $('logModalTitle').textContent = '打包中 — ' + (s ? s.name : sid);
+    $('logBox').textContent = '已提交打包任务，Maven 编译中…（首次可能较慢）';
+    $('logModal').style.display = 'flex';
+    var poll = setInterval(refreshLog, 2000);
+    fetch('/api/services/' + sid + '/build', { method: 'POST' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        clearInterval(poll);
+        if (!res.ok) throw new Error(res.d.detail || '打包请求失败');
+        refreshLog();
+        if (res.d.ok) {
+          toast((s ? s.name : sid) + ' 打包完成并已重启，PID ' + res.d.pid, 5000);
+        } else {
+          toast('打包未完成（' + (res.d.stage === 'start' ? '启动阶段' : '构建阶段') + '）：'
+                + (res.d.detail || '未知') + '，详情见弹窗', 7000);
+        }
+        load();
+      })
+      .catch(function (e) { clearInterval(poll); toast(e.message, 6000); load(); });
   }
 
   function claim(sid) {
@@ -210,7 +266,7 @@ var Hub = (function () {
   }
 
   function showLog(sid) {
-    modalMode = 'log'; modalSid = sid; logSid = sid;
+    modalMode = 'log'; modalSid = sid; modalKind = 'run'; logSid = sid;
     var s = services.filter(function (x) { return x.id === sid; })[0];
     $('logModalTitle').textContent = '运行日志 — ' + (s ? s.name : sid);
     $('logModal').style.display = 'flex';
@@ -219,7 +275,7 @@ var Hub = (function () {
 
   function refreshLog() {
     if (modalMode !== 'log' || !modalSid) return;
-    fetch('/api/services/' + modalSid + '/log?tail=300').then(function (r) { return r.json(); })
+    fetch('/api/services/' + modalSid + '/log?kind=' + modalKind + '&tail=300').then(function (r) { return r.json(); })
       .then(function (d) {
         var box = $('logBox');
         box.textContent = d.text || '(暂无日志)';
@@ -268,7 +324,7 @@ var Hub = (function () {
   });
 
   return {
-    start: start, stop: stop, claim: claim, openFolder: openFolder,
+    start: start, stop: stop, forceRestart: forceRestart, rebuild: rebuild, claim: claim, openFolder: openFolder,
     runCheck: runCheck, exportFL: exportFL,
     showLog: showLog, refreshLog: refreshLog, closeLog: closeLog,
   };
