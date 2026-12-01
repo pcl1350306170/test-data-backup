@@ -18,8 +18,12 @@ _DEFAULTS = {
     "package_manager": "auto",
     # nvm 安装目录（为空则自动取环境变量 NVM_HOME 或 %APPDATA%\nvm）
     "nvm_home": "",
-    # 自动打开的浏览器可执行文件路径（通过 BROWSER 环境变量生效，尽力而为）
+    # 自动打开的浏览器可执行文件路径（dev/serve/start 启动后自动打开；为空则用默认浏览器）
     "chrome_path": "",
+    # dev/serve/start 启动后是否自动打开浏览器标签页
+    "open_browser_on_serve": True,
+    # 自动打开浏览器时的起始探测端口（端口被占用时服务会顺延，如 8081）
+    "browser_port_start": 8080,
     # 未识别到 dev/serve/start 时使用的默认脚本
     "default_script": "dev",
     # 最大显示数量
@@ -61,6 +65,14 @@ class Settings:
     @property
     def chrome_path(self) -> str:
         return self._data.get("chrome_path", _DEFAULTS["chrome_path"])
+
+    @property
+    def open_browser_on_serve(self) -> bool:
+        return self._data.get("open_browser_on_serve", _DEFAULTS["open_browser_on_serve"])
+
+    @property
+    def browser_port_start(self) -> int:
+        return self._data.get("browser_port_start", _DEFAULTS["browser_port_start"])
 
     @property
     def default_script(self) -> str:

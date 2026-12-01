@@ -334,6 +334,9 @@ async def manifest_start(body: dict):
     if not pairs:
         raise HTTPException(400, "没有匹配到任何文件（清单 %d 项 / 目录 %d 个音频），\n"
                                  "请先用“预览匹配”检查文件名。" % (len(entries), len(files)))
+    if cfg.get("manifest_random_cover") and not engine.list_avatar_images(cfg["avatar_dir"]):
+        raise HTTPException(400, "图片库不可用：目录不存在或没图片（请先在“参数”页填好头像目录）\n%s"
+                                 % cfg["avatar_dir"])
     save_config(cfg)
     try:
         tm.start(run_manifest, "manifest", cfg, pairs, bool(body.get("rename", True)))

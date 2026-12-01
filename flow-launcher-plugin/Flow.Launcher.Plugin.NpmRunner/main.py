@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -28,6 +29,14 @@ SCRIPT_TOKENS = {
     "serve": "serve", "s": "serve",
     "start": "start",
 }
+
+# 匹配 Unix 风格的 "cp [-选项] 源 目标 && 后续命令" 前缀
+# 例：cp -f vue.serve.config.js vue.config.js && vue-cli-service serve ...
+_CP_PREFIX_RE = re.compile(
+    r'^\s*cp\s+(?:-{1,2}[A-Za-z]+\s+)*'
+    r'("\"[^\"]+\"|\'[^\']+\'|\S+)\s+("\"[^\"]+\"|\'[^\']+\'|\S+)\s*&&\s*(.+)$',
+    re.S,
+)
 
 
 class NpmRunner(FlowLauncher):
@@ -216,6 +225,43 @@ class NpmRunner(FlowLauncher):
         except (OSError, json.JSONDecodeError):
             return []
 
+    @staticmethod
+    def _read_script_command(project_path: str, script: str) -> str:
+        """读取 package.json 中指定脚本的原始命令字符串；读不到返回空串"""
+        pkg = os.path.join(project_path, "package.json")
+        try:
+            with open(pkg, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            cmd = data.get("scripts", {}).get(script, "")
+            return cmd if isinstance(cmd, str) else ""
+        except (OSError, json.JSONDecodeError):
+            return ""
+
+    @staticmethod
+    def _strip_quotes(value: str) -> str:
+        """去掉首尾成对的引号"""
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            return value[1:-1]
+        return value
+
+    @classmethod
+    def _split_cp_prefix(cls, command: str):
+        """拆解脚本开头的 "cp ... && " 段
+
+        返回 ([(源, 目标), ...], 剩余命令)。Windows cmd 下没有 cp 命令，
+        调用方需先用 Copy-Item 复制文件，再执行剩余命令。
+        支持连续多段 cp，如 "cp a b && cp c d && 命令"。
+        """
+        copies = []
+        rest = (command or "").strip()
+        while True:
+            m = _CP_PREFIX_RE.match(rest)
+            if not m:
+                break
+            copies.append((cls._strip_quotes(m.group(1)), cls._strip_quotes(m.group(2))))
+            rest = m.group(3).strip()
+        return copies, rest
+
     def _pick_default(self, scripts: list) -> str:
         """挑选默认脚本：dev > serve > start > 配置的默认脚本"""
         for pref in ("dev", "serve", "start"):
@@ -335,6 +381,74 @@ class NpmRunner(FlowLauncher):
             pass
         return None
 
+    def _browser_watch_lines(self) -> list:
+        """生成“dev server 就绪后自动打开浏览器”的 PowerShell 片段
+
+        主脚本内先快速快照空闲端口（异步 Connect + 100ms 短超时，20 个端口最多约 2 秒），
+        再由后台 Job 轮询：某个端口开始监听（服务就绪）后用配置的 Chrome 打开对应 URL。
+        快照必须在启动命令之前完成：dev server 启动后 1~2 秒即开始监听，放得太晚会被误排除。
+        """
+
+        def q(value):  # PowerShell 单引号字符串（转义内部单引号）
+            return "'" + str(value).replace("'", "''") + "'"
+
+        chrome = self.settings.chrome_path
+        start_port = int(self.settings.browser_port_start or 8080)
+        end_port = start_port + 19
+
+        def port_open_fn(indent):
+            """异步短超时端口探测函数（避免同步 Connect 每个端口卡数秒）"""
+            pad = " " * indent
+            return [
+                f"{pad}function Test-PortOpen([int]$port, [int]$timeoutMs) {{",
+                f"{pad}    $client = New-Object System.Net.Sockets.TcpClient",
+                f"{pad}    try {{",
+                f"{pad}        $task = $client.BeginConnect('127.0.0.1', $port, $null, $null)",
+                f"{pad}        if ($task.AsyncWaitHandle.WaitOne($timeoutMs)) {{",
+                f"{pad}            $client.EndConnect($task)",
+                f"{pad}            return $true",
+                f"{pad}        }}",
+                f"{pad}        return $false",
+                f"{pad}    }} catch {{",
+                f"{pad}        return $false",
+                f"{pad}    }} finally {{",
+                f"{pad}        $client.Close()",
+                f"{pad}    }}",
+                f"{pad}}}",
+            ]
+
+        lines = [
+            "# 自动打开浏览器：启动前快照空闲端口，服务就绪后打开标签页",
+        ]
+        lines += port_open_fn(0)
+        lines += [
+            "$__bIdle = @()",
+            f"foreach ($__p in {start_port}..{end_port}) {{",
+            "    if (-not (Test-PortOpen $__p 100)) { $__bIdle += $__p }",
+            "}",
+            f"Start-Job -ArgumentList {q(chrome)}, $__bIdle -ScriptBlock {{",
+            "    param($browserExe, $idlePorts)",
+        ]
+        lines += port_open_fn(4)
+        lines += [
+            "    for ($i = 0; $i -lt 600; $i++) {",
+            "        foreach ($p in $idlePorts) {",
+            "            if (Test-PortOpen $p 100) {",
+            '                $url = "http://localhost:$p"',
+            "                if ($browserExe -and (Test-Path -LiteralPath $browserExe)) {",
+            "                    Start-Process -FilePath $browserExe -ArgumentList $url",
+            "                } else {",
+            "                    Start-Process $url",
+            "                }",
+            "                return",
+            "            }",
+            "        }",
+            "        Start-Sleep -Milliseconds 500",
+            "    }",
+            "} | Out-Null",
+        ]
+        return lines
+
     def _build_ps1(self, project_path: str, node_dir, node_version: str, script: str, pm: str = "npm") -> str:
         """构建要执行的 PowerShell 脚本内容"""
 
@@ -364,6 +478,15 @@ class NpmRunner(FlowLauncher):
 
         lines.append(f"Set-Location -LiteralPath {q(project_path)}")
 
+        # 识别 scripts 中的 Unix 风格 "cp ... && 命令"（如床旁3.2/4.0 的 serve），
+        # Windows cmd 下没有 cp，改为先 Copy-Item 复制，再把剩余命令交给 cmd 执行
+        script_cmd = self._read_script_command(project_path, script)
+        copies, rest = self._split_cp_prefix(script_cmd) if script_cmd else ([], "")
+
+        # dev/serve/start 启动后自动在浏览器打开标签页（等端口就绪后打开）
+        if script.lower() in ("dev", "serve", "start") and self.settings.open_browser_on_serve:
+            lines.extend(self._browser_watch_lines())
+
         # 优先直接用目标版本的 node.exe 调 CLI 脚本，绕开 npm.cmd/pnpm.cmd：
         # 批处理壳会改写窗口标题（pnpm.cmd 甚至有 title %COMSPEC%），导致多窗口无法区分
         node_exe = os.path.join(node_dir, "node.exe") if node_dir else None
@@ -376,7 +499,17 @@ class NpmRunner(FlowLauncher):
                 p = os.path.join(node_dir, "node_modules", "npm", "bin", "npm-cli.js")
                 cli_js = p if os.path.isfile(p) else None
 
-        if node_exe and cli_js:
+        if copies and rest:
+            # 先完成脚本中的 cp 复制步骤，再执行剩余命令
+            for src, dst in copies:
+                lines.append(f"Copy-Item -LiteralPath {q(src)} -Destination {q(dst)} -Force")
+            lines.append(
+                'Write-Host "==> Node: $(node -v)  |  ' + pm + ' run ' + script + '" -ForegroundColor Cyan'
+            )
+            # npm run 会把 node_modules/.bin 注入 PATH，这里等价补上，供剩余命令中的 CLI 解析
+            lines.append('$env:Path = (Join-Path (Get-Location) "node_modules\\.bin") + ";" + $env:Path')
+            lines.append(f"cmd /c {q(rest)}")
+        elif node_exe and cli_js:
             lines.append(
                 'Write-Host "==> Node: $(node -v)  |  ' + pm + ' run ' + script + '" -ForegroundColor Cyan'
             )

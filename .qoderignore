@@ -1,0 +1,40 @@
+# Qoder 索引排除（写法同 .gitignore，修改后需重启 Qoder IDE 生效）
+# 目的：二进制/图片/模型/依赖目录不参与代码索引，降低内存与 CPU 占用
+
+# 虚拟环境与依赖
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# AI 生成内容（大量图片/音频小文件）
+/AI Work Space/
+grok_export/
+
+# 图片与模型权重
+/img/
+/gfpgan/
+
+# 压缩包、可执行文件、模型文件
+*.zip
+*.exe
+*.pth
+*.whl
+*.pt
+*.onnx
+
+# 备份与日志
+/data_bak/
+/logs/
+*.log
+*.log*
+
+# 浏览器扩展与插件构建产物
+/Chrome/
+/门诊/
+
+# IDE 配置
+.idea/
+.vscode/

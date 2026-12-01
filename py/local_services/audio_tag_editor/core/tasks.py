@@ -202,13 +202,17 @@ def run_fine(tm, cfg, items):
 
 
 def run_manifest(tm, cfg, pairs, rename):
-    """JSON 清单套用：逐条按匹配到的条目写标题/作者/专辑等，封面图不动"""
+    """JSON 清单套用：逐条按匹配到的条目写标题/作者/专辑等；封面默认不动，
+    勾选 manifest_random_cover 后每首从图片库随机一张"""
     try:
         d = Path(cfg["input_dir"])
         total = len(pairs)
+        pool = engine.list_avatar_images(cfg["avatar_dir"]) if cfg.get("manifest_random_cover") else []
         tm.log("=" * 60)
         tm.log("JSON 清单套用: %s（%d 个匹配文件）" % (d, total))
-        tm.log("按标题重命名: %s | 封面/背景图: 保持原样" % ("开" if rename else "关"))
+        tm.log("按标题重命名: %s | 封面: %s | 背景图: 保持原样" % (
+            "开" if rename else "关",
+            ("随机（图片库 %d 张）" % len(pool)) if pool else "保持原样"))
         tm.log("=" * 60)
 
         done = failed = 0
@@ -225,7 +229,7 @@ def run_manifest(tm, cfg, pairs, rename):
             title = meta.get("title", "")
             try:
                 final, notes = engine.apply_edits(
-                    Path(path), meta, None, None,
+                    Path(path), meta, engine.random_image_op(pool), None,
                     rename_title=title if rename else None)
                 done += 1
                 tag = "（清洗回退匹配）" if weak else ""
