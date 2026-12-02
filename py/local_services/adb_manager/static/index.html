@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📱 ADB 设备管理</title>
+    <link rel="icon" type="image/jpeg" href="https://cdn.jsdelivr.net/gh/pcl1350306170/Miscellaneous@refs/heads/main/GPT-IMG/头像/406.jpg">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="container">
+    <header class="topbar">
+        <h1>📱 ADB 设备管理</h1>
+        <div class="status-pill" id="adbStatus">检测中...</div>
+    </header>
+
+    <!-- 路径配置 -->
+    <section class="card">
+        <h2>🔧 工具路径</h2>
+        <div class="grid">
+            <label>ADB 目录（含 adb.exe）</label>
+            <div class="row">
+                <input id="adbDir" type="text" placeholder="例如 D:\tools\scrcpy-win64-v3.3.3">
+            </div>
+            <label>QtScrcpy.exe</label>
+            <div class="row">
+                <input id="qtscrcpyExe" type="text" placeholder="QtScrcpy 投屏程序完整路径">
+            </div>
+            <label>原生 scrcpy.exe</label>
+            <div class="row">
+                <input id="scrcpyExe" type="text" placeholder="scrcpy 投屏程序完整路径">
+            </div>
+        </div>
+        <div class="row end">
+            <button class="btn primary" id="saveConfig">💾 保存配置</button>
+        </div>
+    </section>
+
+    <!-- 设备连接 -->
+    <section class="card">
+        <h2>📡 设备连接</h2>
+        <div class="row wrap">
+            <input id="deviceIp" type="text" placeholder="设备 IP，如 192.168.1.100">
+            <select id="historySelect"></select>
+            <button class="btn green" id="connectBtn">🔌 连接</button>
+            <button class="btn blue" id="scrcpyBtn">📺 投屏</button>
+            <select id="engineSelect" title="投屏引擎">
+                <option value="qtscrcpy">QtScrcpy</option>
+                <option value="scrcpy">scrcpy</option>
+            </select>
+        </div>
+        <div class="row wrap">
+            <button class="btn gray" id="refreshBtn">🔄 刷新设备</button>
+            <button class="btn red" id="disconnectSel">❌ 断开选中</button>
+            <button class="btn darkred" id="disconnectAll">⛔ 断开所有</button>
+            <button class="btn purple" id="logcatBtn">📜 查看日志</button>
+        </div>
+
+        <div class="device-list">
+            <table id="deviceTable">
+                <thead><tr><th class="chk"><input type="checkbox" id="checkAll"></th><th>设备 ID</th><th>状态</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- APK 安装 -->
+    <section class="card">
+        <h2>📦 安装 APK</h2>
+        <div class="row wrap">
+            <span class="tag">来源：</span>
+            <label class="radio"><input type="radio" name="apkSrc" value="upload" checked> 上传文件</label>
+            <label class="radio"><input type="radio" name="apkSrc" value="path"> 服务端路径</label>
+        </div>
+        <div class="row" id="uploadRow">
+            <input type="file" id="apkFile" accept=".apk">
+        </div>
+        <div class="row hidden" id="pathRow">
+            <input id="apkPath" type="text" placeholder="服务端本地 APK 完整路径，如 D:\build\app.apk">
+        </div>
+        <div class="row wrap">
+            <span class="tag">目标设备：</span>
+            <select id="installDeviceSelect"></select>
+            <button class="btn gray" id="refreshInstall">🔄</button>
+            <button class="btn green" id="installBtn">📲 安装</button>
+        </div>
+        <div class="progress hidden" id="installProgress"><div class="bar"></div><span>安装中...</span></div>
+    </section>
+
+    <!-- 清空设备（高危） -->
+    <section class="card danger">
+        <h2>🧹 清空设备（高危）</h2>
+        <div class="grid">
+            <label>包名</label><input id="clearPackage" type="text">
+            <label>配置目录</label><input id="clearPath" type="text">
+            <label>配置文件</label><input id="clearFile" type="text">
+        </div>
+        <div class="row wrap">
+            <span class="tag">目标设备：</span>
+            <select id="clearDeviceSelect"></select>
+            <button class="btn darkred" id="clearBtn">🧹 清空并重启</button>
+        </div>
+        <pre class="logbox hidden" id="clearLog"></pre>
+    </section>
+
+    <!-- logcat -->
+    <section class="card">
+        <h2>📜 设备日志 (logcat) <button class="btn small gray" id="logcatStop">⏹ 停止</button></h2>
+        <pre class="logbox" id="logcatBox">点击「查看日志」开始实时输出...</pre>
+    </section>
+
+    <!-- 操作日志 -->
+    <section class="card">
+        <h2>📝 操作日志</h2>
+        <pre class="logbox" id="opLog"></pre>
+    </section>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -162,6 +162,19 @@
       ]
     },
     {
+      "id": "adb_manager",
+      "name": "ADB 设备管理",
+      "icon": "📱",
+      "desc": "无线连接/断开/投屏(QtScrcpy与scrcpy可切换)/APK安装(上传或本机路径,300s超时)/清空设备/logcat实时流（合并自两个 adb 桌面脚本）",
+      "path": "D:\\CODE\\Python\\test-data-backup\\py\\local_services\\adb_manager",
+      "cmd": ["python", "server.py"],
+      "port": 8807,
+      "health_path": "/api/ping",
+      "checks": [
+        {"type": "dir", "target": "cfg:data/config.json#adb_dir", "label": "ADB 目录（含 adb.exe，需先启动一次并配置）"}
+      ]
+    },
+    {
       "id": "base_service",
       "name": "base-service (Java)",
       "icon": "☕",

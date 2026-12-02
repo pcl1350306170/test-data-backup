@@ -24,7 +24,8 @@ import requests
 # ================== 配置与常量 ==================
 SCRIPT_DIR = Path(__file__).resolve().parent
 SCRIPT_NAME = "asset_api"
-DEFAULT_API_BASE = "http://localhost/api/geeker/public/assets"
+# 直连本机 Geeker-Admin-Java 服务（Hub 托管的 geeker_service，端口 8880），不再经 WSL nginx 反代
+DEFAULT_API_BASE = "http://localhost:8880/geeker/public/assets"
 DEFAULT_TYPE = "SOLUTION"
 
 # ---------- 日志（可选依赖，降级为空实现） ----------

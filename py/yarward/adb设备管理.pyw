@@ -798,7 +798,7 @@ class ADBDeviceManager:
             code, out, err = run_adb_command(
                 str(self.adb_executable),
                 ["-s", device_serial, "install", "-r", "-d", apk_path],
-                timeout=120
+                timeout=300
             )
             # 回到主线程更新 UI
             self.root.after(0, lambda: self._on_install_done(code, out, err, apk_name, device_serial))

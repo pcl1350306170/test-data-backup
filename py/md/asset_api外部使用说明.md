@@ -3,6 +3,7 @@
 > 脚本位置：`py/other/asset_api.py`
 > 用途：把文本/md 内容保存到远程资产库（geeker/public/assets），供其他脚本或外部 AI 助手调用。
 > 接口约定：`GET ?keyword=标题` 查重（`data.total>0` 视为已存在）+ `POST JSON` 保存，均以响应 `code==200` 判定成功。
+> 部署方式：直连本机 8880 的 Geeker-Admin-Java 服务（Hub 托管的 geeker_service），不再经 WSL nginx 反代；原 `http://localhost/api/...`（WSL 反代端口 80）已不可用。
 
 ---
 
@@ -11,7 +12,7 @@
 | 条件 | 说明 |
 |---|---|
 | Python + requests | 系统 Python（`D:\dev\python`）已装 requests 可直接用；项目 `.venv` 未装，用前需 `pip install requests` |
-| 资产库服务在线 | 默认接口 `http://localhost/api/geeker/public/assets`，服务未启动时调用会报「查重请求失败」 |
+| 资产库服务在线 | 默认接口 `http://localhost:8880/geeker/public/assets`（直连本机 Java 服务，不经 WSL 反代），服务未启动时调用会报「查重请求失败」 |
 | 内容编码 | md 文件必须 UTF-8，且**第一行一级标题 `# 标题` 决定资产标题**（CLI 模式） |
 
 ## 二、CLI 参数速查
@@ -22,7 +23,7 @@ python d:\CODE\Python\test-data-backup\py\other\asset_api.py <md文件路径> [�
 
 | 选项 | 默认值 | 说明 |
 |---|---|---|
-| `--api` | `http://localhost/api/geeker/public/assets` | 接口地址 |
+| `--api` | `http://localhost:8880/geeker/public/assets` | 接口地址 |
 | `--type` | `SOLUTION` | 资产类型 |
 | `--prefix` | 空 | 标题前缀，最终标题 = 前缀 + md 一级标题 |
 | `--tags` | 空 | 标签，逗号分隔，如 `--tags "标签1,标签2"` |
@@ -84,11 +85,11 @@ content = "# XXX功能总结\n\n..."  # AI 生成的 markdown 全文
 tags = ["功能总结", "XXX"]      # AI 提取
 
 try:
-    if check_exists("http://localhost/api/geeker/public/assets", title):
+    if check_exists("http://localhost:8880/geeker/public/assets", title):
         print("已存在，跳过")
     else:
         save_asset(
-            "http://localhost/api/geeker/public/assets",
+            "http://localhost:8880/geeker/public/assets",
             title, content,
             asset_type="SOLUTION",   # 自定义类型
             title_prefix="",         # 自定义前缀
