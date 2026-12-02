@@ -8,19 +8,21 @@
     "started_at": "2026-12-01 16:09:35"
   },
   "voice_tts": {
-    "pid": 51800,
-    "started_at": "2026-12-01 16:09:34"
+    "pid": 26928,
+    "started_at": "2026-12-02 08:29:45"
   },
   "geeker_service": {
-    "pid": 65464,
-    "started_at": "2026-12-01 14:59:27"
-  },
-  "file_share": {
-    "pid": 51452,
-    "started_at": "2026-12-01 16:10:28"
+    "pid": 31728,
+    "started_at": "2026-12-02 08:28:28"
   },
   "base_service": {
-    "pid": 70880,
-    "started_at": "2026-12-01 16:23:03"
+    "pid": 31340,
+    "started_at": "2026-12-02 08:28:23"
+  },
+  "epub_bundler": {
+    "pid": 67204,
+    "started_at": "2026-12-01 19:52:09",
+    "claimed": true,
+    "cmdline": "\"D:\\dev\\python\\python.exe\" server.py"
   }
 }

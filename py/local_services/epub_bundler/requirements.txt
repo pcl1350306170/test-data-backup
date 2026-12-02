@@ -1,0 +1,4 @@
+fastapi>=0.100
+uvicorn>=0.23
+pillow>=9.0
+chardet>=5.0

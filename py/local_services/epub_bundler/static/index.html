@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TXT 合辑转 EPUB</title>
+    <link rel="icon" type="image/jpeg" href="https://cdn.jsdelivr.net/gh/pcl1350306170/Miscellaneous@refs/heads/main/GPT-IMG/头像/296.jpg">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>📚 TXT 合辑转 EPUB</h1>
+                <p class="subtitle">每 N 个 txt 合并为一本，书名用「·」拼接，随机竖向封面 + 随机插图</p>
+            </div>
+            <button id="themeToggle" class="theme-toggle" title="切换夜间模式">🌙</button>
+        </div>
+
+        <!-- 1. 目录 -->
+        <section class="card">
+            <div class="card-title">1. 目录设置</div>
+            <div class="field-row">
+                <label>TXT 来源目录
+                    <input type="text" id="txtDir" spellcheck="false" placeholder="D:\FILES\共享\网络文学20年-130位大神作家作品">
+                </label>
+            </div>
+            <div class="field-row">
+                <label>图片库（封面 + 插图）
+                    <input type="text" id="imgDir" spellcheck="false" placeholder="D:\FILES\IMG\健身girl">
+                </label>
+            </div>
+            <div class="field-row">
+                <label>EPUB 输出目录
+                    <input type="text" id="outDir" spellcheck="false" placeholder="D:\FILES\共享\网络文学20年-EPUB">
+                </label>
+            </div>
+            <div class="btn-row">
+                <button id="scanBtn" class="btn btn-primary">扫描并预览分组</button>
+                <button id="rescanBtn" class="btn" title="重建图片竖向索引（图片库有改动时用）">重建图片索引</button>
+                <span id="scanHint" class="hint"></span>
+            </div>
+        </section>
+
+        <!-- 2. 分组预览 -->
+        <section class="card" id="previewCard" style="display:none">
+            <div class="card-title">
+                2. 分组预览
+                <span id="previewBadge" class="badge"></span>
+            </div>
+            <div id="imageInfo" class="info-line"></div>
+            <div class="table-wrap">
+                <table class="file-table">
+                    <thead>
+                        <tr>
+                            <th style="width:52px">#</th>
+                            <th>书名（· 拼接）</th>
+                            <th style="width:64px">TXT</th>
+                            <th style="width:96px">源大小</th>
+                            <th style="width:92px">插图</th>
+                        </tr>
+                    </thead>
+                    <tbody id="groupTbody"></tbody>
+                </table>
+            </div>
+            <div id="groupSummary" class="table-summary"></div>
+        </section>
+
+        <!-- 3. 参数 -->
+        <section class="card">
+            <div class="card-title">3. 参数</div>
+            <div class="param-grid">
+                <label>每组 TXT 数量
+                    <input type="number" id="groupSize" min="1" max="200" step="1">
+                </label>
+                <label>每本插图数量
+                    <input type="number" id="perBook" min="0" max="2000" step="10">
+                </label>
+                <label>封面短边下限（px）
+                    <input type="number" id="coverMin" min="0" max="4000" step="50">
+                </label>
+                <label>单章最大字数
+                    <input type="number" id="maxChars" min="1000" max="200000" step="1000">
+                </label>
+                <label>书名字符分隔符
+                    <input type="text" id="sep" maxlength="3">
+                </label>
+                <label>作者（可留空）
+                    <input type="text" id="author" placeholder="留空则不写 dc:creator">
+                </label>
+            </div>
+            <div class="check-row">
+                <label><input type="checkbox" id="chkStripAds"> 清洗开头广告行与分隔线</label>
+                <label><input type="checkbox" id="chkNormalize"> 合并硬换行（段落归一）</label>
+                <label><input type="checkbox" id="chkRemoveMarks"> 清除原文章节标识</label>
+                <label><input type="checkbox" id="chkOverwrite"> 覆盖已存在的 EPUB</label>
+            </div>
+            <p class="tip">章节按原文「第X章 / 第X回 / 第X卷 / Chapter N」标记切分；标记少于 3 处的小册子自动回退按字数切片。</p>
+        </section>
+
+        <!-- 4. 执行 -->
+        <section class="card">
+            <div class="card-title">
+                4. 执行
+                <span id="stateBadge" class="badge badge-idle">空闲</span>
+            </div>
+            <div class="btn-row">
+                <button id="startBtn" class="btn btn-primary btn-lg">开始生成</button>
+                <button id="stopBtn" class="btn" disabled>停止</button>
+                <span id="currentText" class="hint"></span>
+            </div>
+            <div class="progress-wrap">
+                <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+                <span id="progressText">0%</span>
+            </div>
+            <div id="progressMsg" class="progress-msg"></div>
+            <div class="table-wrap">
+                <table class="file-table">
+                    <thead>
+                        <tr>
+                            <th>书名</th>
+                            <th style="width:70px">章节</th>
+                            <th style="width:70px">插图</th>
+                            <th style="width:90px">大小</th>
+                            <th style="width:70px">状态</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultTbody"></tbody>
+                </table>
+            </div>
+            <pre id="logBox" class="task-log"></pre>
+            <div class="btn-row">
+                <button id="revealBtn" class="btn" style="display:none">打开输出目录</button>
+            </div>
+        </section>
+    </div>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

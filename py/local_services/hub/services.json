@@ -148,6 +148,20 @@
       ]
     },
     {
+      "id": "epub_bundler",
+      "name": "TXT 合辑转 EPUB",
+      "icon": "📚",
+      "desc": "每 N 个 txt 合并为一本 EPUB，书名用「·」拼接，按原文章节切分，随机竖向封面 + 随机插图",
+      "path": "D:\\CODE\\Python\\test-data-backup\\py\\local_services\\epub_bundler",
+      "cmd": ["python", "server.py"],
+      "port": 8806,
+      "health_path": "/api/ping",
+      "checks": [
+        {"type": "dir", "target": "cfg:data/config.json#txt_dir", "label": "TXT 来源目录（需先启动一次服务生成配置）"},
+        {"type": "dir", "target": "cfg:data/config.json#image_dir", "label": "图片库目录"}
+      ]
+    },
+    {
       "id": "base_service",
       "name": "base-service (Java)",
       "icon": "☕",

@@ -47,6 +47,8 @@ temp_clipboard.txt
 /py/local_services/.avatar_cache/
 /py/local_services/menz_packager/data/config.json
 /py/book/json/novelMapping.json
+# epub_bundler 的图片竖向索引缓存（近万条，运行时生成不提交）
+/py/local_services/epub_bundler/data/
 
 # 任务进度目录（不提交）
 /py/other/json/progress/
