@@ -79,25 +79,34 @@ def deploy_script_name(project_type, is_new_version):
 
 
 def find_built_package(project_dir, prefix):
-    """dist 目录下找打包产物：web 找 dist.tar.gz，其他找 {prefix}-*.tar.gz（取最新）。"""
-    dist = Path(project_dir) / "dist"
-    if not dist.is_dir():
+    """找打包产物，取最新一个。
+
+    归档位置有两种约定：web 的 deploy.sh 用 `tar -cf dist.tar.gz -C dist .`（cwd 为项目
+    根）会把 dist.tar.gz 生成在项目根目录；其它类型的脚本可能落在 dist/ 子目录。
+    所以 dist/ 与项目根都找，按 mtime 取最新（deploy.sh 每次先 rm 再产，刚出的即最新）。
+    """
+    root = Path(project_dir)
+    dist = root / "dist"
+    candidates = []
+    for d in (dist, root):
+        if not d.is_dir():
+            continue
+        if prefix == "dist":
+            target = d / "dist.tar.gz"
+            if target.is_file():
+                candidates.append(target)
+            for f in d.iterdir():
+                if f.is_file() and f.name.endswith((".tar.gz", ".tgz", ".zip")):
+                    candidates.append(f)
+        else:
+            candidates.extend(sorted(d.glob("%s-*.tar.gz" % prefix)))
+            for f in d.iterdir():
+                if f.is_file() and f.name.endswith(".tar.gz"):
+                    candidates.append(f)
+    if not candidates:
         return None
-    if prefix == "dist":
-        target = dist / "dist.tar.gz"
-        if target.is_file():
-            return target
-        for f in sorted(dist.iterdir()):
-            if f.name.endswith((".tar.gz", ".zip")):
-                return f
-        return None
-    matches = sorted(dist.glob("%s-*.tar.gz" % prefix))
-    if matches:
-        return matches[-1]
-    for f in sorted(dist.iterdir()):
-        if f.name.endswith(".tar.gz"):
-            return f
-    return None
+    uniq = {str(p): p for p in candidates}
+    return max(uniq.values(), key=lambda p: p.stat().st_mtime)
 
 
 def old_package_pattern(package_name):

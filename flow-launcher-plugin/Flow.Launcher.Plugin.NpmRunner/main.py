@@ -449,6 +449,28 @@ class NpmRunner(FlowLauncher):
         ]
         return lines
 
+    @staticmethod
+    def _title_watchdog_lines(title: str) -> list:
+        """生成窗口/标签标题守护脚本片段
+
+        npm/pnpm/vite 等子进程运行时会把自己的进程名（如 "npm"）改写进
+        窗口（标签）标题，导致多个窗口无法区分具体项目。这里开一个独立
+        runspace（自带线程）周期性把标题改回项目名；因为跑在单独线程，
+        主线程阻塞等待子进程（dev 服务常驻）时仍能生效。
+        """
+        def q(s):  # PowerShell 单引号字符串（转义内部单引号）
+            return "'" + str(s).replace("'", "''") + "'"
+        return [
+            "# 标题守护：防止子进程改写窗口/标签标题后无法区分项目",
+            f"$__keeperTitle = {q(title)}",
+            "$__titleKeeper = [PowerShell]::Create()",
+            "[void]$__titleKeeper.AddScript({",
+            "    param($t)",
+            "    while ($true) { try { [Console]::Title = $t } catch {}; Start-Sleep -Milliseconds 1000 }",
+            "}).AddArgument($__keeperTitle)",
+            "[void]$__titleKeeper.BeginInvoke()",
+        ]
+
     def _build_ps1(self, project_path: str, node_dir, node_version: str, script: str, pm: str = "npm") -> str:
         """构建要执行的 PowerShell 脚本内容"""
 
@@ -486,6 +508,9 @@ class NpmRunner(FlowLauncher):
         # dev/serve/start 启动后自动在浏览器打开标签页（等端口就绪后打开）
         if script.lower() in ("dev", "serve", "start") and self.settings.open_browser_on_serve:
             lines.extend(self._browser_watch_lines())
+
+        # 命令运行期间持续守护标题，防止 npm/pnpm/vite 子进程把标题改成 "npm"
+        lines.extend(self._title_watchdog_lines(title))
 
         # 优先直接用目标版本的 node.exe 调 CLI 脚本，绕开 npm.cmd/pnpm.cmd：
         # 批处理壳会改写窗口标题（pnpm.cmd 甚至有 title %COMSPEC%），导致多窗口无法区分
@@ -532,8 +557,10 @@ class NpmRunner(FlowLauncher):
             )
             lines.append(f"npm run {script}")
 
-        # dev/build 结束后重新设置标题（保险：防止任何子进程改写过标题）
+        # 命令结束后停止标题守护并复位标题（保险：防止任何子进程改写过标题）
+        lines.append("if ($__titleKeeper) { $__titleKeeper.Stop(); $__titleKeeper.Dispose() }")
         lines.append(f"$Host.UI.RawUI.WindowTitle = {q(title)}")
+        lines.append(f"try {{ [Console]::Title = {q(title)} }} catch {{}}")
         return "\n".join(lines) + "\n"
 
 
