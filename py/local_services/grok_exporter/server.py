@@ -237,32 +237,51 @@ def get_state():
 # ── 预览 ────────────────────────────────────────────
 @app.post("/api/preview")
 def preview(body: dict):
-    """返回单会话的 MD 与 TXT 预览文本（不写文件）。"""
-    idx = int((body or {}).get("index", 0))
-    scope = (body or {}).get("scope", "all")
-    fmt = (body or {}).get("format", "md")
+    """预览导出内容（不写文件）。
+
+    mode=single：预览单会话（按实际 ④ 配置渲染）
+    mode=merged：预览合并文件（按创建时间正序拼接所有选中会话）
+    body.options 与 /api/export 传相同格式，确保预览所见即所得。
+    """
+    from core import markdown_exporter, txt_exporter
+    body = body or {}
+    fmt = body.get("format", "md")
+    mode = body.get("mode", "single")
+    options = dict(body.get("options") or {})
+    if "scope" not in options:
+        options["scope"] = body.get("scope", "all")
+    opts = ExportOptions(options)
+
     with _state_lock:
-        sess = next((s for s in _loaded["sessions"] if s["index"] == idx), None)
+        all_sessions = list(_loaded["sessions"])
+    if not all_sessions:
+        raise HTTPException(status_code=400, detail="尚未加载 JSON 数据")
+
+    if mode == "merged":
+        selected = body.get("selected") or []
+        if selected:
+            sel_set = set(int(x) for x in selected)
+            sessions = [s for s in all_sessions if s["index"] in sel_set]
+        else:
+            sessions = all_sessions
+        if not sessions:
+            raise HTTPException(status_code=404, detail="没有可预览的会话")
+        text = exporter.build_merged_text(sessions, opts, fmt)
+        return {"ok": True, "mode": "merged", "format": fmt,
+                "title": f"合并预览（{len(sessions)} 个会话 · 按创建时间正序）",
+                "text": text, "session_count": len(sessions)}
+
+    # mode=single
+    idx = int(body.get("index", 0))
+    sess = next((s for s in all_sessions if s["index"] == idx), None)
     if sess is None:
         raise HTTPException(status_code=404, detail="会话不存在或未加载数据")
-
-    render_opts = {
-        "title": True,
-        "time_meta": True,
-        "sender_label": True,
-        "timestamp": True,
-        "separator": True,
-        "preserve_markdown": (fmt == "md"),
-        "scope": scope,
-    }
-    from core import markdown_exporter, txt_exporter
     if fmt == "txt":
-        text = txt_exporter.render_conversation_txt(sess, render_opts)
+        text = txt_exporter.render_conversation_txt(sess, opts.render)
     else:
-        text = markdown_exporter.render_conversation_md(sess, render_opts)
-
-    return {"ok": True, "title": sess["title"], "format": fmt, "text": text,
-            "message_count": len(sess["messages"])}
+        text = markdown_exporter.render_conversation_md(sess, opts.render)
+    return {"ok": True, "mode": "single", "format": fmt, "title": sess["title"],
+            "text": text, "message_count": len(sess["messages"])}
 
 
 # ── 导出（后台线程 + 取消） ─────────────────────────

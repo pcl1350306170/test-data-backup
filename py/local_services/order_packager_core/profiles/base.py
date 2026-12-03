@@ -54,6 +54,7 @@ class Profile:
 
     NON_PARAM_KEYS = ("history_records", "port", "native_notify",
                       "upgrade_last_server", "upgrade_timeout", "upgrade_history_records",
+                      "upgrade_dir",
                       "server_upgrade_last_server", "server_upgrade_timeout",
                       "server_upgrade_history_records", "upgrade_doc_template")
 

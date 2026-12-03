@@ -30,5 +30,13 @@
     "started_at": "2026-12-02 19:06:52",
     "claimed": true,
     "cmdline": "\"D:\\CODE\\Python\\test-data-backup\\.venv\\Scripts\\python.exe\" server.py"
+  },
+  "grok_exporter": {
+    "pid": 82840,
+    "started_at": "2026-12-03 11:18:17"
+  },
+  "ward_packager": {
+    "pid": 85852,
+    "started_at": "2026-12-03 14:55:50"
   }
 }

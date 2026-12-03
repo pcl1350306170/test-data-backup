@@ -16,10 +16,22 @@ sys.path.insert(0, str(BASE_DIR.parent))          # py/local_services，用于 i
 
 from order_packager_core.base_server import create_app, run_server  # noqa: E402
 from order_packager_core.profiles import ward as ward_profile       # noqa: E402
+from order_packager_core.ward_upgrade import (WardUpgradeEngine,      # noqa: E402
+                                              attach_ward_upgrade_routes)
 
 DEFAULT_PORT = 8803
 
 app = create_app(ward_profile.profile, BASE_DIR)
+
+# 前端升级：独立引擎（与打包互不占用），本地解压 + SFTP 上传，路由 /api/upgrade/*
+upgrade_engine = WardUpgradeEngine(ward_profile.profile, app.state.store)
+attach_ward_upgrade_routes(app, ward_profile.profile, app.state.store, upgrade_engine)
+
+
+@app.on_event("startup")
+def _upgrade_startup():
+    import asyncio
+    upgrade_engine.set_loop(asyncio.get_running_loop())
 
 if __name__ == "__main__":
     run_server(app, ward_profile.profile, BASE_DIR, DEFAULT_PORT)

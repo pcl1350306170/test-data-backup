@@ -346,36 +346,84 @@
   }
 
   // ── 预览 ──────────────────────────────────────────
+  const previewCtx = { mode: 'single', index: 0, format: 'md' };
+
   async function openPreview(index) {
     const sess = state.sessions.find(s => s.index === index);
     if (!sess) return;
-    $('#preview-title').textContent = sess.title;
+    previewCtx.mode = 'single';
+    previewCtx.index = index;
+    previewCtx.format = $('#preview-format').value;
+    $('#preview-title').textContent = '会话预览：' + sess.title;
     $('#preview-content').textContent = '加载中…';
     $('#preview-modal').classList.remove('hidden');
-    await renderPreview(index);
+    await renderPreview();
   }
-  async function renderPreview(index) {
-    const format = $('#preview-format').value;
-    const scope = ($$('input[name=scope]').find(c => c.checked) || {}).value || 'all';
+
+  async function openMergedPreview() {
+    if (!state.loaded) return toast('请先加载 JSON 文件', 'err');
+    if (!state.selected.size) return toast('请至少选择一个会话', 'err');
+    previewCtx.mode = 'merged';
+    previewCtx.format = $('#preview-format').value;
+    $('#preview-title').textContent = `合并预览（已选 ${state.selected.size} 个会话 · 按创建时间正序）`;
+    $('#preview-content').textContent = '加载中…';
+    $('#preview-modal').classList.remove('hidden');
+    await renderPreview();
+  }
+
+  async function renderPreview() {
+    const options = collectOptions();
+    const body = { format: previewCtx.format, mode: previewCtx.mode, options };
+    if (previewCtx.mode === 'single') body.index = previewCtx.index;
+    else body.selected = Array.from(state.selected);
     try {
-      const r = await api('/api/preview', { method: 'POST', body: { index, format, scope } });
-      $('#preview-content').textContent = r.text;
+      const r = await api('/api/preview', { method: 'POST', body });
+      $('#preview-content').textContent = r.text || '（当前配置下内容为空）';
     } catch (e) {
       $('#preview-content').textContent = '预览失败：' + e.message;
     }
   }
+
   $('#preview-format').addEventListener('change', () => {
-    const cur = $$('#session-tbody .row-check').find(c => c.checked);
-    const idx = Number($('#preview-title').dataset.index || 0);
-    if (idx) renderPreview(idx);
+    previewCtx.format = $('#preview-format').value;
+    renderPreview();
   });
   $('#btn-close-preview').addEventListener('click', () => {
     $('#preview-modal').classList.add('hidden');
-    $('#preview-title').dataset.index = '';
   });
-  // 给 title 元素存一下当前预览 index
-  const _oldOpen = openPreview;
-  openPreview = (idx) => { $('#preview-title').dataset.index = idx; _oldOpen(idx); };
+  $('#btn-preview-merged').addEventListener('click', openMergedPreview);
+
+  $('#btn-copy-preview').addEventListener('click', async () => {
+    const text = $('#preview-content').textContent;
+    if (!text || text === '加载中…') return toast('没有可复制的内容', 'err');
+    try {
+      await copyText(text);
+      toast('已复制 ' + text.length + ' 个字符到剪贴板', 'ok');
+    } catch (e) {
+      toast('复制失败：' + e.message, 'err');
+    }
+  });
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve, reject) => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      try {
+        document.execCommand('copy') ? resolve() : reject(new Error('浏览器拒绝复制'));
+      } catch (e) {
+        reject(e);
+      } finally {
+        document.body.removeChild(ta);
+      }
+    });
+  }
 
   // 点击遮罩关闭
   $('.modal-mask')?.addEventListener('click', () => $('#btn-close-preview').click());

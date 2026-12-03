@@ -134,6 +134,11 @@ class WardProfile(Profile):
         "native_notify": True,
         "node_version": node_env.DEFAULT_NODE_VERSION,
         "history_records": [],
+        # 前端升级（ward_upgrade.py）：服务器凭据共用 testServer.json
+        "upgrade_history_records": [],
+        "upgrade_last_server": "",
+        "upgrade_timeout": 300,
+        "upgrade_dir": "",
     }
     LEGACY_CONFIG_PATHS = (util.py_dir() / "yarward" / "json" / "config_ward_order_packager.json",)
 

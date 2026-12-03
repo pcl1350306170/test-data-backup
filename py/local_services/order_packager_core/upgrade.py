@@ -73,11 +73,14 @@ def _connect(host, username, password, timeout=8):
     return client
 
 
-def resolve_auth(host, username="", password="", log=None):
+def resolve_auth(host, username="", password="", log=None, passwords=None, retry_all=False):
     """验证凭据并按桌面版流程自愈。返回 {status, host, username, password, message}。
 
     status: ok | need_password（默认密码全失败，请页面引导输入）|
             auth_failed（给了密码但认证失败，旧密码已清空）| error（网络等其他异常）
+    passwords: 默认凭据轮试列表，不传则用门诊 DEFAULT_PASSWORDS（病房升级传自己的）。
+    retry_all: True 时，即使页面传入了密码，认证失败也不直接放弃，而是继续轮试
+               默认用户名×默认密码，全部失败才返回 need_password（病房“随时可能改密”用）。
     """
     host = (host or "").strip()
     if not host:
@@ -85,6 +88,7 @@ def resolve_auth(host, username="", password="", log=None):
     if paramiko is None:
         return {"status": "error", "message": "缺少 paramiko 依赖，请先 pip install paramiko"}
     log = log or (lambda msg: None)
+    pwds = tuple(passwords or DEFAULT_PASSWORDS)
     saved = load_servers().get(host) or {}
     username = (username or "").strip() or saved.get("name") or "root"
     password = (password or "").strip()
@@ -105,18 +109,18 @@ def resolve_auth(host, username="", password="", log=None):
             log("🔑 验证 %s@%s 的当前密码…" % (username, host))
             if _try(username, current):
                 return {"status": "ok", "host": host, "username": username, "password": current}
-            if password:
-                # 用户刚输入的密码也不对：不再轮试，直接让页面重新输入
+            if password and not retry_all:
+                # 用户刚输入的密码也不对（未开启自动重试）：不再轮试，直接让页面重新输入
                 return {"status": "auth_failed", "host": host, "username": username,
                         "message": "密码认证失败，请重新输入"}
-            # 已保存的旧密码失效：清空后走默认密码轮试（桌面版同款流程）
-            log("⚠️ 已保存的密码认证失败（服务器密码可能已更改），尝试默认凭据…")
+            # 密码失效（服务器随时可能改密码）：清空旧密码后自动轮试默认凭据
+            log("⚠️ 当前密码认证失败（服务器密码可能已更改），自动尝试默认凭据…")
             save_server(host, username, "")
 
         # 2. 默认用户名 × 默认密码轮试
         usernames = [username] + (["yahua"] if username != "yahua" else [])
         for user in usernames:
-            for pwd in DEFAULT_PASSWORDS:
+            for pwd in pwds:
                 log("🔑 尝试 %s / %s" % (user, pwd))
                 if _try(user, pwd, timeout=5):
                     save_server(host, user, pwd)

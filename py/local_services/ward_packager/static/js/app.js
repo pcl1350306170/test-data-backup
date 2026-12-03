@@ -15,6 +15,8 @@ var App = (function () {
   var busy = false;
   var picker = {target: '', kind: 'dir', path: '', from: 'svn'};
   var enterHits = [];
+  var activeTab = 'pack';
+  var statusMap = {pack: 'idle', upgrade: 'idle'};
 
   // ── 小工具 ────────────────────────────────────────
   function $(id) { return document.getElementById(id); }
@@ -316,6 +318,7 @@ var App = (function () {
       if (!li) return;
       $(picker.target).value = li.getAttribute('data-file');
       closeModal();
+      $(picker.target).dispatchEvent(new Event('change'));
     });
     $('modalUp').addEventListener('click', function () {
       var p = picker.path.replace(/[\\/]+$/, '');
@@ -325,6 +328,7 @@ var App = (function () {
     $('modalPick').addEventListener('click', function () {
       $(picker.target).value = picker.path;
       closeModal();
+      $(picker.target).dispatchEvent(new Event('change'));
       if (picker.target === 'svnDir') {
         workDir = picker.path;
         prefill({svn_dir: picker.path}, function (d) {
@@ -424,14 +428,35 @@ var App = (function () {
   function updateCommitBtn() { $('btnCommit').disabled = busy || !lastPackage; }
 
   var STATUS = {
-    idle: '空闲', running: '打包中', stopping: '停止中',
+    idle: '空闲', running: '运行中', stopping: '停止中',
     done: '完成', error: '失败', stopped: '已停止'
   };
 
   function setStatus(status) {
+    statusMap.pack = status || 'idle';
+    renderStatusPill();
+  }
+
+  function renderStatusPill() {
+    var status = statusMap[activeTab] || 'idle';
     var pill = $('statusPill');
     pill.textContent = STATUS[status] || status;
-    pill.className = 'pill ' + (status || 'idle');
+    pill.className = 'pill ' + status;
+  }
+
+  // 页签切换：打包 / 前端升级（升级面板逻辑在 upgrade.js）
+  function switchTab(name) {
+    activeTab = name === 'upgrade' ? 'upgrade' : 'pack';
+    $('panePack').hidden = activeTab !== 'pack';
+    $('paneUpgrade').hidden = activeTab !== 'upgrade';
+    $('tabPack').className = activeTab === 'pack' ? 'on' : '';
+    $('tabUpgrade').className = activeTab === 'upgrade' ? 'on' : '';
+    renderStatusPill();
+  }
+
+  function bindTabs() {
+    $('tabPack').addEventListener('click', function () { switchTab('pack'); });
+    $('tabUpgrade').addEventListener('click', function () { switchTab('upgrade'); });
   }
 
   // ── 打包完成通知（右下角卡片）──────────────────
@@ -878,6 +903,7 @@ var App = (function () {
       setKv('infoScript', deployScript());
       if (val('keyword')) doSearch();
     });
+    bindTabs();
     bindSearchLists();
     bindModal();
     bindHistory();
@@ -914,7 +940,18 @@ var App = (function () {
     });
   }
 
-  return {init: init, toast: toast};
+  // 给 upgrade.js 的共享能力（同页两个页签，不重复造工具）
+  function upgradeApi() {
+    return {
+      req: req, detailOf: detailOf, esc: esc, toast: toast,
+      val: val, setVal: setVal, logClass: logClass,
+      setStatus: function (key, s) { statusMap[key] = s || 'idle'; renderStatusPill(); },
+      switchTab: switchTab,
+      isUpgradeTab: function () { return activeTab === 'upgrade'; }
+    };
+  }
+
+  return {init: init, toast: toast, upgradeApi: upgradeApi};
 })();
 
 document.addEventListener('DOMContentLoaded', App.init);
