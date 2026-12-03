@@ -1,0 +1,6 @@
+{
+    "hub_base": "http://127.0.0.1:8700",
+    "hub_dir": "D:\\CODE\\Python\\test-data-backup\\py\\local_services\\hub",
+    "python_exe": "D:\\dev\\python\\python.exe",
+    "cache_seconds": 30
+}

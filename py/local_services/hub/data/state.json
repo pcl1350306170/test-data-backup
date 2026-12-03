@@ -24,5 +24,11 @@
     "started_at": "2026-12-01 19:52:09",
     "claimed": true,
     "cmdline": "\"D:\\dev\\python\\python.exe\" server.py"
+  },
+  "adb_manager": {
+    "pid": 700,
+    "started_at": "2026-12-02 19:06:52",
+    "claimed": true,
+    "cmdline": "\"D:\\CODE\\Python\\test-data-backup\\.venv\\Scripts\\python.exe\" server.py"
   }
 }

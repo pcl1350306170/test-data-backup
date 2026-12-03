@@ -8,6 +8,8 @@
 import asyncio
 import json
 import shutil
+import subprocess
+import sys
 import threading
 import uuid
 from collections import defaultdict
@@ -24,6 +26,13 @@ from core.adb_engine import AdbEngine
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 ALLOWED_APK_SUFFIX = ".apk"
+
+_NO_WINDOW = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+EDGE_INSPECT_URL = "edge://inspect/#devices"
+EDGE_CANDIDATES = [
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+]
 
 # ── 全局状态 ──
 config = cm.load_config()
@@ -147,6 +156,23 @@ async def disconnect_all():
 @app.get("/api/devices")
 async def devices(only_ready: bool = False):
     return {"devices": engine.list_devices(only_ready=only_ready), "adb_ready": engine.adb_ready()}
+
+
+# ── 启动 Edge 调试页 ──
+@app.post("/api/edge_inspect")
+async def edge_inspect():
+    exe = next((p for p in EDGE_CANDIDATES if Path(p).exists()), None)
+    try:
+        if exe:
+            subprocess.Popen([exe, "--new-window", EDGE_INSPECT_URL], creationflags=_NO_WINDOW)
+        else:
+            # 未找到固定路径，交给系统默认处理 edge:// 协议
+            subprocess.Popen(f'start "" "{EDGE_INSPECT_URL}"', shell=True)
+        _log.info("已启动 Edge 调试页 edge://inspect")
+        return {"ok": True, "msg": "已启动 Edge 调试页", "edge": exe or "(系统默认)"}
+    except Exception as e:
+        _log.error(f"启动 Edge 失败: {e}")
+        return {"ok": False, "msg": f"启动 Edge 失败: {e}"}
 
 
 # ── 投屏 ──

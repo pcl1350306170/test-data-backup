@@ -1,0 +1,13 @@
+{
+    "ID": "9C41D7E2A6B84F3C8D5E7A1B2C3D4E5F",
+    "ActionKeyword": "hub",
+    "Name": "Hub Services",
+    "Description": "本地服务大厅 Hub：搜索、启动、打开本机各项本地服务",
+    "Author": "PCL",
+    "Version": "1.0.0",
+    "Language": "python",
+    "Website": "http://127.0.0.1:8700",
+    "IcoPath": "Images\\icon.png",
+    "ExecuteFileName": "main.py",
+    "MinimumAppVersion": "1.8.0"
+}

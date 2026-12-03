@@ -187,6 +187,14 @@ async function launchScrcpy() {
     opLog((r.ok ? '✅ ' : '❌ ') + r.msg);
 }
 
+async function openEdgeInspect() {
+    try {
+        const r = await api('/api/edge_inspect', { method: 'POST' });
+        toast(r.ok ? 'Edge 调试' : '启动失败', r.ok ? r.msg + '\n' + (r.edge || '') : r.msg, r.ok ? 'success' : 'error');
+        opLog((r.ok ? '✅ ' : '❌ ') + r.msg);
+    } catch (e) { toast('错误', e.message, 'error'); }
+}
+
 /* ── APK 安装 ── */
 document.querySelectorAll('input[name="apkSrc"]').forEach(r => {
     r.addEventListener('change', () => {
@@ -327,6 +335,7 @@ $('refreshBtn').addEventListener('click', refreshDevices);
 $('disconnectSel').addEventListener('click', disconnectSelected);
 $('disconnectAll').addEventListener('click', disconnectAll);
 $('scrcpyBtn').addEventListener('click', launchScrcpy);
+$('edgeBtn').addEventListener('click', openEdgeInspect);
 $('logcatBtn').addEventListener('click', startLogcat);
 $('installBtn').addEventListener('click', installApk);
 $('refreshInstall').addEventListener('click', refreshDevices);

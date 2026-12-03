@@ -1,6 +1,6 @@
 # Flow Launcher 插件合集
 
-本目录包含 4 个自研 Flow Launcher 插件，均为 Python 编写。
+本目录包含 5 个自研 Flow Launcher 插件，均为 Python 编写。
 
 ---
 
@@ -10,7 +10,7 @@
 - Python 环境（插件通过 `flowlauncher` Python SDK 运行）
 - 安装 SDK：`pip install flowlauncher`
 
-安装插件：将对应插件文件夹复制到 Flow Launcher 插件目录即可（`%APPDATA%\FlowLauncher\Plugins\`），重启 Flow Launcher 自动加载。
+安装插件：将对应插件文件夹复制到 Flow Launcher 插件目录即可（安装版为 `%APPDATA%\FlowLauncher\Plugins\`；便携版本机是 `D:\TOOLS\FlowLauncher\app-2.1.3\Plugins\`），重启 Flow Launcher 自动加载。
 
 ---
 
@@ -239,4 +239,46 @@
 
 - 需要已安装 [nvm-windows](https://github.com/coreybutler/nvm-windows)，且目标版本已 `nvm install`
 - 运行/打包会在**新的 PowerShell 窗口**中执行，dev 服务常驻、关闭窗口即停止
+
+---
+
+## 5. Hub Services — 本地服务大厅一键启停
+
+**触发关键字：** `hub`
+
+### 功能
+
+读取本机“本地服务大厅”Hub（`http://127.0.0.1:8700`）注册的服务列表，在 Flow 里搜索、启动、打开，不用先开浏览器。
+
+### 使用方法
+
+| 操作 | 说明 |
+|------|------|
+| `hub` | 列出全部服务（● 运行中 / ◎ 外部启动 / ⚠ 无响应 / ○ 未运行） |
+| `hub voice`、`hub 8802`、`hub jywgxwj` | 按服务名 / 英文 id / 端口号 / 拼音全拼或首字母过滤 |
+| 选中服务 **回车** | 未运行 → 后台启动；运行中/外部启动 → 浏览器打开；无响应 → 强制重启 |
+| **Ctrl+O** | 呼出动作菜单：停止 / 强制重启 / 浏览器打开 / 打开服务目录 / 打包并重启 |
+| `hub @file_share` | 直接进入某服务的动作菜单（等价于 Ctrl+O） |
+| 过滤到只剩一条时 | 列表末尾多出「⚙ 更多操作…」，方便发现动作菜单 |
+
+启动/停止/打包在**脱离子进程**里执行，完成后弹 Windows 通知；状态缓存 30 秒，列表顶部「🔄 刷新状态」可立即重探。
+
+### 配置说明
+
+插件目录下的 `settings.json`：
+
+```json
+{
+    "hub_base": "http://127.0.0.1:8700",          // Hub 地址
+    "hub_dir": "D:\\...\\py\\local_services\\hub",  // Hub 目录（Hub 未启动时回车用它拉起）
+    "python_exe": "D:\\dev\\python\\python.exe",    // 执行动作的解释器
+    "cache_seconds": 30                         // 服务状态缓存秒数
+}
+```
+
+### 注意事项
+
+- Hub 未运行时列表只显示「⚠ Hub 未启动」，回车用 `hub_dir/start.bat` 拉起
+- 「强制重启」带保险：先直连服务端口确认是否真应答，正常则拒绝执行，避免 Hub 状态失真时误杀健康服务
+- 打开地址固定 `http://127.0.0.1:<端口>`，不依赖网卡 IP
 
