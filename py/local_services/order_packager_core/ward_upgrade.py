@@ -18,6 +18,7 @@
 - 升级目录（本地）里的包按固定命名规则自动探测，也可在页面手动改路径
 """
 import os
+import shlex
 import tarfile
 import tempfile
 import threading
@@ -252,10 +253,86 @@ class WardUpgradeEngine(PackEngine):
     def _exec(self, ssh, cmd):
         self.log("▶ %s" % cmd)
         stdin, stdout, stderr = ssh.exec_command(cmd)
-        stdout.channel.recv_exit_status()
+        code = stdout.channel.recv_exit_status()
         err = (stderr.read() or b"").decode("utf-8", "replace").strip()
         if err:
             self.log("   [stderr] %s" % err[:300])
+        return code
+
+    # ── 快路：整包上传 + 远端解压（代替上千次小文件往返）──────
+
+    def _upload_file(self, sftp, local, remote):
+        size = os.path.getsize(str(local))
+        state = {"last": 0.0}
+
+        def _cb(sent, tot):
+            self._check_stop()
+            now = time.time()
+            if now - state["last"] < 0.4 and sent < tot:
+                return
+            state["last"] = now
+            self._emit({"type": "progress", "index": 1, "total": 1,
+                        "file": Path(str(local)).name,
+                        "percent": round(sent * 100.0 / (tot or 1), 1)})
+
+        self.log("⬆️ 整包上传: %s（%s）" % (Path(str(local)).name, util.human_size(size)))
+        sftp.put(str(local), remote, callback=_cb)
+
+    def _fast_deploy(self, ssh, sftp, archive, target, sub_name=None, strip=True):
+        """上传压缩包到 /tmp → 服务器 shell 解压 → cp -a 进目标目录。
+
+        zip 用 unzip（先探测存在否，没有则交给 tar 报错触发回退），其余交给
+        `tar -xf` 自动识别（GNU tar 能吃未压缩的伪 .gz，如 web 的 dist.tar.gz）。
+        任何一步非 0 退出都返回 False，由调用方回退旧的本地解压逐文件上传。
+        """
+        arc = "/tmp/ward_%s_%d.pkg" % (self.task_id, int(time.time() * 1000) % 1000000)
+        stage = arc + "_d"
+        qa, qs, qt = shlex.quote(arc), shlex.quote(stage), shlex.quote(target.rstrip("/"))
+        try:
+            self._upload_file(sftp, archive, arc)
+        except Exception as e:
+            if self._stop_event.is_set():
+                raise
+            self.log("⚠️ 整包上传失败（%s），回退逐文件上传" % e)
+            return False
+        if sub_name:
+            sel = ('d=$(find %s -maxdepth 3 -type d -name %s | head -n 1); '
+                   'if [ -n "$d" ]; then src="$d"; fi; ' % (qs, shlex.quote(sub_name)))
+        elif strip:
+            # 同本地 _strip_wrapper：单一顶层目录则剥壳，最多 5 层
+            sel = ('i=0; while [ $i -lt 5 ]; do n=$(ls -A "$src" | wc -l | tr -d " "); '
+                   'if [ "$n" != "1" ]; then break; fi; o=$(ls -A "$src"); '
+                   'if [ ! -d "$src/$o" ]; then break; fi; src="$src/$o"; '
+                   'i=$((i+1)); done; ')
+        else:
+            sel = ""
+        script = (
+            "set -e; "
+            "rm -rf %s; mkdir -p %s; "
+            "if [ \"$(head -c 2 %s)\" = 'PK' ] && command -v unzip >/dev/null 2>&1; then "
+            "unzip -oq %s -d %s; else tar -xf %s -C %s; fi; "
+            "src=%s; %s"
+            "cp -a \"$src\"/. %s/"
+            % (qs, qs, qa, qa, qs, qa, qs, qs, sel, qt))
+        self.log("📦 服务器端解压并部署到 %s" % target)
+        code = self._exec(ssh, script)
+        self._exec(ssh, "rm -rf %s %s 2>/dev/null || true" % (qa, qs))
+        if code != 0:
+            self.log("⚠️ 服务器端解压/部署失败（退出码 %s），回退逐文件上传" % code)
+        return code == 0
+
+    def _tar_dir_local(self, local_dir):
+        """本地目录打成未压缩 tar（arcname='.'，内容在包根），失败返回 None。"""
+        fd, name = tempfile.mkstemp(prefix="ward_up_", suffix=".tar")
+        os.close(fd)
+        try:
+            with tarfile.open(name, "w") as tf:
+                tf.add(str(local_dir), arcname=".")
+            return name
+        except Exception as e:
+            self.log("⚠️ 本地目录打包失败（%s），将逐文件上传" % e)
+            Path(name).unlink(missing_ok=True)
+            return None
 
     def _count_files(self, local_dir):
         n = 0
@@ -369,6 +446,10 @@ class WardUpgradeEngine(PackEngine):
         self._check_stop()
         self._exec(ssh, "cd %s && rm -rf %s 2>/dev/null || true"
                    % (WEB_REMOTE_PATH, " ".join(WEB_BACKUP_ITEMS)))
+        if self._fast_deploy(ssh, sftp, package, WEB_REMOTE_PATH):
+            self.log("✅ Web 前端升级完成")
+            return
+        self.log("↩️ 回退：本地解压 + 逐文件上传")
         with tempfile.TemporaryDirectory() as tmpdir:
             self.log("📦 解压升级包…")
             self._extract(package, tmpdir)
@@ -393,6 +474,10 @@ class WardUpgradeEngine(PackEngine):
         self.log("🧹 清空 %s" % KANBAN_REMOTE_PATH)
         self._check_stop()
         self._rm_contents(ssh, KANBAN_REMOTE_PATH)
+        if self._fast_deploy(ssh, sftp, package, KANBAN_REMOTE_PATH, sub_name="ntv"):
+            self.log("✅ 看板升级完成")
+            return
+        self.log("↩️ 回退：本地解压 + 逐文件上传")
         with tempfile.TemporaryDirectory() as tmpdir:
             self.log("📦 解压看板升级包…")
             self._extract(package, tmpdir)
@@ -416,7 +501,16 @@ class WardUpgradeEngine(PackEngine):
         """床头 / 床旁：dir 直接覆盖上传；package 备份→清空→解压上传。"""
         self._ensure_remote_dir(sftp, remote)
         if kind == "dir":
-            self.log("📁 %s 本地目录直接覆盖上传到 %s" % (label, remote))
+            self.log("📁 %s 本地目录整包上传到 %s" % (label, remote))
+            tarf = self._tar_dir_local(path)
+            if tarf:
+                try:
+                    if self._fast_deploy(ssh, sftp, tarf, remote, strip=False):
+                        self.log("✅ %s 升级完成" % label)
+                        return
+                finally:
+                    Path(tarf).unlink(missing_ok=True)
+            self.log("↩️ 回退：本地目录逐文件覆盖上传")
             self._upload_dir(sftp, path, remote)
             self.log("✅ %s 升级完成" % label)
             return
@@ -431,6 +525,10 @@ class WardUpgradeEngine(PackEngine):
         self.log("🧹 清空 %s" % remote)
         self._check_stop()
         self._rm_contents(ssh, remote)
+        if self._fast_deploy(ssh, sftp, path, remote):
+            self.log("✅ %s 升级完成" % label)
+            return
+        self.log("↩️ 回退：本地解压 + 逐文件上传")
         with tempfile.TemporaryDirectory() as tmpdir:
             self.log("📦 解压 %s 升级包…" % label)
             self._extract(path, tmpdir)

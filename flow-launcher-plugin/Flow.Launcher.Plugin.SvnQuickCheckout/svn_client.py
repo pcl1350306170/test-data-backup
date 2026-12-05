@@ -104,6 +104,28 @@ def extract_order_no(text: str) -> str:
     return m.group(1) if m else ""
 
 
+def svn_url_to_web(url: str) -> str:
+    """SVN 仓库 URL → VisualSVN Server 网页浏览 URL
+
+    /svn/ 是 WebDAV 接口，浏览器直接打开会报错；网页版格式为：
+    https://host/svn/仓库/路径 → https://host/!/#仓库/view/head/路径
+    汉字保持原样不做百分号转义（浏览器地址栏会自动处理），
+    已编码的输入会被解码回汉字。不符合规则时原样返回。
+    """
+    import re
+    from urllib.parse import unquote
+    m = re.match(r"^(https?://[^/]+)/svn/([^/]+)(?:/(.*))?$", url or "")
+    if not m:
+        return url
+    root, repo, rest = m.group(1), m.group(2), m.group(3) or ""
+    repo = unquote(repo)
+    rest = unquote(rest).rstrip("/")
+    web = "%s/!/#%s/view/head" % (root, repo)
+    if rest:
+        web += "/" + rest
+    return web
+
+
 def find_matching_dir(dirs: list, order_no: str) -> str:
     """在目录名列表中查找以指定编号（或前缀）开头的目录"""
     for d in dirs:

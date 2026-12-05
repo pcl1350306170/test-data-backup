@@ -9,7 +9,7 @@ from flowlauncher import FlowLauncher
 
 import notify
 from models import SvnDirItem
-from svn_client import SvnBrowser, extract_order_no
+from svn_client import SvnBrowser, extract_order_no, svn_url_to_web
 from settings import Settings
 import plugin_log
 
@@ -249,15 +249,17 @@ class SvnQuickCheckout(FlowLauncher):
             "method": "show_detail",
             "parameters": [res_json],
         }
+        # 所有复制入口统一用网页格式（/!/#…），粘到浏览器直接能打开
+        web_url = svn_url_to_web(item.url)
 
         contexts = [
             {
-                "Title": "复制 SVN URL",
-                "ActionParameter": [item.url],
+                "Title": "复制网页地址（浏览器可开）",
+                "ActionParameter": [web_url],
                 "ActionKeyword": "copy_to_clipboard",
                 "JsonRPCAction": {
                     "method": "copy_to_clipboard",
-                    "parameters": [item.url],
+                    "parameters": [web_url],
                 },
             },
             {
@@ -296,8 +298,8 @@ class SvnQuickCheckout(FlowLauncher):
             "JsonRPCAction": action,
             "ContextData": [item.url, item.local_path],
             "ContextMenu": contexts,
-            # 回车时先静默把 SVN 地址写入剪贴板，再弹出详情窗
-            "copyText": item.url,
+            # 回车时先静默把网页地址写入剪贴板，再弹出详情窗
+            "copyText": web_url,
         }
         return result
 
@@ -307,7 +309,7 @@ class SvnQuickCheckout(FlowLauncher):
         """复制文本到剪贴板（修复 x64 句柄截断），成功/失败都反馈通知"""
         ok = notify.copy_to_clipboard(text)
         if ok:
-            notify.show_toast("✅ 已复制 SVN URL", text)
+            notify.show_toast("✅ 已复制地址", text)
         else:
             notify.show_toast("❌ 复制失败", f"未能写入剪贴板：{text}")
 
@@ -397,9 +399,9 @@ class SvnQuickCheckout(FlowLauncher):
                 pass
 
     def open_url_in_browser(self, url):
-        """用默认浏览器打开 SVN URL（TortoiseSVN 等已注册 http handler 时可直接唤起）"""
+        """用默认浏览器打开 SVN 目录的网页版（自动把 /svn/ 转成 VisualSVN 的 /!/# 格式）"""
         try:
-            os.startfile(url)
+            os.startfile(svn_url_to_web(url))
         except Exception:
             pass
 

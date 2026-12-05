@@ -1,23 +1,15 @@
 {
-  "voice_notes": {
-    "pid": 43104,
-    "started_at": "2026-12-02 09:45:48"
-  },
   "menz_packager": {
     "pid": 43556,
     "started_at": "2026-12-02 09:34:20"
   },
   "voice_tts": {
-    "pid": 26928,
-    "started_at": "2026-12-02 08:29:45"
+    "pid": 55568,
+    "started_at": "2026-12-04 17:20:18"
   },
   "geeker_service": {
-    "pid": 31728,
-    "started_at": "2026-12-02 08:28:28"
-  },
-  "base_service": {
-    "pid": 31340,
-    "started_at": "2026-12-02 08:28:23"
+    "pid": 32092,
+    "started_at": "2026-12-04 08:46:20"
   },
   "epub_bundler": {
     "pid": 67204,
@@ -25,18 +17,12 @@
     "claimed": true,
     "cmdline": "\"D:\\dev\\python\\python.exe\" server.py"
   },
-  "adb_manager": {
-    "pid": 700,
-    "started_at": "2026-12-02 19:06:52",
-    "claimed": true,
-    "cmdline": "\"D:\\CODE\\Python\\test-data-backup\\.venv\\Scripts\\python.exe\" server.py"
+  "base_service": {
+    "pid": 35160,
+    "started_at": "2026-12-04 12:57:17"
   },
-  "grok_exporter": {
-    "pid": 82840,
-    "started_at": "2026-12-03 11:18:17"
-  },
-  "ward_packager": {
-    "pid": 85852,
-    "started_at": "2026-12-03 14:55:50"
+  "voice_notes": {
+    "pid": 32656,
+    "started_at": "2026-12-05 09:07:04"
   }
 }

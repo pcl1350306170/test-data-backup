@@ -19,6 +19,7 @@ sys.path.insert(0, HERE)
 
 import notify
 import plugin_log
+from svn_client import svn_url_to_web
 
 BG = "#f5f6f8"
 LABEL_FG = "#666666"
@@ -97,8 +98,9 @@ def build(item, cfg):
     btns.pack(fill="x", pady=(10, 0))
 
     def do_copy():
-        if notify.copy_to_clipboard(url):
-            hint.config(text="✅ 已复制 SVN 地址到剪贴板", fg="#1a8a3c")
+        # 复制网页格式地址（/!/#…），粘到浏览器直接能打开；成功即关窗，失败留窗提示
+        if notify.copy_to_clipboard(svn_url_to_web(url)):
+            root.destroy()
         else:
             hint.config(text="❌ 复制失败", fg="#c0392b")
 
@@ -106,7 +108,7 @@ def build(item, cfg):
         if local_path and os.path.isdir(local_path):
             subprocess.Popen(["explorer", local_path],
                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            hint.config(text=f"已打开：{local_path}", fg="#1a8a3c")
+            root.destroy()
         else:
             hint.config(text="本地目录不存在", fg="#c0392b")
 
@@ -121,14 +123,23 @@ def build(item, cfg):
         notify.show_toast("⏳ 正在检出…", f"{item.get('rel_path', '')} 后台执行中")
         root.destroy()
 
+    def do_open_web():
+        # /svn/ 是 WebDAV 口，浏览器需转成 VisualSVN 的 /!/# 网页格式；打开即关窗
+        try:
+            os.startfile(svn_url_to_web(url))
+            root.destroy()
+        except Exception as e:
+            hint.config(text=f"❌ 无法打开浏览器：{e}", fg="#c0392b")
+
     style = {"font": ("Microsoft YaHei UI", 9), "width": 12, "pady": 4}
     tk.Button(btns, text="复制地址", command=do_copy, **style).pack(side="left")
+    tk.Button(btns, text="网页打开", command=do_open_web, **style).pack(side="left", padx=8)
     if checked:
-        tk.Button(btns, text="打开检出目录", command=do_open_local, **style).pack(side="left", padx=8)
-        tk.Button(btns, text="已检出", state="disabled", **style).pack(side="left")
+        tk.Button(btns, text="打开检出目录", command=do_open_local, **style).pack(side="left")
+        tk.Button(btns, text="已检出", state="disabled", **style).pack(side="left", padx=8)
     else:
-        tk.Button(btns, text="打开检出目录", state="disabled", **style).pack(side="left", padx=8)
         tk.Button(btns, text="检出到本地", command=do_checkout, **style).pack(side="left")
+        tk.Button(btns, text="打开检出目录", state="disabled", **style).pack(side="left", padx=8)
     tk.Button(btns, text="关闭", command=root.destroy, **style).pack(side="right")
 
     root.update_idletasks()
