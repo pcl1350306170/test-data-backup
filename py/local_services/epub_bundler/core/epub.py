@@ -79,13 +79,20 @@ def _image_positions(n_paras, n_images):
 
 
 class EpubBuilder:
-    """流式构建单本 EPUB。"""
+    """流式构建单本 EPUB。
 
-    def __init__(self, book_title, author="", uid=None):
+    work_root：临时目录的基地。默认用服务自身的 data/work（在工作区内），
+    避免系统 temp 不可写或 C 盘空间不够时直接失败。
+    """
+
+    def __init__(self, book_title, author="", uid=None, work_root=None):
         self.book_title = book_title
         self.author = author or ""
         self.uid = uid or str(uuid.uuid4())
-        self._tmp = tempfile.TemporaryDirectory(prefix="epub_bundler_")
+        if work_root:
+            Path(work_root).mkdir(parents=True, exist_ok=True)
+        self._tmp = tempfile.TemporaryDirectory(prefix="epub_bundler_",
+                                                dir=str(work_root) if work_root else None)
         self.tmp_dir = Path(self._tmp.name)
         self.oebps = self.tmp_dir / "OEBPS"
         self.oebps.mkdir(parents=True, exist_ok=True)
@@ -93,6 +100,7 @@ class EpubBuilder:
         self.image_files = []       # manifest 用
         self._img_map = {}          # 源路径 -> OEBPS 内文件名
         self._cover_file = None
+        self.cover_source = None    # 实际写进去的封面源路径（供使用记录）
         self._chars = 0
 
     # ---------- 章节 ----------
@@ -147,6 +155,7 @@ class EpubBuilder:
         if suf not in _MIME_BY_EXT:
             suf = ".jpg"
         self._cover_file = "cover" + suf
+        self.cover_source = str(cover_path)
         shutil.copyfile(cover_path, self.oebps / self._cover_file)
         body = (
             _XHTML_HEAD.format(title="封面")
@@ -195,7 +204,9 @@ class EpubBuilder:
         os.replace(tmp_out, out_path)
         return {"path": str(out_path), "size": out_path.stat().st_size,
                 "chapters": len(self.chapters), "images": len(self.image_files),
-                "chars": self._chars}
+                "chars": self._chars,
+                "cover_used": self.cover_source or "",
+                "images_used": list(self._img_map.keys())}
 
     def close(self):
         try:

@@ -12,7 +12,7 @@
         <div class="page-header">
             <div>
                 <h1>📚 TXT 合辑转 EPUB</h1>
-                <p class="subtitle">每 N 个 txt 合并为一本，书名用「·」拼接，随机竖向封面 + 随机插图</p>
+                <p class="subtitle">自动按每组 N 个分本，或手动勾选几个 txt 合为一本；封面与插图可随机可手选，并记录图片使用情况</p>
             </div>
             <button id="themeToggle" class="theme-toggle" title="切换夜间模式">🌙</button>
         </div>
@@ -42,10 +42,43 @@
             </div>
         </section>
 
-        <!-- 2. 分组预览 -->
+        <!-- 2. TXT 选择 -->
+        <section class="card">
+            <div class="card-title">
+                2. 选择 TXT
+                <span id="modeBadge" class="badge"></span>
+            </div>
+            <div class="mode-row">
+                <label><input type="radio" name="selMode" id="modeAuto" value="auto"> 自动分组（按每组 N 个分本）</label>
+                <label><input type="radio" name="selMode" id="modeManual" value="manual"> 手动勾选（所选合为一本）</label>
+            </div>
+            <div class="pick-toolbar">
+                <input type="text" id="txtSearch" placeholder="按书名筛选，如：遮天 / 盘龙">
+                <button id="selPageBtn" class="mini" title="把当前筛选结果全部加入勾选">勾选筛选结果</button>
+                <button id="selNoneBtn" class="mini">清空勾选</button>
+                <button id="selInvertBtn" class="mini">反选筛选结果</button>
+                <span id="selCount" class="hint"></span>
+            </div>
+            <div class="table-wrap" id="txtTableWrap" style="display:none">
+                <table class="file-table">
+                    <thead>
+                        <tr>
+                            <th style="width:64px">勾选</th>
+                            <th style="width:56px">序号</th>
+                            <th>文件名</th>
+                            <th style="width:96px">大小</th>
+                        </tr>
+                    </thead>
+                    <tbody id="txtTbody"></tbody>
+                </table>
+            </div>
+            <div id="manualPreview" class="info-line" style="display:none"></div>
+        </section>
+
+        <!-- 3. 分组预览 -->
         <section class="card" id="previewCard" style="display:none">
             <div class="card-title">
-                2. 分组预览
+                3. 分组预览
                 <span id="previewBadge" class="badge"></span>
             </div>
             <div id="imageInfo" class="info-line"></div>
@@ -66,9 +99,100 @@
             <div id="groupSummary" class="table-summary"></div>
         </section>
 
-        <!-- 3. 参数 -->
+        <!-- 4. 图片选择 -->
         <section class="card">
-            <div class="card-title">3. 参数</div>
+            <div class="card-title">
+                4. 选择封面与插图
+                <span id="imgBadge" class="badge"></span>
+            </div>
+            <div class="sel-chips">
+                <div class="chip-group">
+                    <span class="chip-label">封面（<span id="coverCount">0</span> 张，按书顺序轮换）</span>
+                    <div id="coverChips" class="chip-list">未手选 → 竖向随机</div>
+                    <div class="chip-actions">
+                        <button id="randCoverBtn" class="btn btn-primary mini-btn" title="从竖向封面池随机抽一张加入">🎲 随机封面</button>
+                        <button id="clearCoverBtn" class="mini">清空封面</button>
+                    </div>
+                </div>
+                <div class="chip-group">
+                    <span class="chip-label">插图池（<span id="illuCount">0</span> 张，每本从中随机抽）</span>
+                    <div id="illuChips" class="chip-list">未手选 → 全库随机</div>
+                    <div class="chip-actions">
+                        <input type="number" id="randCount" min="1" max="500" step="5" title="一次随机几张插图">
+                        <button id="randIlluBtn" class="btn btn-primary mini-btn" title="从图库随机抽 N 张加入插图池">🎲 随机插图</button>
+                        <button id="illuPageBtn" class="mini" title="当前页全部加入插图池">本页加入</button>
+                        <button id="clearIlluBtn" class="mini">清空池</button>
+                    </div>
+                </div>
+            </div>
+            <div class="pick-toolbar">
+                <label class="inline-check"><input type="checkbox" id="chkAvoidUsed"> 随机时避开已用图</label>
+                <button id="browseToggle" class="btn">🖼 浏览图片库</button>
+                <span id="imgPageInfo" class="hint"></span>
+            </div>
+            <div id="browseBox" style="display:none">
+                <div class="pick-toolbar">
+                    <label class="inline-check"><input type="checkbox" id="chkHideUsed"> 列表隐藏已用图</label>
+                    <select id="imgOrientation">
+                        <option value="all">全部方向</option>
+                        <option value="portrait">仅竖向（适合封面）</option>
+                        <option value="landscape">仅横向</option>
+                        <option value="square">近似方形</option>
+                    </select>
+                    <input type="text" id="imgSearch" placeholder="按图片文件名筛选，如：Zoo(12)">
+                    <button id="imgSearchBtn" class="btn">筛选</button>
+                    <button id="imgPrevBtn" class="mini">上一页</button>
+                    <button id="imgNextBtn" class="mini">下一页</button>
+                </div>
+                <div id="imgGrid" class="img-grid"></div>
+            </div>
+            <p class="tip">不展开图片库也能用：两个随机按钮就足以凑封面与插图池；展开后可逐张点「封面」/「插图」，已用图左上角标「用 N」。</p>
+
+            <div class="card-title usage-title">使用记录
+                <span id="usageBadge" class="badge"></span>
+                <button id="usageRefreshBtn" class="mini">刷新</button>
+                <button id="usageClearBtn" class="mini" title="清空已用记录，之后随机不再避开">清空记录</button>
+            </div>
+            <div id="usageSummary" class="info-line"></div>
+            <div class="two-col">
+                <div>
+                    <div class="sub-title">最近生成</div>
+                    <div class="table-wrap slim">
+                        <table class="file-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:120px">时间</th>
+                                    <th>书名</th>
+                                    <th style="width:120px">封面</th>
+                                    <th style="width:56px">插图</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usageLog"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div>
+                    <div class="sub-title">用得最多的图</div>
+                    <div class="table-wrap slim">
+                        <table class="file-table">
+                            <thead>
+                                <tr>
+                                    <th>图片</th>
+                                    <th style="width:52px">次数</th>
+                                    <th style="width:52px">封面</th>
+                                    <th style="width:96px">最近</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usageTop"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 参数 -->
+        <section class="card">
+            <div class="card-title">5. 参数</div>
             <div class="param-grid">
                 <label>每组 TXT 数量
                     <input type="number" id="groupSize" min="1" max="200" step="1">
@@ -94,14 +218,18 @@
                 <label><input type="checkbox" id="chkNormalize"> 合并硬换行（段落归一）</label>
                 <label><input type="checkbox" id="chkRemoveMarks"> 清除原文章节标识</label>
                 <label><input type="checkbox" id="chkOverwrite"> 覆盖已存在的 EPUB</label>
+                <label><input type="checkbox" id="chkAvoidTask" title="每本抽图时先排除已记录用过的图，不够再补">
+                    生成时也逐本避开已用图</label>
+                <label class="danger"><input type="checkbox" id="chkDeleteSource" title="只有确实写进 EPUB 的 txt 会被删除，失败或跳过的不动">
+                    合并成功后删除原 txt（不可恢复）</label>
             </div>
-            <p class="tip">章节按原文「第X章 / 第X回 / 第X卷 / Chapter N」标记切分；标记少于 3 处的小册子自动回退按字数切片。</p>
+            <p class="tip">章节按原文「第X章 / 第X回 / 第X卷 / Chapter N」标记切分；标记少于 3 处的小册子自动回退按字数切片。手动模式下「每组 TXT 数量」不参与分组。</p>
         </section>
 
-        <!-- 4. 执行 -->
+        <!-- 6. 执行 -->
         <section class="card">
             <div class="card-title">
-                4. 执行
+                6. 执行
                 <span id="stateBadge" class="badge badge-idle">空闲</span>
             </div>
             <div class="btn-row">

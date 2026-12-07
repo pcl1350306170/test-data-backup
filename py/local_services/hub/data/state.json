@@ -1,8 +1,4 @@
 {
-  "menz_packager": {
-    "pid": 43556,
-    "started_at": "2026-12-02 09:34:20"
-  },
   "voice_tts": {
     "pid": 55568,
     "started_at": "2026-12-04 17:20:18"
@@ -11,12 +7,6 @@
     "pid": 32092,
     "started_at": "2026-12-04 08:46:20"
   },
-  "epub_bundler": {
-    "pid": 67204,
-    "started_at": "2026-12-01 19:52:09",
-    "claimed": true,
-    "cmdline": "\"D:\\dev\\python\\python.exe\" server.py"
-  },
   "base_service": {
     "pid": 35160,
     "started_at": "2026-12-04 12:57:17"
@@ -24,5 +14,11 @@
   "voice_notes": {
     "pid": 32656,
     "started_at": "2026-12-05 09:07:04"
+  },
+  "ward_packager": {
+    "pid": 85548,
+    "started_at": "2026-12-07 15:21:42",
+    "claimed": true,
+    "cmdline": "D:\\dev\\python\\python.EXE server.py"
   }
 }

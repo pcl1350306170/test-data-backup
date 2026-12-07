@@ -9,6 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent          # epub_bundler/
 DATA_DIR = BASE_DIR / "data"
 CONFIG_PATH = DATA_DIR / "config.json"
 CACHE_DIR = DATA_DIR / "cache"
+THUMB_DIR = CACHE_DIR / "thumbs"        # 页面浏览用的缩略图缓存
 
 _PY_DIR = str(BASE_DIR.parents[1])                          # 指向 py/ 目录
 if _PY_DIR not in sys.path:
@@ -41,6 +42,14 @@ DEFAULT_CONFIG = {
     "overwrite": False,                              # 输出 EPUB 已存在时是否覆盖
     "author": "",                                    # dc:creator，留空不写作者
     "sep": "·",                                      # 书名字符串分隔符
+    "select_mode": "auto",          # auto=按每组 N 个分本；manual=勾选的合为一本
+    "selected_txts": [],            # 手动模式勾选的 txt 文件名（按选中顺序）
+    "cover_images": [],             # 手选封面图文件名（多张按书的顺序轮换），空=竖向随机
+    "illustration_images": [],      # 手选插图池文件名，空=全库纯随机
+    "random_illu_count": 20,        # 「随机插图」按钮一次抽几张
+    "avoid_used": True,             # 页面随机（封面/插图）默认避开已用过的图
+    "avoid_used_in_task": False,    # 批量生成时也逐本避开已用图（保持旧行为默认关）
+    "delete_source": False,         # 合并成功后删除已并入的原 txt（危险，默认关）
     "recent_txt_dirs": [],
     "recent_image_dirs": [],
     "recent_out_dirs": [],
