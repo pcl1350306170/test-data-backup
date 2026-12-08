@@ -106,9 +106,12 @@ def build(item, cfg):
 
     def do_open_local():
         if local_path and os.path.isdir(local_path):
-            subprocess.Popen(["explorer", local_path],
-                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            root.destroy()
+            try:
+                # 不用 explorer 命令行：混合斜杠路径会被它丢弃而回落到“文档”主页
+                os.startfile(os.path.normpath(local_path))
+                root.destroy()
+            except Exception as e:
+                hint.config(text=f"❌ 打开失败：{e}", fg="#c0392b")
         else:
             hint.config(text="本地目录不存在", fg="#c0392b")
 

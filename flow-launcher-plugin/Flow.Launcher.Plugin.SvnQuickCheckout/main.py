@@ -388,13 +388,10 @@ class SvnQuickCheckout(FlowLauncher):
         return None
 
     def open_local_dir(self, path):
-        """在资源管理器中打开本地目录"""
+        """在资源管理器中打开本地目录（startfile 比 explorer 命令行对混合斜杠更稳）"""
         if path and os.path.isdir(path):
             try:
-                subprocess.Popen(
-                    ["explorer", path],
-                    creationflags=subprocess.CREATE_NO_WINDOW,
-                )
+                os.startfile(os.path.normpath(path))
             except Exception:
                 pass
 

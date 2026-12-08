@@ -88,7 +88,8 @@ def open_folder(path: str):
     try:
         os_startfile = getattr(__import__("os"), "startfile", None)
         if os_startfile:
-            os_startfile(path)
+            # normpath：把 settings 里的正斜杠与拼接产生的反斜杠统一，避免打开错位置
+            os_startfile(os.path.normpath(path))
     except Exception:
         pass
 

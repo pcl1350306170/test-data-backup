@@ -20,5 +20,9 @@
     "started_at": "2026-12-07 15:21:42",
     "claimed": true,
     "cmdline": "D:\\dev\\python\\python.EXE server.py"
+  },
+  "menz_packager": {
+    "pid": 88484,
+    "started_at": "2026-12-08 10:06:49"
   }
 }
