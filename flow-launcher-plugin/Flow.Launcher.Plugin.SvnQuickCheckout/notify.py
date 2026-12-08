@@ -17,6 +17,8 @@ NOTIFY_ICON = PLUGIN_DIR + "\\Images\\icon.png"
 
 _native_lock = threading.Lock()
 _toasters = {}
+_toast_cache = {}
+_OMIT = object()
 
 
 # ── 剪贴板 ──────────────────────────────────────────────
@@ -96,10 +98,15 @@ def open_folder(path: str):
 
 # ── WinRT 原生通知 ───────────────────────────────────────
 
-def show_toast(title_text: str, message: str, on_click_path: str = "", on_close=None):
-    """发一条 Windows 原生 toast；带"打开目录"按钮（on_click_path 存在时）。
+def show_toast(title_text: str, message: str, on_click_path: str = "", on_close=None,
+               stable_key: str = "", button_text: str = "打开目录",
+               progress=_OMIT, progress_override: str = None, status_text: str = None):
+    """发一条 Windows 原生 toast。
 
-    在独立守护线程执行，失败仅打印告警。
+    - stable_key：同 key 的多次发送会刷新同一条通知（用于检出进度）
+    - on_click_path：带协议按钮，ShellExecute 直接打开目录，发送进程退出后仍可点
+    - progress：不传则无进度条；None 为不确定滚动条；0..1 为定量进度
+    在独立守护线程执行，失败仅写文件日志。
     """
     if sys.platform != "win32":
         if on_close:
@@ -110,7 +117,7 @@ def show_toast(title_text: str, message: str, on_click_path: str = "", on_close=
         try:
             from windows_toasts import (
                 InteractableWindowsToaster, Toast, ToastButton,
-                ToastDisplayImage, ToastDuration,
+                ToastDisplayImage, ToastDuration, ToastProgressBar,
             )
             aumid = "Yarward.SvnQuickCheckout." + hashlib.md5(
                 "SVN快速检出".encode("utf-8")).hexdigest()[:10]
@@ -121,25 +128,34 @@ def show_toast(title_text: str, message: str, on_click_path: str = "", on_close=
                     toaster = InteractableWindowsToaster("SVN 快速检出", aumid)
                     _toasters[aumid] = toaster
 
-            toast = Toast()
-            toast.text_fields = [title_text, message]
-            toast.duration = ToastDuration.Long
-            # WinRT 要求 tag/group 为字母数字且 ≤16 字符
-            key = hashlib.md5(message.encode("utf-8")).hexdigest()[:16]
-            toast.tag = key
-            toast.group = key
-            try:
-                toast.AddImage(ToastDisplayImage.fromPath(NOTIFY_ICON))
-            except Exception:
-                pass
-            if on_click_path:
-                toast.AddAction(ToastButton("打开目录", "open_dir"))
+                # WinRT 要求 tag/group 为字母数字且 ≤16 字符
+                key = hashlib.md5((stable_key or message).encode("utf-8")).hexdigest()[:16]
+                toast = _toast_cache.get(key) if stable_key else None
+                if toast is None:
+                    toast = Toast()
+                    toast.tag = key
+                    toast.group = key
+                    try:
+                        toast.AddImage(ToastDisplayImage.fromPath(NOTIFY_ICON))
+                    except Exception:
+                        pass
+                    if on_click_path:
+                        toast.AddAction(ToastButton(
+                            content=button_text, arguments="", launch=on_click_path))
+                    if stable_key:
+                        _toast_cache[key] = toast
 
-                def _activated(_args):
-                    open_folder(on_click_path)
-
-                toast.on_activated = _activated
-            toaster.show_toast(toast)
+                toast.text_fields = [title_text, message]
+                toast.duration = ToastDuration.Long
+                if progress is not _OMIT:
+                    toast.progress_bar = ToastProgressBar(
+                        status=status_text or title_text,
+                        progress=progress,
+                        # windows_toasts 缺陷：indeterminate 时 override 为 None 会
+                        # 报 TypeError，必须给空串
+                        progress_override=progress_override or "",
+                    )
+                toaster.show_toast(toast)
         except Exception as e:
             # 绝不能 print 到 stdout（会污染 Flow 的 JSON-RPC 通道），只写文件日志
             plugin_log.log("toast send failed: %r" % e)

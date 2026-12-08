@@ -379,7 +379,7 @@ class SvnQuickCheckout(FlowLauncher):
             plugin_log.log("do_checkout spawn failed: %r" % e)
             notify.show_toast("❌ 无法启动检出", str(e))
             return
-        notify.show_toast("⏳ 正在处理…", f"{resolution.get('order_name', '')} 后台执行中")
+        # 初始“⏳ 正在处理”及后续进度由 runner 同一条通知刷新，这里不重复发
 
     def _cfg_for(self, type_name):
         for t in self.settings.svn_types:

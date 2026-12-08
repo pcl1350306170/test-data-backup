@@ -87,14 +87,56 @@ def svn_mkdir(url: str, username: str, password: str, msg: str) -> tuple:
     return code == 0, (err or out)
 
 
-def svn_checkout(url: str, local_path: str, username: str, password: str) -> tuple:
-    """检出 SVN 目录到本地，返回 (ok, 错误信息)"""
-    code, out, err = run_svn_command([
-        "checkout", url, str(local_path),
-        "--username", username, "--password", password,
-        *_SVN_COMMON_ARGS,
-    ], timeout=600)
-    return code == 0, (err or out)
+def svn_checkout(url: str, local_path: str, username: str, password: str,
+                 progress_cb=None, timeout: int = 900) -> tuple:
+    """检出 SVN 目录到本地，返回 (ok, 错误信息)。
+
+    progress_cb(count) 传入时，每处理一个文件回调一次（已处理文件数），
+    供通知层节流刷新检出进度。
+    """
+    import time
+    env = os.environ.copy()
+    env["SVN_SSL_NO_VERIFY"] = "1"
+    try:
+        proc = subprocess.Popen(
+            ["svn", "checkout", url, str(local_path),
+             "--username", username, "--password", password,
+             *_SVN_COMMON_ARGS],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            env=env, creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+    except Exception as e:
+        return False, str(e)
+    count = 0
+    lines = []
+    t0 = time.time()
+    try:
+        for raw in proc.stdout:
+            line = _decode_svn_output(raw).strip()
+            if line:
+                lines.append(line)
+                if len(lines) > 60:
+                    del lines[:-60]
+            # svn checkout 每文件一行："A  路径" / "U  路径" / "D  路径" / "G  路径"
+            if len(line) > 2 and line[0] in "AUDG" and line[1] in " \t":
+                count += 1
+                if progress_cb is not None:
+                    try:
+                        progress_cb(count)
+                    except Exception:
+                        pass
+            if time.time() - t0 > timeout:
+                proc.kill()
+                return False, "检出超时（%ds）" % timeout
+        proc.wait(timeout=60)
+    except Exception as e:
+        try:
+            proc.kill()
+        except Exception:
+            pass
+        return False, str(e)
+    out = "\n".join(lines[-8:])
+    return proc.returncode == 0, out if proc.returncode != 0 else ""
 
 
 def extract_order_no(text: str) -> str:

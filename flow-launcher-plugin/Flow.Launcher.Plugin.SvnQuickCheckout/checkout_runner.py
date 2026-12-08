@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -94,6 +95,23 @@ def run(resolution, cfg, create):
         "runner START: create=%s type=%s target=%s local=%s"
         % (create, type_name, target_url, local_path)
     )
+    # 同一 stable_key 全程刷新同一条右下角通知：进行中→进度→完成/失败
+    tick = "%s|%s" % (type_name, order_name)
+    notify.show_toast("⏳ 正在处理…", order_name, stable_key=tick,
+                      progress=None, status_text="准备中…")
+    state = {"last": 0.0, "n": 0}
+
+    def _progress(count):
+        state["n"] = count
+        now = time.time()
+        if now - state["last"] < 1.5:
+            return
+        state["last"] = now
+        notify.show_toast("⏳ %s 检出中…" % type_name, order_name,
+                          stable_key=tick, progress=None,
+                          progress_override="%d 个文件" % count,
+                          status_text="已下载 %d 个文件…" % count)
+
     ok, err, updated = False, "", False
     try:
         # 新建操作先弹中央确认窗，点“是”才继续；取消则不做任何写操作
@@ -126,7 +144,8 @@ def run(resolution, cfg, create):
                 updated = True
 
         if not updated:
-            ok, err = svn_checkout(target_url, local_path, user, pwd)
+            ok, err = svn_checkout(target_url, local_path, user, pwd,
+                                   progress_cb=_progress)
             if ok:
                 try:
                     os.makedirs(os.path.join(local_path, "前端"), exist_ok=True)
@@ -141,12 +160,17 @@ def run(resolution, cfg, create):
     verb = "更新" if updated else "检出"
     plugin_log.log("runner FINISH: ok=%s updated=%s err=%s" % (ok, updated, (err or "")[:200]))
     if ok:
-        notify.open_folder(local_path)
         notify.show_toast(
-            "✅ %s %s完成" % (type_name, verb), "已打开：%s" % local_path, on_click_path=local_path
+            "✅ %s %s完成" % (type_name, verb), "已打开：%s" % local_path,
+            on_click_path=os.path.normpath(local_path), button_text="打开检出目录",
+            stable_key=tick, progress=1.0,
+            progress_override="%d 个文件" % state["n"] if state["n"] else "完成",
+            status_text="%s %s完成" % (type_name, verb),
         )
+        notify.open_folder(local_path)
     else:
-        notify.show_toast("❌ %s %s失败" % (type_name, verb), err or "未知错误")
+        notify.show_toast("❌ %s %s失败" % (type_name, verb), err or "未知错误",
+                          stable_key=tick, progress=0.0, status_text="失败")
 
 
 def main():

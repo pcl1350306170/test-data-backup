@@ -123,7 +123,7 @@ def build(item, cfg):
             hint.config(text=f"❌ 无法启动检出：{e}", fg="#c0392b")
             return
         plugin_log.log("detail: checkout spawned")
-        notify.show_toast("⏳ 正在检出…", f"{item.get('rel_path', '')} 后台执行中")
+        # 进度由 runner 的同一条通知刷新，这里不重复发 toast
         root.destroy()
 
     def do_open_web():
