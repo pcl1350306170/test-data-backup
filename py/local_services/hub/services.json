@@ -208,6 +208,26 @@
         {"type": "exe", "target": "java", "label": "java 在 PATH"},
         {"type": "glob", "target": "target/*.jar", "label": "target 下有业务 jar（没有就先点打包）"}
       ]
+    },
+    {
+      "id": "qccp_platform",
+      "name": "门诊排队叫号平台 (Java)",
+      "icon": "🩺",
+      "desc": "clinic-qccp-platform 开发模式：直接跑编译产物（不打包 war），local profile，等同 IDEA 的 QccpApplication-local；依赖本机 MySQL 3306 与 Redis 6379",
+      "path": "D:\\CODE\\Yarward\\server\\801S\\clinic-qccp-platform",
+      "cmd": ["java", "@D:\\CODE\\Yarward\\server\\801S\\clinic-qccp-platform\\clinic-qccp-main\\target\\qccp-dev.argfile"],
+      "port": 7101,
+      "health_path": "/actuator/health",
+      "start_wait_sec": 180,
+      "build": {
+        "cmd": ["python", "D:\\CODE\\Python\\test-data-backup\\py\\local_services\\hub\\runners\\qccp_build.py"],
+        "label": "mvn 编译并重启（跑 target/classes）"
+      },
+      "checks": [
+        {"type": "exe", "target": "java", "label": "java 在 PATH"},
+        {"type": "exe", "target": "mvn", "label": "mvn 在 PATH（编译需要）"},
+        {"type": "file", "target": "D:\\CODE\\Yarward\\server\\801S\\clinic-qccp-platform\\clinic-qccp-main\\target\\qccp-dev.argfile", "label": "启动参数文件（没有就先点一次编译）"}
+      ]
     }
   ]
 }

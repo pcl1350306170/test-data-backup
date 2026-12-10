@@ -100,13 +100,16 @@ def open_folder(path: str):
 
 def show_toast(title_text: str, message: str, on_click_path: str = "", on_close=None,
                stable_key: str = "", button_text: str = "打开目录",
-               progress=_OMIT, progress_override: str = None, status_text: str = None):
+               progress=_OMIT, progress_override: str = None, status_text: str = None,
+               persistent: bool = False, finalize: bool = False):
     """发一条 Windows 原生 toast。
 
-    - stable_key：同 key 的多次发送会刷新同一条通知（用于检出进度）
-    - on_click_path：带协议按钮，ShellExecute 直接打开目录，发送进程退出后仍可点
+    - stable_key：同 key 多次发送刷新同一条通知（用于检出进度）
+    - persistent：Reminder 场景，通知常驻屏幕直到用户处理（不会 25s 自动收起）
+    - finalize：终态——先移除旧的同 key 通知，再弹一条不带常驻的新通知
+    - 已存在的 stable_key 通知走 update（原地改数据，无弹出动画，不闪）
+    - on_click_path：协议按钮，ShellExecute 直接打开目录，发送进程退出后仍可点
     - progress：不传则无进度条；None 为不确定滚动条；0..1 为定量进度
-    在独立守护线程执行，失败仅写文件日志。
     """
     if sys.platform != "win32":
         if on_close:
@@ -117,7 +120,7 @@ def show_toast(title_text: str, message: str, on_click_path: str = "", on_close=
         try:
             from windows_toasts import (
                 InteractableWindowsToaster, Toast, ToastButton,
-                ToastDisplayImage, ToastDuration, ToastProgressBar,
+                ToastDisplayImage, ToastDuration, ToastProgressBar, ToastScenario,
             )
             aumid = "Yarward.SvnQuickCheckout." + hashlib.md5(
                 "SVN快速检出".encode("utf-8")).hexdigest()[:10]
@@ -130,8 +133,17 @@ def show_toast(title_text: str, message: str, on_click_path: str = "", on_close=
 
                 # WinRT 要求 tag/group 为字母数字且 ≤16 字符
                 key = hashlib.md5((stable_key or message).encode("utf-8")).hexdigest()[:16]
-                toast = _toast_cache.get(key) if stable_key else None
-                if toast is None:
+                old = _toast_cache.pop(key, None) if stable_key else None
+                if old is not None:
+                    if finalize:
+                        # 终态：撤掉常驻的进度通知，另弹普通通知
+                        try:
+                            toaster.remove_toast(old)
+                        except Exception:
+                            pass
+                toast = None if (finalize or old is None) else old
+                new_toast = toast is None
+                if new_toast:
                     toast = Toast()
                     toast.tag = key
                     toast.group = key
@@ -142,8 +154,8 @@ def show_toast(title_text: str, message: str, on_click_path: str = "", on_close=
                     if on_click_path:
                         toast.AddAction(ToastButton(
                             content=button_text, arguments="", launch=on_click_path))
-                    if stable_key:
-                        _toast_cache[key] = toast
+                    if persistent:
+                        toast.scenario = ToastScenario.Reminder
 
                 toast.text_fields = [title_text, message]
                 toast.duration = ToastDuration.Long
@@ -155,7 +167,20 @@ def show_toast(title_text: str, message: str, on_click_path: str = "", on_close=
                         # 报 TypeError，必须给空串
                         progress_override=progress_override or "",
                     )
-                toaster.show_toast(toast)
+
+                refreshed = False
+                if not new_toast:
+                    # 原地更新数据，不重播弹出动画（show 会重新弹一次→闪烁）
+                    try:
+                        refreshed = toaster.update_toast(toast)
+                    except Exception as e:
+                        plugin_log.log("toast update failed: %r" % e)
+                if not refreshed:
+                    # 首次或用户已手动关闭：重新弹出
+                    toaster.show_toast(toast)
+                plugin_log.log("toast %s: key=%s" % ("updated" if refreshed else "shown", key))
+                if stable_key and not finalize:
+                    _toast_cache[key] = toast
         except Exception as e:
             # 绝不能 print 到 stdout（会污染 Flow 的 JSON-RPC 通道），只写文件日志
             plugin_log.log("toast send failed: %r" % e)

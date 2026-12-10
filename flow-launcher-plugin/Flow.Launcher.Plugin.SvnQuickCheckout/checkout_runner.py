@@ -95,10 +95,13 @@ def run(resolution, cfg, create):
         "runner START: create=%s type=%s target=%s local=%s"
         % (create, type_name, target_url, local_path)
     )
-    # 同一 stable_key 全程刷新同一条右下角通知：进行中→进度→完成/失败
+    # 同一 stable_key 全程刷新同一条右下角通知；Reminder 常驻不自动收起，
+    # 进度走 update 原地刷新（无弹出动画），终态 finalize 撤旧弹新
     tick = "%s|%s" % (type_name, order_name)
+    norm_local = os.path.normpath(local_path)
     notify.show_toast("⏳ 正在处理…", order_name, stable_key=tick,
-                      progress=None, status_text="准备中…")
+                      on_click_path=norm_local, button_text="打开检出目录",
+                      progress=None, status_text="准备中…", persistent=True)
     state = {"last": 0.0, "n": 0}
 
     def _progress(count):
@@ -162,15 +165,16 @@ def run(resolution, cfg, create):
     if ok:
         notify.show_toast(
             "✅ %s %s完成" % (type_name, verb), "已打开：%s" % local_path,
-            on_click_path=os.path.normpath(local_path), button_text="打开检出目录",
-            stable_key=tick, progress=1.0,
+            on_click_path=norm_local, button_text="打开检出目录",
+            stable_key=tick, progress=1.0, finalize=True,
             progress_override="%d 个文件" % state["n"] if state["n"] else "完成",
             status_text="%s %s完成" % (type_name, verb),
         )
         notify.open_folder(local_path)
     else:
         notify.show_toast("❌ %s %s失败" % (type_name, verb), err or "未知错误",
-                          stable_key=tick, progress=0.0, status_text="失败")
+                          stable_key=tick, progress=0.0, status_text="失败",
+                          finalize=True)
 
 
 def main():

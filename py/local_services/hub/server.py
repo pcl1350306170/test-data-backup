@@ -419,6 +419,8 @@ async def services_status():
             "has_build": bool(svc.get("build")),
             "build_label": (svc.get("build") or {}).get("label", "打包"),
             "building": svc["id"] in _BUILDING,
+            # 拉取/切分支后要自动编译重启，没配 build 的仓库不给 git 入口
+            "has_git": _is_git_repo(svc) and bool(svc.get("build")),
         })
     return {"services": out}
 
@@ -682,6 +684,35 @@ def _run_build(svc: dict, spec: dict):
     return proc.returncode == 0, "退出码 %d（%s）" % (proc.returncode, os.path.basename(exe))
 
 
+async def _build_and_restart(sid: str, svc: dict) -> dict:
+    """停服 → 执行 build.cmd → 成功后重启。打包、拉取、切分支三条链路共用。"""
+    loop = asyncio.get_event_loop()
+    # 打包前必须先停：Windows 上运行中的 jar 会锁住 target，mvn 无法覆写
+    if await loop.run_in_executor(_PROBE_POOL, port_open, svc["port"]):
+        if not load_state().get(sid):
+            raise HTTPException(409, "端口 %d 上的服务不是 Hub 启动的，请先「接管」再打包（打包前需停服）" % svc["port"])
+        await stop_service(sid)
+        for _ in range(20):
+            if not await loop.run_in_executor(_PROBE_POOL, port_open, svc["port"]):
+                break
+            await asyncio.sleep(0.5)
+
+    ok, detail = await loop.run_in_executor(_PROBE_POOL, _run_build, svc, svc["build"])
+    log = _tail_log(sid, 300, "build")
+    if not ok:
+        return {"ok": False, "stage": "build", "detail": detail, "build_log": log}
+    try:
+        r = await start_service(sid, force=True)
+    except HTTPException as e:
+        return {"ok": False, "stage": "start", "detail": e.detail,
+                "build_log": log}
+    out = {"ok": bool(r.get("ok")), "stage": "start", "pid": r.get("pid"),
+           "detail": detail, "build_log": log}
+    if r.get("warning"):
+        out["warning"] = r["warning"]
+    return out
+
+
 @app.post("/api/services/{sid}/build")
 async def build_service(sid: str):
     """打包并重启：停止 → 执行 build.cmd → 成功后重新启动。
@@ -689,35 +720,169 @@ async def build_service(sid: str):
     打包失败时不自动重启（保留旧 jar 供人工判断），错误与日志一并返回。
     """
     svc = _find(sid)
-    spec = svc.get("build")
-    if not spec:
+    if not svc.get("build"):
         raise HTTPException(400, "该服务未配置 build")
+    if sid in _BUILDING:
+        raise HTTPException(409, "正在打包中，请稍候")
+    _BUILDING.add(sid)
+    try:
+        return await _build_and_restart(sid, svc)
+    finally:
+        _BUILDING.discard(sid)
+
+
+# ── Git：拉取 / 切分支 ───────────────────────────────
+
+def _decode(raw: bytes) -> str:
+    """git 在 Windows 下可能输出 GBK，依次尝试，避免中文分支名乱码。"""
+    for enc in ("utf-8", "gbk"):
+        try:
+            return raw.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("utf-8", errors="replace")
+
+
+def _is_git_repo(svc: dict) -> bool:
+    return os.path.isdir(os.path.join(svc["path"], ".git"))
+
+
+def _git(svc: dict, args: list, timeout: int = 180):
+    """在服务目录执行 git，返回 (returncode, stdout, stderr)。
+
+    不做工作区预检：本地改动会被覆盖时 git 自己会拒绝并给出原因，
+    这比在 Hub 侧猜规则更可靠，也不会误伤 application-local.yml 这类本地配置。
+    """
+    git = shutil.which("git")
+    if not git:
+        raise HTTPException(500, "找不到 git，请确认已安装并加入 PATH")
+    try:
+        proc = subprocess.run([git] + args, cwd=svc["path"], stdin=subprocess.DEVNULL,
+                              capture_output=True, creationflags=_SYNC_FLAGS, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise HTTPException(504, "git %s 超时（%d 秒），远程可能不可达" % (args[0], timeout))
+    return proc.returncode, _decode(proc.stdout), _decode(proc.stderr)
+
+
+def _require_git(svc: dict):
+    if not _is_git_repo(svc):
+        raise HTTPException(400, "%s 不是 git 仓库" % svc["path"])
+    if not svc.get("build"):
+        raise HTTPException(400, "该服务未配置 build，拉取/切分支后无法自动编译重启")
+
+
+def _git_remotes(svc: dict) -> list:
+    rc, out, _ = _git(svc, ["remote"], 30)
+    return [r.strip() for r in out.splitlines() if r.strip()]
+
+
+def _git_branches_sync(svc: dict, do_fetch: bool) -> dict:
+    if do_fetch:
+        _git(svc, ["fetch", "--all", "--prune"], 300)
+    rc, out, _ = _git(svc, ["rev-parse", "--abbrev-ref", "HEAD"], 30)
+    current = out.strip() if rc == 0 else ""
+    rc, out, _ = _git(svc, ["status", "--porcelain"], 60)
+    dirty = [l.rstrip() for l in out.splitlines() if l.strip()]
+
+    rc, out, _ = _git(svc, ["branch", "--format=%(refname:short)\t%(upstream:short)\t%(upstream:track)"], 60)
+    local = []
+    for line in out.splitlines():
+        if not line.strip():
+            continue
+        parts = line.split("\t")
+        name = parts[0].strip()
+        local.append({
+            "name": name,
+            "upstream": parts[1].strip() if len(parts) > 1 else "",
+            "track": parts[2].strip() if len(parts) > 2 else "",
+            "current": name == current,
+        })
+
+    remotes = _git_remotes(svc)
+    rc, out, _ = _git(svc, ["branch", "-r", "--format=%(refname)"], 60)
+    local_names = {b["name"] for b in local}
+    remote = []
+    prefix = "refs/remotes/"
+    for line in out.splitlines():
+        ref = line.strip()
+        if not ref.startswith(prefix):
+            continue
+        name = ref[len(prefix):]
+        # origin/HEAD 是指向默认分支的符号引用，不是分支；用 refname:short 时它
+        # 会缩成裸的 "origin"，所以这里按全称判断
+        if name.endswith("/HEAD"):
+            continue
+        short = name
+        for r in remotes:
+            if name.startswith(r + "/"):
+                short = name[len(r) + 1:]
+                break
+        remote.append({"name": name, "short": short, "has_local": short in local_names})
+    return {"current": current, "dirty": dirty, "local": local, "remote": remote}
+
+
+@app.get("/api/services/{sid}/git/branches")
+async def git_branches(sid: str, fetch: int = 0):
+    svc = _find(sid)
+    if not _is_git_repo(svc):
+        raise HTTPException(400, "%s 不是 git 仓库" % svc["path"])
+    loop = asyncio.get_event_loop()
+    return await loop.run_in_executor(_PROBE_POOL, _git_branches_sync, svc, bool(fetch))
+
+
+@app.post("/api/services/{sid}/git/pull")
+async def git_pull(sid: str):
+    """拉取（只快进）→ 编译 → 重启。
+
+    --ff-only：本地有未推送提交时直接拒绝，不会凭空多出一个 merge 提交。
+    """
+    svc = _find(sid)
+    _require_git(svc)
     if sid in _BUILDING:
         raise HTTPException(409, "正在打包中，请稍候")
     _BUILDING.add(sid)
     loop = asyncio.get_event_loop()
     try:
-        # 打包前必须先停：Windows 上运行中的 jar 会锁住 target，mvn 无法覆写
-        if await loop.run_in_executor(_PROBE_POOL, port_open, svc["port"]):
-            if not load_state().get(sid):
-                raise HTTPException(409, "端口 %d 上的服务不是 Hub 启动的，请先「接管」再打包（打包前需停服）" % svc["port"])
-            await stop_service(sid)
-            for _ in range(20):
-                if not await loop.run_in_executor(_PROBE_POOL, port_open, svc["port"]):
-                    break
-                await asyncio.sleep(0.5)
+        rc, out, err = await loop.run_in_executor(_PROBE_POOL, _git, svc, ["pull", "--ff-only"], 300)
+        if rc != 0:
+            return {"ok": False, "stage": "git", "detail": (err or out).strip()}
+        res = await _build_and_restart(sid, svc)
+        res["git"] = out.strip()
+        return res
+    finally:
+        _BUILDING.discard(sid)
 
-        ok, detail = await loop.run_in_executor(_PROBE_POOL, _run_build, svc, spec)
-        log = _tail_log(sid, 300, "build")
-        if not ok:
-            return {"ok": False, "stage": "build", "detail": detail, "build_log": log}
-        try:
-            r = await start_service(sid, force=True)
-        except HTTPException as e:
-            return {"ok": False, "stage": "start", "detail": e.detail,
-                    "build_log": log}
-        return {"ok": bool(r.get("ok")), "stage": "start", "pid": r.get("pid"),
-                "detail": detail, "build_log": log}
+
+@app.post("/api/services/{sid}/git/checkout")
+async def git_checkout(sid: str, branch: str = ""):
+    """切分支 → 编译 → 重启。branch 可传本地分支名或 origin/xxx。
+
+    传远程分支时剥掉 remote 前缀再 switch：直接 switch origin/xxx 会进
+    detached HEAD，而这里要的是能继续拉取的本地跟踪分支。
+    """
+    svc = _find(sid)
+    _require_git(svc)
+    branch = (branch or "").strip()
+    if not branch or branch.startswith("-") or any(c in branch for c in " \t\r\n"):
+        raise HTTPException(400, "分支名不合法")
+    if sid in _BUILDING:
+        raise HTTPException(409, "正在打包中，请稍候")
+    _BUILDING.add(sid)
+    loop = asyncio.get_event_loop()
+    try:
+        remotes = await loop.run_in_executor(_PROBE_POOL, _git_remotes, svc)
+        target = branch
+        for r in remotes:
+            if target.startswith(r + "/"):
+                target = target[len(r) + 1:]
+                break
+        rc, out, err = await loop.run_in_executor(_PROBE_POOL, _git, svc, ["switch", target], 180)
+        if rc != 0:
+            return {"ok": False, "stage": "git", "detail": (err or out).strip()}
+        res = await _build_and_restart(sid, svc)
+        res["git"] = (out or err).strip()
+        res["branch"] = target
+        return res
     finally:
         _BUILDING.discard(sid)
 

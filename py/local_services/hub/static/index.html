@@ -33,6 +33,21 @@
     </div>
   </div>
 
+  <!-- Git 分支弹窗 -->
+  <div id="gitModal" class="modal-mask" style="display:none">
+    <div class="modal-box">
+      <div class="modal-title" id="gitModalTitle">分支</div>
+      <div id="gitDirty" class="git-dirty" style="display:none"></div>
+      <input id="gitSearch" class="git-search" type="text" placeholder="输入分支名筛选（子串匹配，不区分大小写）"
+             oninput="Hub.gitFilter()">
+      <div id="gitList" class="git-list"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="Hub.gitReload()">🔄 拉取远程分支列表</button>
+        <button class="btn" onclick="Hub.closeGit()">关闭</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" style="display:none"></div>
 
   <script src="/static/js/app.js"></script>

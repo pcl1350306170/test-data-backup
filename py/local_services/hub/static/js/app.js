@@ -8,6 +8,8 @@ var Hub = (function () {
   var modalSid = null;
   var modalMode = 'log';   // log | check
   var modalKind = 'run';   // run | build（日志弹窗展示哪份日志）
+  var gitInfo = {};        // sid -> {current, dirty, local, remote}
+  var gitSid = null;       // 分支弹窗当前服务
 
   var STATUS_LABELS = {
     running: '● Hub 启动中',
@@ -77,7 +79,19 @@ var Hub = (function () {
         }
       });
       render();
+      loadGitInfo(false);
     }).catch(function () { });
+  }
+
+  // 分支信息只在首次与 git 操作后拉取，不随 5 秒轮询跑，避免频繁调 git
+  function loadGitInfo(force) {
+    services.forEach(function (s) {
+      if (!s.has_git) return;
+      if (gitInfo[s.id] && !force) return;
+      fetch('/api/services/' + s.id + '/git/branches').then(function (r) { return r.json(); })
+        .then(function (d) { gitInfo[s.id] = d; render(); })
+        .catch(function () { });
+    });
   }
 
   function render() {
@@ -97,6 +111,21 @@ var Hub = (function () {
       if (s.pid) html += ' · PID ' + s.pid;
       html += '</div>';
       html += '<div class="svc-meta">' + esc(s.path) + '</div>';
+
+      if (s.has_git) {
+        var gi = gitInfo[s.id];
+        html += '<div class="svc-git">';
+        html += '<span class="git-branch">⑂ '
+          + (gi && gi.current ? '<b>' + esc(gi.current) + '</b>' : '分支') + '</span>';
+        if (gi && gi.dirty && gi.dirty.length) {
+          html += '<span class="git-dirty-tag" title="工作区有未提交改动">✎ '
+            + gi.dirty.length + ' 处改动</span>';
+        }
+        html += '<button class="btn" onclick="Hub.gitPanel(\'' + s.id + '\')">⑂ 分支</button>';
+        html += '<button class="btn"' + (s.building ? ' disabled' : '')
+          + ' onclick="Hub.gitPull(\'' + s.id + '\')">⬇ 拉取</button>';
+        html += '</div>';
+      }
 
       html += '<div class="svc-actions">';
       if (s.has_build) {
@@ -214,6 +243,126 @@ var Hub = (function () {
       .catch(function (e) { clearInterval(poll); toast(e.message, 6000); load(); });
   }
 
+  // ── Git：拉取 / 切分支 ────────────────────────────
+
+  function gitPanel(sid) {
+    gitSid = sid;
+    var s = services.filter(function (x) { return x.id === sid; })[0];
+    $('gitModalTitle').textContent = '分支 — ' + (s ? s.name : sid);
+    $('gitSearch').value = '';
+    $('gitDirty').style.display = 'none';
+    $('gitList').innerHTML = '<div class="git-empty">读取中…</div>';
+    $('gitModal').style.display = 'flex';
+    fetchBranches(sid, 0);
+  }
+
+  function fetchBranches(sid, doFetch) {
+    fetch('/api/services/' + sid + '/git/branches?fetch=' + doFetch).then(function (r) {
+      return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+    }).then(function (res) {
+      if (!res.ok) throw new Error(res.d.detail || '读取分支失败');
+      gitInfo[sid] = res.d;
+      var dirty = $('gitDirty');
+      if (res.d.dirty && res.d.dirty.length) {
+        dirty.style.display = 'block';
+        dirty.textContent = '工作区有 ' + res.d.dirty.length
+          + ' 处未提交改动（会被覆盖时 git 自行拒绝，不会丢）：\n' + res.d.dirty.join('\n');
+      } else {
+        dirty.style.display = 'none';
+      }
+      gitFilter();
+      render();
+    }).catch(function (e) {
+      $('gitList').innerHTML = '<div class="git-empty">' + esc(e.message) + '</div>';
+    });
+  }
+
+  function gitFilter() {
+    var info = gitInfo[gitSid];
+    if (!info) return;
+    var kw = ($('gitSearch').value || '').trim().toLowerCase();
+    var hit = function (n) { return !kw || String(n).toLowerCase().indexOf(kw) >= 0; };
+    var local = info.local.filter(function (b) { return hit(b.name); });
+    var remote = info.remote.filter(function (b) { return hit(b.name); });
+    var html = '';
+    if (local.length) {
+      html += '<div class="git-group">本地分支（' + local.length + '）</div>';
+      local.forEach(function (b) {
+        html += '<div class="git-item' + (b.current ? ' current' : '') + '" data-branch="'
+          + esc(b.name) + '"><span class="g-name">' + (b.current ? '● ' : '') + esc(b.name)
+          + '</span><span class="g-track">' + esc(b.track || '') + '</span></div>';
+      });
+    }
+    if (remote.length) {
+      html += '<div class="git-group">远程分支（' + remote.length + '）</div>';
+      remote.forEach(function (b) {
+        html += '<div class="git-item" data-branch="' + esc(b.name) + '"><span class="g-name">'
+          + esc(b.name) + '</span><span class="g-track">'
+          + (b.has_local ? '已有本地' : '将新建本地') + '</span></div>';
+      });
+    }
+    $('gitList').innerHTML = html || '<div class="git-empty">没有匹配的分支</div>';
+  }
+
+  function gitReload() {
+    if (!gitSid) return;
+    $('gitList').innerHTML = '<div class="git-empty">正在 fetch 远程…</div>';
+    fetchBranches(gitSid, 1);
+  }
+
+  function closeGit() {
+    gitSid = null;
+    $('gitModal').style.display = 'none';
+  }
+
+  function gitPull(sid) {
+    if (!confirm('拉取当前分支最新代码（只快进）→ 停服 → 编译 → 重启。\n\n'
+                 + '本地有未推送提交时 git 会拒绝；编译期间服务不可用。\n继续？')) return;
+    runGitOp(sid, '/git/pull', '拉取');
+  }
+
+  function gitCheckout(sid, branch) {
+    if (!branch) return;
+    if (!confirm('切换到分支「' + branch + '」→ 停服 → 编译 → 重启。\n\n'
+                 + '本地改动会被覆盖时 git 会拒绝并说明原因；编译期间服务不可用。\n继续？')) return;
+    $('gitModal').style.display = 'none';
+    gitSid = null;
+    runGitOp(sid, '/git/checkout?branch=' + encodeURIComponent(branch), '切换到 ' + branch);
+  }
+
+  // git 操作与打包共用日志弹窗：先看 git 结果，再看编译日志
+  function runGitOp(sid, path, label) {
+    var s = services.filter(function (x) { return x.id === sid; })[0];
+    modalMode = 'log'; modalSid = sid; modalKind = 'build';
+    $('logModalTitle').textContent = label + ' — ' + (s ? s.name : sid);
+    $('logBox').textContent = '已提交：' + label + '，正在执行 git 与编译…';
+    $('logModal').style.display = 'flex';
+    var poll = setInterval(refreshLog, 2000);
+    fetch('/api/services/' + sid + path, { method: 'POST' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        clearInterval(poll);
+        if (!res.ok) throw new Error(res.d.detail || '请求失败');
+        if (res.d.stage === 'git') {
+          $('logBox').textContent = 'git 拒绝了本次操作（本地改动未被丢弃）：\n\n'
+            + (res.d.detail || '(无详情)');
+          toast('git 拒绝了本次操作，详见弹窗', 6000);
+          load();
+          return;
+        }
+        if (res.d.ok) {
+          toast(label + ' 完成并已重启，PID ' + res.d.pid, 5000);
+        } else {
+          toast(label + ' 未完成（' + (res.d.stage === 'start' ? '启动阶段' : '构建阶段') + '）：'
+                + (res.d.detail || '未知') + '，详情见弹窗', 7000);
+        }
+        refreshLog();
+        loadGitInfo(true);
+        load();
+      })
+      .catch(function (e) { clearInterval(poll); toast(e.message, 6000); load(); });
+  }
+
   function claim(sid) {
     var s = services.filter(function (x) { return x.id === sid; })[0];
     if (!confirm('接管后 Hub 将管理该进程（端口 ' + (s ? s.port : '?') + ' 的监听进程），可一键停止。\n注意：停止会连同其控制台窗口一起关闭。确认接管？')) return;
@@ -318,6 +467,11 @@ var Hub = (function () {
 
   document.addEventListener('DOMContentLoaded', function () {
     initTheme();
+    // 分支名可能含中文与特殊字符，用 data-branch + 事件委托，避免内联 onclick 拼接
+    $('gitList').addEventListener('click', function (e) {
+      var item = e.target.closest ? e.target.closest('.git-item') : null;
+      if (item && gitSid) gitCheckout(gitSid, item.getAttribute('data-branch'));
+    });
     loadHubInfo();
     load();
     timer = setInterval(load, 5000);
@@ -327,5 +481,7 @@ var Hub = (function () {
     start: start, stop: stop, forceRestart: forceRestart, rebuild: rebuild, claim: claim, openFolder: openFolder,
     runCheck: runCheck, exportFL: exportFL,
     showLog: showLog, refreshLog: refreshLog, closeLog: closeLog,
+    gitPanel: gitPanel, gitFilter: gitFilter, gitReload: gitReload, closeGit: closeGit,
+    gitPull: gitPull, gitCheckout: gitCheckout,
   };
 })();
