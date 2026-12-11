@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 import uvicorn
 
-from core.builder import ENGINE_NAMES, engine_availability, generate_apkg  # noqa: F401
+from core.builder import ENGINE_NAMES, engine_availability  # noqa: F401
 from core import cosyvoice
 from core import splitter
 from core import tasks
@@ -48,6 +48,7 @@ _NO_WINDOW = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 DEFAULT_CONFIG = {
     "port": 8808,
     "last_json": "",
+    "last_json_list": [],
     "last_apkg_name": "My Vocab Deck",
     "export_dir": r"D:\yarward\APKG",
     "tts_engine": "edge",
@@ -95,6 +96,10 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 @app.on_event("startup")
 async def _startup():
     tasks.set_main_loop(asyncio.get_running_loop())
+    # 上次没跑完的任务（暂停/停止/关机）恢复成可继续状态
+    restored = tasks.restore_jobs()
+    if restored:
+        logger.info("发现 %d 个未完成的生成任务，可在前端继续：%s", len(restored), restored)
 
 
 @app.get("/")
@@ -152,7 +157,25 @@ async def upload_json(file: UploadFile = File(...)):
 
 @app.post("/api/generate")
 async def generate(params: dict):
-    json_path = (params.get("json_path") or "").strip()
+    # 支持两种入参：json_paths（批量，每项一个 JSON）或 json_path（单个）
+    raw_paths = params.get("json_paths")
+    json_paths = []
+    if isinstance(raw_paths, list) and raw_paths:
+        json_paths = [str(p).strip() for p in raw_paths if str(p).strip()]
+    else:
+        single_path = (params.get("json_path") or "").strip()
+        if single_path:
+            json_paths = [single_path]
+    # 去重保序（Windows 路径大小写不敏感）
+    uniq, seen = [], set()
+    for p in json_paths:
+        key = os.path.normcase(os.path.abspath(p))
+        if key in seen:
+            continue
+        seen.add(key)
+        uniq.append(p)
+    json_paths = uniq
+
     apkg_name = (params.get("apkg_name") or "").strip()
     export_dir = (params.get("export_dir") or "").strip()
     tts_engine = (params.get("tts_engine") or "edge").strip()
@@ -163,10 +186,22 @@ async def generate(params: dict):
     if tts_engine == "cosyvoice":
         tts_config.update(_collect_cosyvoice_params(params))
 
-    if not json_path or not Path(json_path).exists():
-        raise HTTPException(400, "请填写有效的单词 JSON 文件路径（服务器本机路径）")
-    if not apkg_name:
-        raise HTTPException(400, "请输入 APKG 名称")
+    if not json_paths:
+        raise HTTPException(400, "请填写至少一个单词 JSON 文件路径（有多个时每行一个）")
+    missing = [p for p in json_paths if not Path(p).is_file()]
+    if missing:
+        shown = "；".join(missing[:5]) + (" …" if len(missing) > 5 else "")
+        raise HTTPException(400, f"以下文件不存在：{shown}")
+
+    # 卡组名：单个可用表单里的名称，多个默认取文件名（不含扩展名）
+    raw_names = params.get("apkg_names")
+    if isinstance(raw_names, list) and len(raw_names) == len(json_paths):
+        apkg_names = [(str(n).strip() or Path(p).stem) for n, p in zip(raw_names, json_paths)]
+    elif len(json_paths) == 1 and apkg_name:
+        apkg_names = [apkg_name]
+    else:
+        apkg_names = [Path(p).stem for p in json_paths]
+
     if not export_dir:
         raise HTTPException(400, "请填写导出目录")
     avail = engine_availability()
@@ -186,8 +221,9 @@ async def generate(params: dict):
     # 记住本次设置
     cfg = load_config()
     cfg.update({
-        "last_json": json_path,
-        "last_apkg_name": apkg_name,
+        "last_json": json_paths[0],
+        "last_json_list": json_paths,
+        "last_apkg_name": apkg_names[0],
         "export_dir": export_dir,
         "tts_engine": tts_engine,
         "google_cred_path": tts_config.get("google_cred_path") or "",
@@ -204,10 +240,10 @@ async def generate(params: dict):
     save_config(cfg)
 
     try:
-        task_id = tasks.run_task(json_path, apkg_name, export_dir, tts_engine, tts_config)
+        task_id = tasks.create_job(json_paths, apkg_names, export_dir, tts_engine, tts_config)
     except RuntimeError as e:
         raise HTTPException(409, str(e))
-    return {"ok": True, "task_id": task_id}
+    return {"ok": True, "task_id": task_id, "file_count": len(json_paths)}
 
 
 def _collect_cosyvoice_params(params):
@@ -248,12 +284,15 @@ async def task_progress(task_id: str):
     if task_id not in tasks.TASKS:
         raise HTTPException(404, "任务不存在")
 
+    state_keys = ('status', 'current', 'total', 'percent', 'word',
+                  'apkg_path', 'error', 'halt_requested')
+
     async def event_stream():
         queue = tasks.subscribe(task_id)
         try:
             task = tasks.TASKS[task_id]
             # 订阅时先回放当前状态，避免错过事件
-            yield f"data: {json.dumps({'type': 'state', **{k: task[k] for k in ('status', 'current', 'total', 'percent', 'word', 'apkg_path', 'error')}})}\n\n"
+            yield f"data: {json.dumps({'type': 'state', **{k: task.get(k) for k in state_keys}}, ensure_ascii=False)}\n\n"
             if task["status"] != "running":
                 return
             while True:
@@ -263,7 +302,7 @@ async def task_progress(task_id: str):
                     yield ": keep-alive\n\n"
                     continue
                 yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
-                if event.get("type") in ("done", "error"):
+                if event.get("type") in ("done", "error", "paused", "stopped"):
                     break
         finally:
             tasks.unsubscribe(task_id, queue)
@@ -275,13 +314,66 @@ async def task_progress(task_id: str):
     )
 
 
+@app.get("/api/jobs")
+async def jobs_list():
+    """未完成的任务（暂停/停止/中断），可在前端继续或丢弃"""
+    return {"jobs": tasks.list_jobs()}
+
+
+@app.post("/api/task/{task_id}/pause")
+async def task_pause(task_id: str):
+    try:
+        return tasks.request_halt(task_id, "paused")
+    except KeyError:
+        raise HTTPException(404, "任务不存在")
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
+
+
+@app.post("/api/task/{task_id}/stop")
+async def task_stop(task_id: str):
+    try:
+        return tasks.request_halt(task_id, "stopped")
+    except KeyError:
+        raise HTTPException(404, "任务不存在")
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
+
+
+@app.post("/api/task/{task_id}/resume")
+async def task_resume(task_id: str):
+    try:
+        return tasks.resume_task(task_id)
+    except KeyError:
+        raise HTTPException(404, "任务不存在")
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
+
+
+@app.delete("/api/task/{task_id}")
+async def task_discard(task_id: str):
+    try:
+        tasks.discard_task(task_id)
+    except KeyError:
+        raise HTTPException(404, "任务不存在")
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
+    return {"ok": True}
+
+
 @app.get("/api/task/{task_id}/download")
-async def task_download(task_id: str):
+async def task_download(task_id: str, index: int = 0):
     task = tasks.TASKS.get(task_id)
-    if not task or task["status"] != "done" or not task.get("apkg_path"):
+    if not task or task["status"] not in ("done", "error"):
         raise HTTPException(404, "卡组尚未生成完成")
-    apkg_path = Path(task["apkg_path"])
-    if not apkg_path.exists():
+    files = task.get("files") or []
+    if files:
+        if not 0 <= index < len(files):
+            raise HTTPException(404, "文件序号超出范围")
+        apkg_path = Path(files[index].get("apkg_path") or "")
+    else:
+        apkg_path = Path(task.get("apkg_path") or "")
+    if not apkg_path.name or not apkg_path.exists():
         raise HTTPException(404, f"文件已不存在：{apkg_path}")
     fname = apkg_path.name
     # 中文名需按 RFC 5987 编码，否则 Content-Disposition 触发 latin-1 错误

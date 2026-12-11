@@ -4,8 +4,8 @@ import asyncio
 import base64
 import json
 import logging
+import os
 import shutil
-import tempfile
 import time
 from pathlib import Path
 
@@ -246,105 +246,335 @@ def _synthesize_one(text, tts_engine, tts_config, audio_file):
 
 
 # ==============================
-# 主逻辑：生成 APKG
+# 任务：可断点续跑的 APKG 生成
 # ==============================
-def generate_apkg(json_path, apkg_name, export_dir, tts_engine, tts_config,
-                  progress_callback):
-    """progress_callback(current, total, word) 在后台线程中被调用"""
-    cv_session = None
+MEDIA_DIR_NAME = "media"
+
+
+def job_media_dir(job_dir):
+    return Path(job_dir) / MEDIA_DIR_NAME
+
+
+def save_manifest(job_dir, manifest):
+    """原子写任务清单（体积很小，可频繁保存）"""
+    manifest["updated_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    tmp = Path(job_dir) / "manifest.json.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, Path(job_dir) / "manifest.json")
+
+
+def load_manifest(job_dir):
+    with open(Path(job_dir) / "manifest.json", "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def media_names(idx, word):
+    """带序号前缀，避免清洗后同名的单词互相覆盖音频"""
+    clean = clean_filename(word)
+    return f"{idx:04d}_{clean}.mp3", f"{idx:04d}_example_{clean}.mp3"
+
+
+def _usable(path):
+    p = Path(path)
     try:
-        # utf-8-sig 兼容 Windows 工具导出的带 BOM 文件（原 .pyw 在此会直接报错）
-        with open(json_path, 'r', encoding='utf-8-sig') as f:
-            words_data = json.load(f)
+        return p.is_file() and p.stat().st_size > 0
+    except OSError:
+        return False
 
-        deck_id = abs(hash(apkg_name)) % (10 ** 10)
-        deck = genanki.Deck(deck_id, apkg_name)
-        media_files = []
-        temp_dir = Path(tempfile.mkdtemp())
-        total = len(words_data)
 
-        # CosyVoice：整个任务共用一个批量会话，模型只加载一次
-        if tts_engine == "cosyvoice":
-            cv_session = cosyvoice.BatchSession(tts_config)
-            cv_session.start()
-            tts_config = {**tts_config, "_cv_session": cv_session}
+class JobAborted(Exception):
+    """致命错误（如 worker 连续失败），整个任务需要停下"""
 
-        for idx, item in enumerate(words_data):
-            word = item.get("Word", "").strip()
-            if not word:
-                progress_callback(idx + 1, total, word)
+
+MAX_CONSECUTIVE_FAILS = 5
+# 每处理完 N 个 JSON 就重启一次 CosyVoice worker，长跑释放显存/内存
+CV_RECYCLE_FILES = 3
+
+
+def _start_cv_session(tts_config):
+    session = cosyvoice.BatchSession(tts_config)
+    session.start()
+    return session
+
+
+def ensure_files_meta(manifest, json_paths, apkg_names):
+    """补齐每个 JSON 的元信息（状态 + 词数），只在新任务时读一次文件"""
+    files = manifest.get("files") or []
+    if not files:
+        for i, p in enumerate(json_paths):
+            try:
+                with open(p, "r", encoding="utf-8-sig") as f:
+                    words = len(json.load(f))
+            except Exception:
+                words = 0
+            files.append({
+                "json_path": p,
+                "apkg_name": apkg_names[i] if i < len(apkg_names) else Path(p).stem,
+                "status": "pending",
+                "words": words,
+                "done_words": 0,
+                "apkg_path": None,
+                "error": None,
+            })
+    else:
+        for i, p in enumerate(json_paths):
+            name = apkg_names[i] if i < len(apkg_names) else Path(p).stem
+            if i < len(files):
+                files[i].update({"json_path": p, "apkg_name": name})
+            else:
+                files.append({"json_path": p, "apkg_name": name, "status": "pending",
+                              "words": 0, "done_words": 0, "apkg_path": None, "error": None})
+    manifest["files"] = files
+    manifest["total"] = sum(int(f.get("words") or 0) for f in files)
+    return files
+
+
+def run_job(job_dir, manifest, progress_callback, halt_check):
+    """执行/续跑一个生成任务（可含多个 JSON）
+
+    返回 {"status": "done|paused|stopped", "apkg_paths": [...], "apkg_path": 最后一个}
+
+    - 每个 JSON 生成一个独立 apkg，整批共用一个 CosyVoice worker（模型只加载一次）
+    - 音频落在 job_dir/media/fNN/，文件存在且非空即视为完成，天然断点续跑
+    - halt_check() 在每条音频合成前调用，返回 "paused"/"stopped" 则立即收尾
+    - progress_callback(current, total, word, extra)，current/total 为整批词数口径
+    """
+    job_dir = Path(job_dir)
+    params = manifest["params"]
+    json_paths = params.get("json_paths") or [params["json_path"]]
+    apkg_names = params.get("apkg_names") or [Path(p).stem for p in json_paths]
+    export_dir = params["export_dir"]
+    tts_engine = params["tts_engine"]
+    tts_config = dict(params.get("tts_config") or {})
+
+    files = ensure_files_meta(manifest, json_paths, apkg_names)
+    total_all = int(manifest.get("total") or 0)
+    done_before = 0
+    apkg_paths = [f.get("apkg_path") for f in files]
+    halted = None
+    cv_session = None
+    export_path = Path(export_dir)
+    export_path.mkdir(parents=True, exist_ok=True)
+    progress_callback(0, total_all, "", None)  # 先把总数推给前端
+
+    try:
+        # CosyVoice：整批共用一个批量会话，模型只加载一次
+        pending = [f for f in files if f.get("status") != "done"]
+        if tts_engine == "cosyvoice" and pending:
+            cv_session = _start_cv_session(tts_config)
+            tts_config["_cv_session"] = cv_session
+
+        def restart_session():
+            """重建 CosyVoice worker（长跑释放内存 / 崩溃恢复）"""
+            nonlocal cv_session
+            if cv_session:
+                try:
+                    cv_session.close()
+                except Exception:
+                    pass
+            cv_session = _start_cv_session(tts_config)
+            tts_config["_cv_session"] = cv_session
+
+        def synth(text, out):
+            """合成一条；worker 意外退出时自动重启并重试一次"""
+            ok = _synthesize_one(text, tts_engine, tts_config, out)
+            if ok or tts_engine != "cosyvoice":
+                return ok
+            session = tts_config.get("_cv_session")
+            if session and session.proc and session.proc.poll() is not None:
+                logger.warning("CosyVoice worker 已退出，重启后重试：%s", text[:30])
+                try:
+                    restart_session()
+                except Exception as e:
+                    logger.error("重启 CosyVoice worker 失败：%s", e)
+                    return False
+                return _synthesize_one(text, tts_engine, tts_config, out)
+            return False
+
+        files_since_restart = 0
+        for fi, (json_path, apkg_name) in enumerate(zip(json_paths, apkg_names)):
+            state = files[fi]
+            if state.get("status") == "done":
+                done_before += int(state.get("words") or 0)
                 continue
-            phonetic = item.get("Phonetic", "").strip()
-            meaning = item.get("Meaning", "").strip()
-            example = item.get("Example", "").strip()
-            example_translator = item.get("ExampleTranslator", "").strip()
-            ai_help = item.get("AIHelp", "").strip()
-            img_example = item.get("imgExample", "").strip()
 
-            if not meaning:
-                meaning = simple_meaning_fallback(word)
-            if not example:
-                example = simple_example_fallback(word, meaning)
-            if not example_translator:
-                example_translator = example
+            # 每处理 N 个文件重启一次 worker：长时间批量推理时防止内存只涨不降
+            if (tts_engine == "cosyvoice" and cv_session
+                    and files_since_restart >= CV_RECYCLE_FILES):
+                logger.info("已处理 %d 个文件，重启 CosyVoice worker 释放内存", files_since_restart)
+                restart_session()
+                files_since_restart = 0
 
-            # 处理图片
-            img_example_path = ""
-            if img_example:
-                img_path = Path(img_example)
-                if img_path.exists():
-                    img_filename = img_path.name
-                    target_img_path = temp_dir / img_filename
-                    shutil.copy2(img_path, target_img_path)
-                    media_files.append(str(target_img_path))
-                    img_example_path = f"<img src='{img_filename}'>"
+            media_dir = job_media_dir(job_dir) / f"f{fi:02d}"
+            media_dir.mkdir(parents=True, exist_ok=True)
+            state.update({"status": "running", "error": None})
+            save_manifest(job_dir, manifest)
+
+            try:
+                with open(json_path, "r", encoding="utf-8-sig") as f:
+                    words_data = json.load(f)
+                file_total = len(words_data)
+                if file_total != int(state.get("words") or 0):
+                    total_all += file_total - int(state.get("words") or 0)
+                    state["words"] = file_total
+
+                deck = genanki.Deck(abs(hash(apkg_name)) % (10 ** 10), apkg_name)
+                media_files = []
+                fails = 0
+
+                for idx, item in enumerate(words_data):
+                    word = (item.get("Word") or "").strip()
+                    extra = {
+                        "file_index": fi,
+                        "file_count": len(json_paths),
+                        "file_name": Path(json_path).name,
+                        "file_current": idx + 1,
+                        "file_total": file_total,
+                    }
+                    if not word:
+                        progress_callback(done_before + idx + 1, total_all, "", extra)
+                        continue
+                    phonetic = item.get("Phonetic", "").strip()
+                    meaning = item.get("Meaning", "").strip()
+                    example = item.get("Example", "").strip()
+                    example_translator = item.get("ExampleTranslator", "").strip()
+                    ai_help = item.get("AIHelp", "").strip()
+                    img_example = item.get("imgExample", "").strip()
+
+                    if not meaning:
+                        meaning = simple_meaning_fallback(word)
+                    if not example:
+                        example = simple_example_fallback(word, meaning)
+                    if not example_translator:
+                        example_translator = example
+
+                    word_name, example_name = media_names(idx, word)
+                    audio_file = media_dir / word_name
+                    example_file = media_dir / example_name
+
+                    # 单词音频（已存在则跳过，续跑不重复合成）
+                    if not _usable(audio_file):
+                        halted = halt_check()
+                        if halted:
+                            break
+                        ok = synth(word, audio_file)
+                        fails = 0 if ok else fails + 1
+                        if tts_engine == "edge":
+                            time.sleep(0.5)
+                        if fails >= MAX_CONSECUTIVE_FAILS:
+                            raise JobAborted(
+                                f"连续 {fails} 条音频合成失败，已中止（详见日志，稍后点「继续」即可接着跑）")
+
+                    # 例句音频
+                    if not _usable(example_file):
+                        halted = halt_check()
+                        if halted:
+                            break
+                        ok = synth(example, example_file)
+                        fails = 0 if ok else fails + 1
+                        if tts_engine == "edge":
+                            time.sleep(0.5)
+                        if fails >= MAX_CONSECUTIVE_FAILS:
+                            raise JobAborted(
+                                f"连续 {fails} 条音频合成失败，已中止（详见日志，稍后点「继续」即可接着跑）")
+
+                    audio_path = f"[sound:{word_name}]" if _usable(audio_file) else ""
+                    example_audio_path = f"[sound:{example_name}]" if _usable(example_file) else ""
+                    if _usable(audio_file):
+                        media_files.append(str(audio_file))
+                    if _usable(example_file):
+                        media_files.append(str(example_file))
+
+                    # 配图
+                    img_example_path = ""
+                    if img_example:
+                        img_path = Path(img_example)
+                        if img_path.exists():
+                            target_img = media_dir / f"{idx:04d}_{img_path.name}"
+                            if not _usable(target_img):
+                                try:
+                                    shutil.copy2(img_path, target_img)
+                                except Exception as e:
+                                    logger.warning("复制配图失败 %s: %s", img_path, e)
+                            if _usable(target_img):
+                                media_files.append(str(target_img))
+                                img_example_path = f"<img src='{target_img.name}'>"
+                            else:
+                                img_example_path = img_example
+                        else:
+                            img_example_path = img_example
+
+                    deck.add_note(genanki.Note(
+                        model=APKG_MODEL,
+                        fields=[
+                            word, phonetic, meaning, example, example_translator,
+                            audio_path, example_audio_path, ai_help, img_example_path
+                        ]
+                    ))
+                    progress_callback(done_before + idx + 1, total_all, word, extra)
+
+                if halted:
+                    state.update({"status": "pending", "done_words": 0})
+                    save_manifest(job_dir, manifest)
                 else:
-                    img_example_path = img_example
+                    apkg_path = export_path / f"{apkg_name}.apkg"
+                    genanki.Package(deck, media_files=media_files).write_to_file(apkg_path)
+                    logger.info("APKG generated: %s", apkg_path)
+                    state.update({"status": "done", "apkg_path": str(apkg_path),
+                                  "done_words": file_total})
+                    apkg_paths[fi] = str(apkg_path)
+                    done_before += file_total
+                    files_since_restart += 1
+                    save_manifest(job_dir, manifest)
 
-            # 生成音频
-            word_clean = clean_filename(word)
-            audio_path = ""
-            example_audio_path = ""
+            except JobAborted:
+                raise
+            except Exception as e:
+                logger.exception("生成 %s 失败", apkg_name)
+                state.update({"status": "error", "error": str(e)})
+                done_before += int(state.get("words") or 0)
+                save_manifest(job_dir, manifest)
 
-            # Word audio
-            audio_file = temp_dir / f"{word_clean}.mp3"
-            if _synthesize_one(word, tts_engine, tts_config, audio_file):
-                audio_path = f"[sound:{word_clean}.mp3]"
-                media_files.append(str(audio_file))
-            if tts_engine == "edge":
-                time.sleep(0.5)
+            if halted:
+                break
 
-            # Example audio
-            example_file = temp_dir / f"example_{word_clean}.mp3"
-            if _synthesize_one(example, tts_engine, tts_config, example_file):
-                example_audio_path = f"[sound:example_{word_clean}.mp3]"
-                media_files.append(str(example_file))
-            if tts_engine == "edge":
-                time.sleep(0.5)
+        if halted:
+            manifest["status"] = halted
+            save_manifest(job_dir, manifest)
+            logger.info("任务 %s 已%s，已完成内容保留在 %s", manifest.get("id"), halted, job_dir)
+            return {"status": halted, "apkg_paths": [p for p in apkg_paths if p],
+                    "apkg_path": None, "error": None}
 
-            note = genanki.Note(
-                model=APKG_MODEL,
-                fields=[
-                    word, phonetic, meaning, example, example_translator,
-                    audio_path, example_audio_path, ai_help, img_example_path
-                ]
-            )
-            deck.add_note(note)
-            progress_callback(idx + 1, total, word)
+        written = [p for p in apkg_paths if p]
+        failed = [f for f in files if f.get("status") != "done"]
+        if failed:
+            names = "、".join(Path(f["json_path"]).name for f in failed[:3])
+            msg = f"{len(failed)} 个文件未完成：{names}（可点「继续」重试）"
+            manifest["status"] = "error"
+            manifest["error"] = msg
+            save_manifest(job_dir, manifest)
+            return {"status": "error", "apkg_paths": written,
+                    "apkg_path": written[-1] if written else None, "error": msg}
 
-        export_path = Path(export_dir)
-        export_path.mkdir(parents=True, exist_ok=True)
-        apkg_path = export_path / f"{apkg_name}.apkg"
-        genanki.Package(deck, media_files=media_files).write_to_file(apkg_path)
-        shutil.rmtree(temp_dir, ignore_errors=True)
-        logger.info(f"APKG generated: {apkg_path}")
-        return str(apkg_path)
+        manifest["status"] = "done"
+        save_manifest(job_dir, manifest)
+        return {"status": "done", "apkg_paths": written,
+                "apkg_path": written[-1] if written else None, "error": None}
 
+    except JobAborted as e:
+        logger.error("任务 %s 中止：%s", manifest.get("id"), e)
+        manifest["status"] = "error"
+        manifest["error"] = str(e)
+        save_manifest(job_dir, manifest)
+        raise
     except Exception as e:
         logger.exception("APKG generation failed")
-        if 'temp_dir' in locals():
-            shutil.rmtree(temp_dir, ignore_errors=True)
+        manifest["status"] = "error"
+        manifest["error"] = str(e)
+        save_manifest(job_dir, manifest)
         raise e
     finally:
         if cv_session:
             cv_session.close()
+

@@ -49,6 +49,8 @@ temp_clipboard.txt
 /py/book/json/novelMapping.json
 # epub_bundler 的图片竖向索引缓存（近万条，运行时生成不提交）
 /py/local_services/epub_bundler/data/
+# anki_deck_builder 的生成任务目录（音频中间产物，不提交）
+/py/local_services/anki_deck_builder/data/jobs/
 
 # 任务进度目录（不提交）
 /py/other/json/progress/

@@ -24,18 +24,20 @@
         <div id="tab-generate" class="tab-page">
         <div class="card">
             <div class="form-item">
-                <label>单词 JSON 文件（服务器本机路径）</label>
-                <div class="row">
-                    <input type="text" id="json-path" placeholder="D:\...\words.json">
+                <label>单词 JSON 文件（服务器本机路径，支持一次多个）</label>
+                <textarea id="json-path" rows="4" placeholder="D:\...\words.json&#10;每行一个路径，可一次粘贴多个批量生成"></textarea>
+                <div class="row btn-row" style="margin-top:8px">
                     <button id="btn-upload" class="secondary">上传 JSON</button>
-                    <input type="file" id="file-input" accept=".json" hidden>
+                    <input type="file" id="file-input" accept=".json" multiple hidden>
+                    <span class="hint" id="batch-hint"></span>
                 </div>
                 <div class="hint">JSON 为单词对象数组，字段：Word / Phonetic / Meaning / Example / ExampleTranslator / AIHelp / imgExample</div>
             </div>
 
-            <div class="form-item">
+            <div class="form-item" id="apkg-name-item">
                 <label>APKG 名称</label>
                 <input type="text" id="apkg-name" placeholder="My Vocab Deck">
+                <div class="hint" id="apkg-name-hint"></div>
             </div>
 
             <div class="form-item">
@@ -100,15 +102,31 @@
                 <span id="progress-percent">0%</span>
             </div>
             <div class="progress-bar"><div id="progress-fill"></div></div>
+            <div class="hint" id="progress-file"></div>
             <div class="hint" id="progress-word"></div>
+            <div class="row btn-row task-controls" id="task-controls" hidden>
+                <button id="btn-pause" class="secondary">⏸ 暂停</button>
+                <button id="btn-stop" class="secondary">⏹ 停止</button>
+                <button id="btn-resume" class="primary" hidden>▶ 继续</button>
+                <span class="hint" id="task-halt-hint"></span>
+            </div>
             <div class="result-area" id="result-area" hidden>
-                <a id="btn-download" class="primary" href="#">⬇ 下载 APKG</a>
+                <div class="result-files" id="result-files"></div>
                 <button id="btn-open-dir" class="secondary">打开导出目录</button>
             </div>
         </div>
 
         <div class="card" id="error-card" hidden>
             <div class="error-msg" id="error-msg"></div>
+        </div>
+
+        <div class="card" id="jobs-card" hidden>
+            <div class="progress-head">
+                <span>未完成的任务</span>
+                <button id="btn-refresh-jobs" class="secondary small">刷新</button>
+            </div>
+            <div class="hint">暂停 / 停止 / 意外关机后的任务会保留在这里，已合成的音频不会重复合成，可随时继续或丢弃。</div>
+            <div id="jobs-list"></div>
         </div>
         </div><!-- /tab-generate -->
 
@@ -221,11 +239,12 @@
             <h2>🎴 卡组生成</h2>
             <h3>操作步骤</h3>
             <ol>
-                <li>填写单词 JSON 路径（或上传，或从拆词页「填入生成页」）；</li>
-                <li>填 APKG 名称（即 Anki 里的牌组名，支持中文）与导出目录；</li>
-                <li>选 TTS 引擎，点「生成 APKG」，进度条实时显示当前处理的单词；</li>
-                <li>完成后可「⬇ 下载 APKG」（浏览器/手机适用）或「打开导出目录」（仅服务器本机）。</li>
+                <li>填写单词 JSON 路径（或上传，或从拆词页「填入生成页」）；<b>多个文件每行一个路径</b>，即可一次批量生成多个卡组；</li>
+                <li>填 APKG 名称（即 Anki 里的牌组名，支持中文）与导出目录；<b>批量模式下名称自动取自文件名</b>，无需填写；</li>
+                <li>选 TTS 引擎，点「生成 APKG」，进度条实时显示当前文件与当前单词；</li>
+                <li>完成后可逐项「⬇ 下载文件名」（浏览器/手机适用）或「打开导出目录」（仅服务器本机）。</li>
             </ol>
+            <p class="tip">批量任务整批共用一个 CosyVoice worker（模型只加载一次）；单个文件失败不会中断其它文件，失败文件会标红并可在任务列表里重试。</p>
             <h3>TTS 引擎对比</h3>
             <table>
                 <tr><th>引擎</th><th>费用</th><th>额外要求</th><th>说明</th></tr>
@@ -248,6 +267,21 @@
                 <li><b>批量加速</b>：整个任务共用一个常驻 worker，模型只加载一次，结束自动退出释放内存；单条失败不中断任务。</li>
             </ul>
             <p class="warn">⚠ CosyVoice 推理占用较多内存/CPU，合成期间建议不要同时跑其它大型任务；worker 日志在 <code>data/logs/cosyvoice_worker.log</code>。</p>
+            <h3>暂停 / 继续 / 停止</h3>
+            <ul>
+                <li>生成过程中可随时点「⏸ 暂停」或「⏹ 停止」：当前这条音频合成完就收尾（最坏等几十秒），已合成的音频全部保留；</li>
+                <li>暂停或停止后可点「▶ 继续」接着跑，已完成的音频<b>不会重复合成</b>；</li>
+                <li>意外关机 / 进程被强杀也不用重头再来：重启服务后任务会出现在「未完成的任务」列表里，点「▶ 继续」即可；</li>
+                <li>任务目录在 <code>data/jobs/&lt;任务ID&gt;/</code>，卡组导出成功后自动删除；「🗑 丢弃」会连同已合成音频一起删除；</li>
+                <li>同一时间只允许一个任务运行（避免抢占 GPU/内存），想跑新任务请先暂停或停止旧任务。</li>
+            </ul>
+            <h3>长批运行自维护</h3>
+            <ul>
+                <li><b>worker 自动重启</b>：每处理完 3 个 JSON 自动重启一次 CosyVoice worker，释放长时间推理累积的内存/显存，无需人工暂停；</li>
+                <li><b>崩溃自恢复</b>：worker 意外退出时自动重启并重试当前那一条音频；连续 5 条合成失败才会中止任务（已合成内容保留）；</li>
+                <li><b>防睡眠</b>：任务运行期间程序会阻止<b>系统睡眠</b>（屏幕仍可正常关闭），避免挂机时被系统挂起；笔记本请接电源；</li>
+                <li><b>可关页面</b>：任务在服务端后台运行，关掉浏览器不影响进度；重新打开页面会自动接管仍在运行的任务进度。</li>
+            </ul>
             <h3>卡面结构</h3>
             <p>正面：单词 + 发音；背面：发音、音标、释义、例句发音 + 例句 + 翻译、AIHelp、配图。导入后在 Anki 里可直接复习。</p>
         </div>

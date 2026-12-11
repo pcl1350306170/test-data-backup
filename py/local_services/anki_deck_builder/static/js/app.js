@@ -87,7 +87,10 @@ async function loadAll() {
         ]);
         engineAvail = eng.available || {};
         engineReasons = eng.reasons || {};
-        $('json-path').value = cfg.last_json || '';
+        $('json-path').value = (cfg.last_json_list && cfg.last_json_list.length)
+            ? cfg.last_json_list.join('\n')
+            : (cfg.last_json || '');
+        updateBatchHint();
         $('apkg-name').value = cfg.last_apkg_name || '';
         $('export-dir').value = cfg.export_dir || '';
         $('google-cred-path').value = cfg.google_cred_path || '';
@@ -98,28 +101,66 @@ async function loadAll() {
         $('word-file-path').value = cfg.word_file_path || '';
         $('exclude-text').value = (cfg.exclude_words || []).join('\n');
         if (cfg.word_file_path) loadLibrary(true);
+        // 未完成的任务（暂停/停止/关机中断），并接管仍在运行的任务进度
+        const jobs = await loadJobs();
+        const running = jobs.find(j => j.status === 'running');
+        if (running && !currentTaskId) attachRunningJob(running);
     } catch (e) {
         showError('加载配置失败：' + e.message);
     }
 }
 
+// ── 批量输入：每行一个 JSON 路径 ────────────────
+function collectJsonPaths() {
+    const lines = $('json-path').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const seen = new Set();
+    const out = [];
+    for (const p of lines) {
+        const key = p.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(p);
+    }
+    return out;
+}
+
+function updateBatchHint() {
+    const paths = collectJsonPaths();
+    const n = paths.length;
+    $('batch-hint').textContent = n ? `已识别 ${n} 个文件` : '';
+    // 多个文件时卡组名自动取自文件名，无需手填
+    const batch = n > 1;
+    $('apkg-name').disabled = batch;
+    $('apkg-name-hint').textContent = batch
+        ? '批量模式：每个 JSON 生成一个 apkg，名称自动取自文件名'
+        : '';
+}
+
+$('json-path').addEventListener('input', updateBatchHint);
+
 // ── 上传 JSON ─────────────────────────────────────────
 $('btn-upload').addEventListener('click', () => $('file-input').click());
 $('file-input').addEventListener('change', async () => {
-    const file = $('file-input').files[0];
-    if (!file) return;
-    const fd = new FormData();
-    fd.append('file', file);
+    const files = Array.from($('file-input').files || []);
+    if (!files.length) return;
     $('btn-upload').disabled = true;
+    const added = [];
     try {
-        const res = await fetch('/api/upload', { method: 'POST', body: fd });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || '上传失败');
-        $('json-path').value = data.path;
-        if (!$('apkg-name').value.trim()) {
-            $('apkg-name').value = file.name.replace(/\.json$/i, '');
+        for (const file of files) {
+            const fd = new FormData();
+            fd.append('file', file);
+            const res = await fetch('/api/upload', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (!res.ok) throw new Error(`${file.name}：${data.detail || '上传失败'}`);
+            added.push(data.path);
+            if (files.length === 1 && !$('apkg-name').value.trim()) {
+                $('apkg-name').value = file.name.replace(/\.json$/i, '');
+            }
+            showToast(`已上传 ${file.name}（${data.count} 条单词）`);
         }
-        showToast(`已上传 ${file.name}（${data.count} 条单词）`);
+        const existing = collectJsonPaths();
+        $('json-path').value = existing.concat(added).join('\n');
+        updateBatchHint();
     } catch (e) {
         showError(e.message);
     } finally {
@@ -131,11 +172,16 @@ $('file-input').addEventListener('change', async () => {
 // ── 生成任务 ──────────────────────────────────────────
 let generating = false;
 let lastExportDir = '';
+let currentTaskId = null;
+let currentEs = null;
+let taskStatus = '';      // running / paused / stopped / done / error
+let haltRequested = '';   // '' / paused / stopped
 
 $('btn-generate').addEventListener('click', async () => {
     if (generating) return;
+    const paths = collectJsonPaths();
     const params = {
-        json_path: $('json-path').value.trim(),
+        json_paths: paths,
         apkg_name: $('apkg-name').value.trim(),
         export_dir: $('export-dir').value.trim(),
         tts_engine: currentEngine(),
@@ -143,8 +189,8 @@ $('btn-generate').addEventListener('click', async () => {
         qwen_api_key: $('qwen-api-key').value.trim(),
     };
     if (params.tts_engine === 'cosyvoice') Object.assign(params, collectCvParams());
-    if (!params.json_path) return showError('请填写单词 JSON 文件路径，或点「上传 JSON」');
-    if (!params.apkg_name) return showError('请输入 APKG 名称');
+    if (!paths.length) return showError('请填写至少一个单词 JSON 路径，或点「上传 JSON」');
+    if (paths.length === 1 && !params.apkg_name) return showError('请输入 APKG 名称');
     if (!params.export_dir) return showError('请填写导出目录');
 
     generating = true;
@@ -163,7 +209,10 @@ $('btn-generate').addEventListener('click', async () => {
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || '启动生成失败');
+        taskStatus = 'running';
+        haltRequested = '';
         watchTask(data.task_id);
+        updateTaskControls();
     } catch (e) {
         finishGenerate();
         showError(e.message);
@@ -171,29 +220,53 @@ $('btn-generate').addEventListener('click', async () => {
 });
 
 function watchTask(taskId) {
+    if (currentEs) { currentEs.close(); currentEs = null; }
+    currentTaskId = taskId;
     const es = new EventSource(`/api/task/${taskId}/progress`);
+    currentEs = es;
     es.onmessage = (ev) => {
         const d = JSON.parse(ev.data);
         if (d.type === 'progress' || d.type === 'state') {
             if (d.status && d.status !== 'running') return;
+            taskStatus = 'running';
+            haltRequested = d.halt_requested || '';
             setProgress(d.percent || 0,
-                `生成中 ${d.current || 0}/${d.total || '?'}（Edge TTS 合成就绪需等待，请耐心等待）`,
+                `生成中 ${d.current || 0}/${d.total || '?'}`,
                 d.word);
+            $('progress-file').textContent = (d.file_count || 1) > 1
+                ? `文件 ${(d.file_index || 0) + 1}/${d.file_count}：${d.file_name || ''}` +
+                  `（本文件 ${d.file_current || 0}/${d.file_total || '?'}）`
+                : (d.file_name ? `文件：${d.file_name}` : '');
+            updateTaskControls();
         } else if (d.type === 'done') {
-            setProgress(100, '完成！卡组已导出到所选目录');
+            const files = d.files || [];
+            const okCount = files.filter(f => f.status === 'done').length;
+            setProgress(100, files.length > 1
+                ? `完成！已导出 ${okCount}/${files.length} 个卡组`
+                : '完成！卡组已导出到所选目录');
             $('progress-word').textContent = '';
+            $('progress-file').textContent = '';
+            renderResultFiles(taskId, files);
             $('result-area').hidden = false;
-            $('btn-download').href = `/api/task/${taskId}/download`;
-            finishGenerate();
+            finishGenerate('done');
+            es.close();
+        } else if (d.type === 'paused' || d.type === 'stopped') {
+            haltRequested = '';
+            setProgress(d.percent || 0,
+                d.type === 'paused'
+                    ? '已暂停：已合成的音频已保留，可随时继续'
+                    : '已停止：已合成的音频已保留，可随时继续',
+                d.word);
+            finishGenerate(d.type);
             es.close();
         } else if (d.type === 'error') {
             setProgress(0, '失败');
-            finishGenerate();
+            finishGenerate('error');
             showError('生成失败：' + (d.error || '未知错误'));
             es.close();
         }
     };
-    es.onerror = () => { es.close(); };
+    es.onerror = () => { es.close(); currentEs = null; };
 }
 
 function setProgress(percent, label, word) {
@@ -203,9 +276,191 @@ function setProgress(percent, label, word) {
     $('progress-word').textContent = word ? `当前单词：${word}` : '';
 }
 
-function finishGenerate() {
+function finishGenerate(status) {
     generating = false;
+    taskStatus = status || '';
+    haltRequested = '';
     $('btn-generate').disabled = false;
+    updateTaskControls();
+    loadJobs();
+}
+
+// ── 任务结果下载列表 ────────────────
+function renderResultFiles(taskId, files) {
+    const box = $('result-files');
+    box.innerHTML = '';
+    const list = files && files.length ? files : [{ status: 'done', apkg_name: '' }];
+    list.forEach((f, idx) => {
+        if (f.status !== 'done') return;
+        const a = document.createElement('a');
+        a.className = 'primary';
+        a.href = `/api/task/${taskId}/download?index=${idx}`;
+        a.textContent = list.length > 1
+            ? `⬇ ${f.apkg_name || 'APKG'}.apkg`
+            : '⬇ 下载 APKG';
+        box.appendChild(a);
+    });
+}
+
+// ── 暂停 / 继续 / 停止 ────────────────────────────────
+function updateTaskControls() {
+    const running = taskStatus === 'running';
+    const resumable = taskStatus === 'paused' || taskStatus === 'stopped';
+    $('task-controls').hidden = !(running || resumable);
+    $('btn-pause').hidden = !running;
+    $('btn-stop').hidden = !running;
+    $('btn-resume').hidden = !resumable;
+    $('btn-pause').disabled = !!haltRequested;
+    $('btn-stop').disabled = !!haltRequested;
+    $('task-halt-hint').textContent = haltRequested
+        ? (haltRequested === 'paused' ? '暂停中…当前这条音频合成完就停'
+                                      : '停止中…当前这条音频合成完就停')
+        : '';
+}
+
+async function taskAction(action) {
+    if (!currentTaskId) return;
+    try {
+        const res = await fetch(`/api/task/${currentTaskId}/${action}`, { method: 'POST' });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || '操作失败');
+        if (action === 'resume') {
+            haltRequested = '';
+            taskStatus = 'running';
+            $('result-area').hidden = true;
+            watchTask(currentTaskId);
+        } else {
+            haltRequested = action === 'pause' ? 'paused' : 'stopped';
+        }
+        updateTaskControls();
+        loadJobs();
+    } catch (e) {
+        showToast('⚠ ' + e.message);
+    }
+}
+
+$('btn-pause').addEventListener('click', () => taskAction('pause'));
+$('btn-stop').addEventListener('click', () => taskAction('stop'));
+$('btn-resume').addEventListener('click', () => taskAction('resume'));
+
+// ── 未完成的任务 ──────────────────────────────────────
+const JOB_STATUS_TEXT = {
+    running: '运行中',
+    paused: '已暂停',
+    stopped: '已停止',
+    interrupted: '上次被中断（关机/强退）',
+    error: '出错',
+};
+
+function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g,
+        c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function loadJobs() {
+    try {
+        const d = await fetch('/api/jobs').then(r => r.json());
+        const jobs = d.jobs || [];
+        renderJobs(jobs);
+        return jobs;
+    } catch (e) {
+        return [];
+    }
+}
+
+function renderJobs(jobs) {
+    const box = $('jobs-list');
+    box.innerHTML = '';
+    $('jobs-card').hidden = !jobs.length;
+    for (const job of jobs) {
+        const row = document.createElement('div');
+        row.className = 'job-item';
+
+        const info = document.createElement('div');
+        info.className = 'job-info';
+        const fileInfo = (job.file_count || 0) > 1
+            ? ` · 文件 ${job.status === 'done' ? job.file_count : (job.file_index || 0) + 1}/${job.file_count}`
+            : '';
+        info.innerHTML = `<b>${escapeHtml(job.apkg_name || '(未命名)')}</b>` +
+            `<span class="job-status">${escapeHtml(JOB_STATUS_TEXT[job.status] || job.status)}${escapeHtml(fileInfo)}</span>` +
+            `<div class="hint">${escapeHtml(job.json_path || '')}` +
+            ((job.file_count || 0) > 1 ? ` 等 ${job.file_count} 个文件` : '') + `</div>` +
+            (job.error ? `<div class="hint">⚠ ${escapeHtml(job.error)}</div>` : '');
+
+        const btns = document.createElement('div');
+        btns.className = 'job-btns';
+        const running = job.status === 'running';
+
+        const resumeBtn = document.createElement('button');
+        resumeBtn.className = 'secondary small';
+        resumeBtn.textContent = '▶ 继续';
+        resumeBtn.disabled = running;
+        resumeBtn.addEventListener('click', () => resumeJob(job.id));
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'secondary small';
+        delBtn.textContent = '🗑 丢弃';
+        delBtn.disabled = running;
+        delBtn.addEventListener('click', () => discardJob(job.id, job.apkg_name));
+
+        btns.append(resumeBtn, delBtn);
+        row.append(info, btns);
+        box.appendChild(row);
+    }
+}
+
+async function resumeJob(id) {
+    try {
+        const res = await fetch(`/api/task/${id}/resume`, { method: 'POST' });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || '继续失败');
+        generating = true;
+        taskStatus = 'running';
+        haltRequested = '';
+        $('btn-generate').disabled = true;
+        $('progress-card').hidden = false;
+        $('result-area').hidden = true;
+        setProgress(0, '正在继续任务…');
+        watchTask(id);
+        updateTaskControls();
+        loadJobs();
+        showToast('已继续任务，已合成的音频不会重复合成');
+    } catch (e) {
+        showToast('⚠ ' + e.message);
+    }
+}
+
+async function discardJob(id, name) {
+    if (!confirm(`确定丢弃任务「${name || id}」？已合成的音频会一并删除。`)) return;
+    try {
+        const res = await fetch(`/api/task/${id}`, { method: 'DELETE' });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || '丢弃失败');
+        if (currentTaskId === id) {
+            currentTaskId = null;
+            taskStatus = '';
+            haltRequested = '';
+            updateTaskControls();
+        }
+        loadJobs();
+        showToast('任务已丢弃');
+    } catch (e) {
+        showToast('⚠ ' + e.message);
+    }
+}
+
+$('btn-refresh-jobs').addEventListener('click', loadJobs);
+
+function attachRunningJob(job) {
+    generating = true;
+    taskStatus = 'running';
+    haltRequested = '';
+    $('btn-generate').disabled = true;
+    $('progress-card').hidden = false;
+    $('result-area').hidden = true;
+    setProgress(0, '检测到进行中的任务，已接管进度显示…');
+    watchTask(job.id);
+    updateTaskControls();
 }
 
 $('btn-open-dir').addEventListener('click', async () => {
@@ -449,6 +704,7 @@ $('btn-to-generate').addEventListener('click', () => {
     const path = $('word-file-path').value.trim();
     if (!path) return showToast('⚠ 请先选择词库文件');
     $('json-path').value = path;
+    updateBatchHint();
     switchTab('generate');
     showToast('已填入生成页，可直接生成 APKG');
 });

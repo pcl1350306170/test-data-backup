@@ -22,9 +22,15 @@ MIN_WORD_LEN = 3
 
 
 def read_library(word_file_path):
-    """读取词库 JSON（utf-8-sig 兼容带 BOM 文件），必须是数组"""
+    """读取词库 JSON（utf-8-sig 兼容带 BOM 文件），必须是数组
+
+    完全空白的新建文件视为空词库，便于直接往新文件里攒词。
+    """
     with open(word_file_path, "r", encoding="utf-8-sig") as f:
-        data = json.load(f)
+        content = f.read()
+    if not content.strip():
+        return []
+    data = json.loads(content)
     if not isinstance(data, list):
         raise ValueError("词库 JSON 顶层必须是数组")
     return data
