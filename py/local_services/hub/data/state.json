@@ -4,12 +4,12 @@
     "started_at": "2026-12-10 08:35:50"
   },
   "geeker_service": {
-    "pid": 11612,
-    "started_at": "2026-12-10 08:35:42"
+    "pid": 32880,
+    "started_at": "2026-12-11 08:35:28"
   },
   "base_service": {
-    "pid": 26312,
-    "started_at": "2026-12-10 08:35:37"
+    "pid": 31188,
+    "started_at": "2026-12-11 08:35:22"
   },
   "voice_notes": {
     "pid": 39120,
@@ -27,8 +27,8 @@
     "pid": 107820,
     "started_at": "2026-12-09 19:01:11"
   },
-  "qccp_platform": {
-    "pid": 51432,
-    "started_at": "2026-12-10 17:31:46"
+  "anki_deck_builder": {
+    "pid": 36356,
+    "started_at": "2026-12-11 09:27:16"
   }
 }
