@@ -69,3 +69,4 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+py/local_services/hub/data/state.json
