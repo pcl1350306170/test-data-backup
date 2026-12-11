@@ -63,9 +63,18 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 # ── 注册表 / 运行状态 ─────────────────────────────────
 
-def load_registry() -> list:
+def load_raw() -> dict:
     with open(SERVICES_PATH, "r", encoding="utf-8") as f:
-        return json.load(f).get("services", [])
+        return json.load(f)
+
+
+def load_registry() -> list:
+    return load_raw().get("services", [])
+
+
+def load_categories() -> list:
+    """分组定义（左侧导航用）；服务未写 category 时由前端归入未分组。"""
+    return load_raw().get("categories", [])
 
 
 def load_state() -> dict:
@@ -390,7 +399,8 @@ async def export_quickfolder():
 
 @app.get("/api/services")
 async def services_status():
-    reg = load_registry()
+    raw = load_raw()
+    reg = raw.get("services", [])
     state = load_state()
     loop = asyncio.get_event_loop()
     listeners = await loop.run_in_executor(_PROBE_POOL, listening_map)
@@ -406,6 +416,7 @@ async def services_status():
             "name": svc["name"],
             "icon": svc.get("icon", "🖥"),
             "desc": svc.get("desc", ""),
+            "category": svc.get("category", ""),
             "port": svc["port"],
             "scheme": svc.get("scheme", "http"),
             "path": svc["path"],
@@ -422,7 +433,7 @@ async def services_status():
             # 拉取/切分支后要自动编译重启，没配 build 的仓库不给 git 入口
             "has_git": _is_git_repo(svc) and bool(svc.get("build")),
         })
-    return {"services": out}
+    return {"services": out, "categories": raw.get("categories", [])}
 
 
 @app.post("/api/services/{sid}/start")

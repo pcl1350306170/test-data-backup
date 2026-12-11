@@ -10,12 +10,23 @@ var Hub = (function () {
   var modalKind = 'run';   // run | build（日志弹窗展示哪份日志）
   var gitInfo = {};        // sid -> {current, dirty, local, remote}
   var gitSid = null;       // 分支弹窗当前服务
+  var categories = [];     // services.json 里的分组定义
+  var groupEls = [];       // 渲染后的分区元素，供滚动高亮用
+  var lastSig = '';        // 状态签名，未变化就不重建 DOM
+  var animated = false;    // 入场动画只播一次
 
   var STATUS_LABELS = {
-    running: '● Hub 启动中',
-    external: '● 外部启动',
-    unresponsive: '● 无响应',
-    stopped: '○ 未运行',
+    running: 'RUNNING',
+    external: 'EXTERNAL',
+    unresponsive: 'STALLED',
+    stopped: 'OFFLINE',
+  };
+  // 卡片左侧状态色条与指示灯共用一套色
+  var STATUS_COLOR = {
+    running: 'var(--green)',
+    external: 'var(--amber)',
+    unresponsive: 'var(--red)',
+    stopped: 'var(--dim)',
   };
 
   function $(id) { return document.getElementById(id); }
@@ -49,10 +60,14 @@ var Hub = (function () {
     var t = new Date(String(startedAt).replace(' ', 'T'));
     if (isNaN(t.getTime())) return '';
     var m = Math.floor((Date.now() - t.getTime()) / 60000);
-    if (m < 1) return '<1分钟';
-    if (m < 60) return m + '分钟';
-    return Math.floor(m / 60) + '小时' + (m % 60 ? ' ' + (m % 60) + '分' : '');
+    if (m < 1) return '<1m';
+    if (m < 60) return m + 'm';
+    return Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : '');
   }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function setText(id, v) { var el = $(id); if (el) el.textContent = v; }
 
   function loadHubInfo() {
     fetch('/api/hub/info').then(function (r) { return r.json(); }).then(function (d) {
@@ -60,7 +75,7 @@ var Hub = (function () {
       var el = $('hubAddr');
       if (lanIps.length) {
         var url = 'http://' + lanIps[0] + ':' + d.port;
-        el.innerHTML = '手机/其他设备访问：<a href="' + url + '" target="_blank">' + url + '</a>';
+        el.innerHTML = '// LAN<br><a href="' + url + '" target="_blank">' + url + '</a>';
       }
     }).catch(function () { });
   }
@@ -68,6 +83,7 @@ var Hub = (function () {
   function load() {
     fetch('/api/services').then(function (r) { return r.json(); }).then(function (d) {
       services = d.services || [];
+      categories = d.categories || [];
       services.forEach(function (s) {
         if (pendingStart[s.id] && s.status === 'running') {
           toast(s.name + ' 启动成功，用时 ' + ((Date.now() - pendingStart[s.id]) / 1000).toFixed(1) + 's');
@@ -78,7 +94,11 @@ var Hub = (function () {
           delete pendingStart[s.id];
         }
       });
-      render();
+      // 5 秒轮询里状态大多没变，签名一致就不重建 DOM，避免卡片反复闪
+      var sig = services.map(function (s) {
+        return s.id + s.status + s.pid + s.started_at + (s.building ? 1 : 0);
+      }).join('|') + '#' + categories.length;
+      if (sig !== lastSig) { lastSig = sig; render(); }
       loadGitInfo(false);
     }).catch(function () { });
   }
@@ -94,64 +114,175 @@ var Hub = (function () {
     });
   }
 
+  // 按 category 分区渲染；未写分类的服务落到最后的「未分组」
   function render() {
-    var html = '';
+    var order = [];
+    var buckets = {};
+    categories.forEach(function (c) { buckets[c.id] = []; order.push(c); });
     services.forEach(function (s) {
-      html += '<div class="svc-card">';
-      html += '<div class="svc-head"><span class="svc-icon">' + s.icon + '</span>' +
-        '<span class="svc-name">' + esc(s.name) + '</span>' +
-        '<span class="status-chip ' + s.status + '">' + (STATUS_LABELS[s.status] || s.status) + '</span></div>';
-      html += '<div class="svc-desc">' + esc(s.desc) + '</div>';
-      html += '<div class="svc-meta">端口 ' + s.port;
-      if (s.started_at) {
-        html += ' · ' + (s.claimed ? '接管于 ' : '启动于 ') + esc(s.started_at);
-        var up = fmtUptime(s.started_at);
-        if (up) html += ' · 已运行 ' + up;
+      var cid = s.category || '_other';
+      if (!buckets[cid]) {
+        buckets[cid] = [];
+        order.push({ id: cid, name: '未分组', icon: '🗃', accent: 'var(--muted)' });
       }
-      if (s.pid) html += ' · PID ' + s.pid;
-      html += '</div>';
-      html += '<div class="svc-meta">' + esc(s.path) + '</div>';
-
-      if (s.has_git) {
-        var gi = gitInfo[s.id];
-        html += '<div class="svc-git">';
-        html += '<span class="git-branch">⑂ '
-          + (gi && gi.current ? '<b>' + esc(gi.current) + '</b>' : '分支') + '</span>';
-        if (gi && gi.dirty && gi.dirty.length) {
-          html += '<span class="git-dirty-tag" title="工作区有未提交改动">✎ '
-            + gi.dirty.length + ' 处改动</span>';
-        }
-        html += '<button class="btn" onclick="Hub.gitPanel(\'' + s.id + '\')">⑂ 分支</button>';
-        html += '<button class="btn"' + (s.building ? ' disabled' : '')
-          + ' onclick="Hub.gitPull(\'' + s.id + '\')">⬇ 拉取</button>';
-        html += '</div>';
-      }
-
-      html += '<div class="svc-actions">';
-      if (s.has_build) {
-        html += '<button class="btn"' + (s.building ? ' disabled' : '')
-          + ' onclick="Hub.rebuild(\'' + s.id + '\')" title="' + esc(s.build_label || '打包') + '">'
-          + (s.building ? '⏳ 打包中…' : '📦 打包并重启') + '</button>';
-      }
-      if (s.status === 'stopped') {
-        html += '<button class="btn btn-primary" onclick="Hub.start(\'' + s.id + '\')">▶ 启动</button>';
-      } else {
-        html += '<a class="btn btn-primary" href="' + svcUrl(s) + '" target="_blank">↗ 打开</a>';
-        if (s.status === 'running') {
-          html += '<button class="btn btn-danger" onclick="Hub.stop(\'' + s.id + '\')">⏹ 停止</button>';
-          html += '<button class="btn" onclick="Hub.showLog(\'' + s.id + '\')">📜 日志</button>';
-        } else if (s.status === 'external') {
-          html += '<button class="btn" onclick="Hub.claim(\'' + s.id + '\')">🙋 接管</button>';
-        } else if (s.status === 'unresponsive') {
-          html += '<button class="btn btn-primary" onclick="Hub.forceRestart(\'' + s.id + '\')">🔁 强制重启</button>';
-          html += '<button class="btn btn-danger" onclick="Hub.stop(\'' + s.id + '\')">⏹ 强停</button>';
-        }
-      }
-      html += '<button class="btn" onclick="Hub.runCheck(\'' + s.id + '\')">🔧 自检</button>';
-      if (isLocal()) html += '<button class="btn" onclick="Hub.openFolder(\'' + s.id + '\')">📁</button>';
-      html += '</div></div>';
+      buckets[cid].push(s);
     });
-    $('cardGrid').innerHTML = html || '<div class="svc-desc">注册表为空</div>';
+
+    var html = '';
+    order.forEach(function (cat, i) {
+      var list = buckets[cat.id];
+      if (!list.length) return;
+      html += '<section class="group" id="g-' + cat.id + '" style="--gc:'
+        + (cat.accent || 'var(--accent)') + '">';
+      html += '<div class="group-head"><span class="gh-no">' + pad2(i + 1) + '</span>'
+        + '<span class="gh-icon">' + (cat.icon || '🗂') + '</span>'
+        + '<span class="gh-name">' + esc(cat.name) + '</span>'
+        + '<span class="gh-line"></span>'
+        + '<span class="gh-cnt">' + onCount(list) + '</span></div>';
+      html += '<div class="card-grid">';
+      list.forEach(function (s, j) { html += cardHtml(s, j); });
+      html += '</div></section>';
+    });
+
+    $('groupWrap').innerHTML = html || '<div class="group"><div class="svc-desc">注册表为空</div></div>';
+    renderNav(order, buckets);
+    renderSummary();
+    collectGroupEls();
+    animated = true;
+  }
+
+  function onCount(list) {
+    var on = list.filter(function (s) {
+      return s.status === 'running' || s.status === 'external';
+    }).length;
+    return (on ? '<b>' + on + '</b>/' : '0/') + list.length + ' ONLINE';
+  }
+
+  function cardHtml(s, idx) {
+    var html = '';
+    html += '<div class="svc-card' + (animated ? ' no-anim' : '') + '" style="--sc:'
+      + (STATUS_COLOR[s.status] || 'var(--dim)') + ';animation-delay:' + (idx * 45) + 'ms">';
+    html += '<div class="svc-head"><span class="svc-icon">' + s.icon + '</span>'
+      + '<span class="svc-name">' + esc(s.name) + '</span>'
+      + '<span class="status-chip ' + s.status + '"><span class="led"></span>'
+      + (STATUS_LABELS[s.status] || s.status) + '</span></div>';
+    html += '<div class="svc-desc">' + esc(s.desc) + '</div>';
+
+    // 读数行：端口 / 进程 / 运行时长
+    html += '<div class="svc-readout"><span><i>PORT</i> <b>' + s.port + '</b></span>';
+    if (s.pid) html += '<span><i>PID</i> <b>' + s.pid + '</b></span>';
+    if (s.started_at) {
+      var up = fmtUptime(s.started_at);
+      html += '<span><i>' + (s.claimed ? 'CLAIMED' : 'UPTIME') + '</i> <b>'
+        + esc(up || s.started_at) + '</b></span>';
+    }
+    html += '</div>';
+    html += '<div class="svc-path">' + esc(s.path) + '</div>';
+
+    if (s.has_git) {
+      var gi = gitInfo[s.id];
+      html += '<div class="svc-git">';
+      html += '<span class="git-branch">⑂ '
+        + (gi && gi.current ? '<b>' + esc(gi.current) + '</b>' : 'BRANCH') + '</span>';
+      if (gi && gi.dirty && gi.dirty.length) {
+        html += '<span class="git-dirty-tag" title="工作区有未提交改动">✎ '
+          + gi.dirty.length + ' DIRTY</span>';
+      }
+      html += '<button class="btn" onclick="Hub.gitPanel(\'' + s.id + '\')">⑂ BRANCH</button>';
+      html += '<button class="btn"' + (s.building ? ' disabled' : '')
+        + ' onclick="Hub.gitPull(\'' + s.id + '\')">⬇ PULL</button>';
+      html += '</div>';
+    }
+
+    html += '<div class="svc-actions">';
+    if (s.has_build) {
+      html += '<button class="btn"' + (s.building ? ' disabled' : '')
+        + ' onclick="Hub.rebuild(\'' + s.id + '\')" title="' + esc(s.build_label || '打包') + '">'
+        + (s.building ? '⏳ BUILDING' : '⬡ BUILD') + '</button>';
+    }
+    if (s.status === 'stopped') {
+      html += '<button class="btn btn-primary" onclick="Hub.start(\'' + s.id + '\')">▶ START</button>';
+    } else {
+      html += '<a class="btn btn-primary" href="' + svcUrl(s) + '" target="_blank">↗ OPEN</a>';
+      if (s.status === 'running') {
+        html += '<button class="btn btn-danger" onclick="Hub.stop(\'' + s.id + '\')">■ STOP</button>';
+        html += '<button class="btn" onclick="Hub.showLog(\'' + s.id + '\')">≡ LOG</button>';
+      } else if (s.status === 'external') {
+        html += '<button class="btn" onclick="Hub.claim(\'' + s.id + '\')">◎ CLAIM</button>';
+      } else if (s.status === 'unresponsive') {
+        html += '<button class="btn btn-primary" onclick="Hub.forceRestart(\'' + s.id + '\')">⟳ RESTART</button>';
+        html += '<button class="btn btn-danger" onclick="Hub.stop(\'' + s.id + '\')">■ KILL</button>';
+      }
+    }
+    html += '<button class="btn" onclick="Hub.runCheck(\'' + s.id + '\')">⚙ CHECK</button>';
+    if (isLocal()) html += '<button class="btn" onclick="Hub.openFolder(\'' + s.id + '\')">⌥ DIR</button>';
+    html += '</div></div>';
+    return html;
+  }
+
+  function renderNav(order, buckets) {
+    var html = '<div class="nav-cap">// CATEGORIES</div>';
+    order.forEach(function (cat, i) {
+      var list = buckets[cat.id];
+      if (!list.length) return;
+      var on = list.filter(function (s) {
+        return s.status === 'running' || s.status === 'external';
+      }).length;
+      html += '<div class="nav-item" data-target="g-' + cat.id + '" style="--nc:'
+        + (cat.accent || 'var(--accent)') + '">'
+        + '<span class="nav-no">' + pad2(i + 1) + '</span>'
+        + '<span class="nav-ic">' + (cat.icon || '🗂') + '</span>'
+        + '<span class="nav-name">' + esc(cat.name) + '</span>'
+        + '<span class="nav-cnt' + (on ? ' has-on' : '') + '">' + on + '/' + list.length + '</span></div>';
+    });
+    $('sideNav').innerHTML = html;
+  }
+
+  function renderSummary() {
+    var n = function (st) {
+      return services.filter(function (s) { return s.status === st; }).length;
+    };
+    var online = n('running') + n('external');
+    setText('sumTotal', services.length);
+    setText('sumOn', online);
+    setText('sumExt', n('external'));
+    setText('sumDead', n('unresponsive'));
+    setText('topOn', online);
+    setText('topTotal', services.length);
+  }
+
+  function collectGroupEls() {
+    groupEls = [].slice.call(document.querySelectorAll('.group'));
+    spy();
+  }
+
+  // 滞动时高亮当前分区；触底时补选最后一组，避免短页卡在高亮不上
+  function spy() {
+    if (!groupEls.length) return;
+    var y = window.scrollY + 110;
+    var cur = groupEls[0].id;
+    groupEls.forEach(function (el) {
+      if (el.getBoundingClientRect().top + window.scrollY <= y) cur = el.id;
+    });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+      cur = groupEls[groupEls.length - 1].id;
+    }
+    var items = document.querySelectorAll('.nav-item');
+    for (var i = 0; i < items.length; i++) {
+      items[i].classList.toggle('active', items[i].getAttribute('data-target') === cur);
+    }
+  }
+
+  function onNavClick(e) {
+    var it = e.target.closest ? e.target.closest('.nav-item') : null;
+    if (!it) return;
+    var el = document.getElementById(it.getAttribute('data-target'));
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function tickClock() {
+    var d = new Date();
+    setText('topClock', pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()));
   }
 
   function start(sid) {
@@ -437,32 +568,22 @@ var Hub = (function () {
     $('logModal').style.display = 'none';
   }
 
-  // ── 夜间模式 ──────────────────────────────────────
+  // ── 主题：深色为默认 ────────────────────────────
   function initTheme() {
-    var saved = localStorage.getItem('hub-theme');
-    var btn = $('themeToggle');
-    if (saved === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      btn.textContent = '☀️';
-      btn.title = '切换日间模式';
-    }
-    btn.addEventListener('click', toggleTheme);
+    applyTheme(localStorage.getItem('hub-theme') === 'light');
+    $('themeToggle').addEventListener('click', function () {
+      var light = document.documentElement.getAttribute('data-theme') === 'light';
+      applyTheme(!light);
+      localStorage.setItem('hub-theme', !light ? 'light' : 'dark');
+    });
   }
 
-  function toggleTheme() {
-    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  function applyTheme(light) {
+    if (light) document.documentElement.setAttribute('data-theme', 'light');
+    else document.documentElement.removeAttribute('data-theme');
     var btn = $('themeToggle');
-    if (isDark) {
-      document.documentElement.removeAttribute('data-theme');
-      btn.textContent = '🌙';
-      btn.title = '切换夜间模式';
-      localStorage.setItem('hub-theme', 'light');
-    } else {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      btn.textContent = '☀️';
-      btn.title = '切换日间模式';
-      localStorage.setItem('hub-theme', 'dark');
-    }
+    btn.textContent = light ? '🌙' : '☀️';
+    btn.title = light ? '切换到深色' : '切换到浅色';
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -472,6 +593,15 @@ var Hub = (function () {
       var item = e.target.closest ? e.target.closest('.git-item') : null;
       if (item && gitSid) gitCheckout(gitSid, item.getAttribute('data-branch'));
     });
+    $('sideNav').addEventListener('click', onNavClick);
+    var raf = null;
+    window.addEventListener('scroll', function () {
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = null; spy(); });
+    });
+    window.addEventListener('resize', spy);
+    tickClock();
+    setInterval(tickClock, 1000);
     loadHubInfo();
     load();
     timer = setInterval(load, 5000);

@@ -1,7 +1,16 @@
 {
+  "categories": [
+    {"id": "voice",    "name": "语音与播客",  "icon": "🎙", "accent": "#00d4ff"},
+    {"id": "ai",       "name": "AI 与内容",   "icon": "✒️", "accent": "#a78bfa"},
+    {"id": "hospital", "name": "医院业务",    "icon": "🏥", "accent": "#3ddc84"},
+    {"id": "backend",  "name": "Java 后端",   "icon": "☕", "accent": "#ffb020"},
+    {"id": "media",    "name": "媒体与文档",  "icon": "🎬", "accent": "#f472b6"},
+    {"id": "device",   "name": "设备与文件",  "icon": "📱", "accent": "#38bdf8"}
+  ],
   "services": [
     {
       "id": "voice_tts",
+      "category": "voice",
       "name": "CosyVoice 语音合成",
       "icon": "🎙",
       "desc": "文本分段转语音 / 任务持久化 / 音频合并",
@@ -18,6 +27,7 @@
     },
     {
       "id": "podcast_web",
+      "category": "voice",
       "name": "本地播客制作",
       "icon": "🎧",
       "desc": "PDF 转多人播客脚本 + 音频生成（pdf-to-local-podcast 技能 Web 界面）",
@@ -34,6 +44,7 @@
     },
     {
       "id": "voice_notes",
+      "category": "voice",
       "name": "语音速记本",
       "icon": "📝",
       "desc": "录音速记 + 分类管理 + 复制统计",
@@ -45,6 +56,7 @@
     },
     {
       "id": "novel_agent",
+      "category": "ai",
       "name": "AI 写小说",
       "icon": "📖",
       "desc": "Ollama + Qwen2.5 本地小说生成（启动前自动拉起 Ollama）",
@@ -64,6 +76,7 @@
     },
     {
       "id": "file_share",
+      "category": "device",
       "name": "局域网共享文件",
       "icon": "🔁",
       "desc": "共享目录浏览器上传/下载（大文件流式直传，其他PC直接访问）",
@@ -77,6 +90,7 @@
     },
     {
       "id": "grok_exporter",
+      "category": "ai",
       "name": "Grok 会话导出",
       "icon": "🛰️",
       "desc": "Grok 导出 JSON 可视化解析，批量导出 Markdown / TXT",
@@ -88,6 +102,7 @@
     },
     {
       "id": "menz_packager",
+      "category": "hospital",
       "name": "门诊订单打包",
       "icon": "📦",
       "desc": "关键字搜 SVN/Git 分支 → npm 构建 → 合成基础包成品 ZIP（Node 走 PATH 注入，免管理员权限）",
@@ -105,6 +120,7 @@
     },
     {
       "id": "ward_packager",
+      "category": "hospital",
       "name": "病房订单打包",
       "icon": "🏥",
       "desc": "按项目类型跑 bash deploy.sh → tar.gz 产物归位 SVN 目录（旧包标记删除）",
@@ -123,6 +139,7 @@
     },
     {
       "id": "audio_tag_editor",
+      "category": "media",
       "name": "音频标签编辑",
       "icon": "🎵",
       "desc": "MP3/M4A/APE/FLAC/WMA 标签精修/批量套用/JSON歌曲清单按歌匹配/文件名清洗标题/随机封面/WAV转MP3/一键从备份还原（原地编辑磁盘文件，非 MP3 仅封面，WAV 需先转码）",
@@ -136,6 +153,7 @@
     },
     {
       "id": "video_merger",
+      "category": "media",
       "name": "视频合并",
       "icon": "🎬",
       "desc": "目录下 mp4 按文件名自然顺序拼接为一个（参数一致无损直拷，否则自动重编码）",
@@ -149,6 +167,7 @@
     },
     {
       "id": "epub_bundler",
+      "category": "media",
       "name": "TXT 合辑转 EPUB",
       "icon": "📚",
       "desc": "每 N 个 txt 合并为一本 EPUB，书名用「·」拼接，按原文章节切分，随机竖向封面 + 随机插图",
@@ -163,6 +182,7 @@
     },
     {
       "id": "adb_manager",
+      "category": "device",
       "name": "ADB 设备管理",
       "icon": "📱",
       "desc": "无线连接/断开/投屏(QtScrcpy与scrcpy可切换)/APK安装(上传或本机路径,300s超时)/清空设备/logcat实时流（合并自两个 adb 桌面脚本）",
@@ -175,7 +195,25 @@
       ]
     },
     {
+      "id": "anki_deck_builder",
+      "category": "ai",
+      "name": "Anki 单词牌组生成",
+      "icon": "🎴",
+      "desc": "长句拆单词攒词库 + JSON 转 .apkg 卡组（Edge/CosyVoice本地/gTTS/Google/Qwen3 五引擎发音，CosyVoice 可选音色/复刻/试听，SSE 进度，完成后下载或打开目录）",
+      "path": "D:\\CODE\\Python\\test-data-backup\\py\\local_services\\anki_deck_builder",
+      "cmd": ["python", "server.py"],
+      "port": 8808,
+      "health_path": "/api/ping",
+      "checks": [
+        {"type": "file", "target": "cfg:../voice_tts/data/config.json#conda_python", "label": "CosyVoice 引擎：conda python（voice_tts 共享配置；仅用其它引擎可强制启动）"},
+        {"type": "dir", "target": "cfg:../voice_tts/data/config.json#model_dir", "label": "CosyVoice 引擎：模型目录（voice_tts 共享配置）"},
+        {"type": "dir", "target": "cfg:../voice_tts/data/config.json#repo_dir", "label": "CosyVoice 引擎：仓库目录（voice_tts 共享配置）"},
+        {"type": "exe", "target": "ffmpeg", "label": "ffmpeg 在 PATH（CosyVoice 语速/转 MP3 需要）"}
+      ]
+    },
+    {
       "id": "base_service",
+      "category": "backend",
       "name": "base-service (Java)",
       "icon": "☕",
       "desc": "my-blog-api 后端 / general-data 服务，Chrome 插件与多个脚本依赖它，Hub 启动时自动拉起",
@@ -194,6 +232,7 @@
     },
     {
       "id": "geeker_service",
+      "category": "backend",
       "name": "geekeradmin (Java)",
       "icon": "🍍",
       "desc": "Geeker-Admin-Java 后台服务，Hub 启动时自动拉起",
@@ -211,6 +250,7 @@
     },
     {
       "id": "qccp_platform",
+      "category": "hospital",
       "name": "门诊排队叫号平台 (Java)",
       "icon": "🩺",
       "desc": "clinic-qccp-platform 开发模式：直接跑编译产物（不打包 war），local profile，等同 IDEA 的 QccpApplication-local；依赖本机 MySQL 3306 与 Redis 6379",

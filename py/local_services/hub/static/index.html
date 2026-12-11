@@ -3,23 +3,49 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>本地服务大厅</title>
+<title>本地服务大厅 · SVC HUB</title>
 <link rel="icon" type="image/jpeg" href="https://cdn.jsdelivr.net/gh/pcl1350306170/Miscellaneous@refs/heads/main/GPT-IMG/头像/001.jpg">
-<link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/css/style.css?v=20261211">
 </head>
 <body>
-  <header>
-    <h1>🗂 本地服务大厅</h1>
-    <div class="head-right">
-      <button class="theme-toggle" id="themeToggle" title="切换夜间模式">🌙</button>
-      <span class="hub-addr" id="hubAddr"></span>
-      <button class="btn" onclick="Hub.exportFL()">📋 导出 FL 配置</button>
+  <aside class="sidebar">
+    <div class="side-top">
+      <span class="logo">◈</span>
+      <div>
+        <div class="side-title">SVC · HUB</div>
+        <div class="side-sub">local :8700</div>
+      </div>
     </div>
-  </header>
 
-  <main>
-    <div id="cardGrid" class="card-grid"></div>
-  </main>
+    <div class="side-sum">
+      <div class="sum-cell"><span class="sum-n" id="sumTotal">0</span><span class="sum-l">TOTAL</span></div>
+      <div class="sum-cell on"><span class="sum-n" id="sumOn">0</span><span class="sum-l">ONLINE</span></div>
+      <div class="sum-cell ext"><span class="sum-n" id="sumExt">0</span><span class="sum-l">EXTERNAL</span></div>
+      <div class="sum-cell dead"><span class="sum-n" id="sumDead">0</span><span class="sum-l">STALLED</span></div>
+    </div>
+
+    <nav class="side-nav" id="sideNav"><div class="nav-cap">// CATEGORIES</div></nav>
+
+    <div class="side-foot">
+      <div class="side-btns">
+        <button class="theme-toggle" id="themeToggle" title="切换主题">☀️</button>
+        <button class="btn" onclick="Hub.exportFL()">📋 导出 FL</button>
+      </div>
+      <div class="lan-line" id="hubAddr"></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="top-dot"></span>
+      <span class="top-h1">LOCAL SERVICE HUB</span>
+      <div class="top-right">
+        <span class="top-stat">ONLINE <b id="topOn">0</b> / <b id="topTotal">0</b></span>
+        <span class="top-clock" id="topClock">--:--:--</span>
+      </div>
+    </div>
+    <div id="groupWrap"></div>
+  </div>
 
   <!-- 日志弹窗 -->
   <div id="logModal" class="modal-mask" style="display:none">
@@ -50,6 +76,6 @@
 
   <div id="toast" class="toast" style="display:none"></div>
 
-  <script src="/static/js/app.js"></script>
+  <script src="/static/js/app.js?v=20261211"></script>
 </body>
 </html>
