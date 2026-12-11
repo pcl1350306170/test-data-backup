@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anki 单词牌组生成器</title>
+    <link rel="icon" type="image/jpeg" href="https://cdn.jsdelivr.net/gh/pcl1350306170/Miscellaneous@refs/heads/main/GPT-IMG/头像/058.jpg">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1>🎴 Anki 单词牌组生成器</h1>
+            <button id="theme-toggle" class="icon-btn" title="切换主题">🌙</button>
+        </header>
+        <p class="subtitle">长句拆单词攒词库 → 单词库 JSON 转带发音音频的 .apkg 卡组</p>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="generate">🎴 卡组生成</button>
+            <button class="tab-btn" data-tab="split">✂️ 长句拆单词</button>
+            <button class="tab-btn" data-tab="help">📖 使用说明</button>
+        </nav>
+
+        <div id="tab-generate" class="tab-page">
+        <div class="card">
+            <div class="form-item">
+                <label>单词 JSON 文件（服务器本机路径）</label>
+                <div class="row">
+                    <input type="text" id="json-path" placeholder="D:\...\words.json">
+                    <button id="btn-upload" class="secondary">上传 JSON</button>
+                    <input type="file" id="file-input" accept=".json" hidden>
+                </div>
+                <div class="hint">JSON 为单词对象数组，字段：Word / Phonetic / Meaning / Example / ExampleTranslator / AIHelp / imgExample</div>
+            </div>
+
+            <div class="form-item">
+                <label>APKG 名称</label>
+                <input type="text" id="apkg-name" placeholder="My Vocab Deck">
+            </div>
+
+            <div class="form-item">
+                <label>导出目录</label>
+                <input type="text" id="export-dir" placeholder="D:\yarward\APKG">
+            </div>
+
+            <div class="form-item">
+                <label>TTS 引擎</label>
+                <div id="engine-radios" class="radio-col"></div>
+            </div>
+
+            <div class="form-item" id="google-cred-item" hidden>
+                <label>Google Cloud 凭据 JSON 路径</label>
+                <input type="text" id="google-cred-path">
+            </div>
+
+            <div class="form-item" id="qwen-key-item" hidden>
+                <label>DashScope API Key</label>
+                <input type="password" id="qwen-api-key" placeholder="sk-...">
+            </div>
+
+            <div class="form-item cv-panel" id="cosyvoice-item" hidden>
+                <label>CosyVoice 音色设置（本地推理，环境共享自 voice_tts 服务）</label>
+                <div class="cv-grid">
+                    <div class="form-item">
+                        <label>预置音色</label>
+                        <select id="cv-spk"></select>
+                    </div>
+                    <div class="form-item">
+                        <label>情感风格（可选）</label>
+                        <select id="cv-style"></select>
+                    </div>
+                    <div class="form-item">
+                        <label>语速</label>
+                        <select id="cv-speed"></select>
+                    </div>
+                </div>
+                <div class="form-item">
+                    <label>音色复刻（可选，选中后优先于预置音色/风格）</label>
+                    <div class="row">
+                        <select id="cv-prompt-audio"></select>
+                        <button id="btn-prompt-play" class="secondary small">▶ 试听参考音频</button>
+                    </div>
+                    <textarea id="cv-prompt-text" rows="2" placeholder="参考音频对应的文字内容（选择复刻后必填，会自动预填默认文本）"></textarea>
+                    <div class="hint" id="cv-prompt-hint"></div>
+                </div>
+                <div class="row btn-row">
+                    <button id="btn-cv-preview" class="secondary">🔊 合成样例试听</button>
+                    <span class="hint" id="cv-preview-status"></span>
+                </div>
+                <audio id="cv-audio" controls hidden></audio>
+                <div class="hint">首次合成需加载模型（约 1~2 分钟）；生成任务中模型只加载一次，批量合成，百词卡组几分钟级。</div>
+            </div>
+
+            <button id="btn-generate" class="primary">生成 APKG</button>
+        </div>
+
+        <div class="card" id="progress-card" hidden>
+            <div class="progress-head">
+                <span id="progress-label">准备中...</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-bar"><div id="progress-fill"></div></div>
+            <div class="hint" id="progress-word"></div>
+            <div class="result-area" id="result-area" hidden>
+                <a id="btn-download" class="primary" href="#">⬇ 下载 APKG</a>
+                <button id="btn-open-dir" class="secondary">打开导出目录</button>
+            </div>
+        </div>
+
+        <div class="card" id="error-card" hidden>
+            <div class="error-msg" id="error-msg"></div>
+        </div>
+        </div><!-- /tab-generate -->
+
+        <div id="tab-split" class="tab-page" hidden>
+        <div class="card">
+            <div class="form-item">
+                <label>词库 JSON 文件（服务器本机路径，与生成页同一格式）</label>
+                <div class="row">
+                    <input type="text" id="word-file-path" placeholder="D:\...\words.json">
+                    <button id="btn-load-lib" class="secondary">加载</button>
+                    <button id="btn-upload-lib" class="secondary">上传 JSON</button>
+                    <input type="file" id="lib-file-input" accept=".json" hidden>
+                </div>
+                <div class="hint">加载后自动把库内单词并入过滤词；拆分结果直接写回该文件</div>
+            </div>
+
+            <div class="form-item">
+                <label>过滤词（每行一个词，或用逗号分隔）</label>
+                <textarea id="exclude-text" rows="6"></textarea>
+            </div>
+
+            <div class="form-item">
+                <label>输入英语句子（支持多句）</label>
+                <textarea id="sentence-text" rows="5" placeholder="Paste English sentences here..."></textarea>
+            </div>
+
+            <div class="row btn-row">
+                <button id="btn-split" class="primary">拆分并写入</button>
+                <button id="btn-save-exclude" class="secondary">保存过滤词</button>
+                <button id="btn-to-generate" class="secondary">填入生成页</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="progress-head">
+                <span>操作日志</span>
+                <button id="btn-clear-log" class="secondary small">清空日志</button>
+            </div>
+            <pre class="log-box" id="split-log"></pre>
+        </div>
+        </div><!-- /tab-split -->
+
+        <div id="tab-help" class="tab-page doc" hidden>
+        <div class="card">
+            <h2>🔄 整体流程</h2>
+            <p>本服务由两个桌面脚本合并而来，形成「攒词 → 出卡」流水线：</p>
+            <ol>
+                <li><b>长句拆单词</b>：把阅读中遇到的英语句子粘进来，自动拆出新单词追加到词库 JSON（已认识的词自动跳过）；</li>
+                <li><b>补充释义</b>（可选）：用记事本/VSCode 打开词库 JSON，给新词填上 Meaning、Example 等字段；不填也能出卡，服务端会自动生成占位释义和例句；</li>
+                <li><b>卡组生成</b>：选中同一份词库 JSON，逐词合成发音音频，打包成 <code>.apkg</code>；</li>
+                <li><b>导入 Anki</b>：双击 <code>.apkg</code> 文件（或在 Anki 中「文件 → 导入」），即可开始背单词。</li>
+            </ol>
+            <p class="tip">拆词页的「填入生成页」按钮可一键把词库路径带到生成页，无需重复填写。</p>
+        </div>
+
+        <div class="card">
+            <h2>📄 词库 JSON 格式</h2>
+            <p>两个页签共用同一格式：顶层是<b>数组</b>，每个元素是一个单词对象（UTF-8 编码，带 BOM 也能读）：</p>
+            <pre class="code-block">[
+  {
+    "Word": "apple",
+    "Phonetic": "/ˈæpl/",
+    "Meaning": "n. 苹果",
+    "Example": "I eat an apple every day.",
+    "ExampleTranslator": "我每天吃一个苹果。",
+    "AIHelp": "联想记忆：a + pp + le",
+    "imgExample": "D:\\图片\\apple.png"
+  }
+]</pre>
+            <table>
+                <tr><th>字段</th><th>必填</th><th>说明</th></tr>
+                <tr><td><code>Word</code></td><td>✅</td><td>单词本体，为空的条目会被跳过</td></tr>
+                <tr><td><code>Phonetic</code></td><td>—</td><td>音标，原样显示在卡面</td></tr>
+                <tr><td><code>Meaning</code></td><td>—</td><td>释义；缺失时自动生成 <code>unknown meaning of 'xxx'</code></td></tr>
+                <tr><td><code>Example</code></td><td>—</td><td>英文例句；缺失时自动生成一句占位例句</td></tr>
+                <tr><td><code>ExampleTranslator</code></td><td>—</td><td>例句翻译；缺失时直接复用英文例句</td></tr>
+                <tr><td><code>AIHelp</code></td><td>—</td><td>记忆助手/联想提示，显示在卡背</td></tr>
+                <tr><td><code>imgExample</code></td><td>—</td><td>配图：填本机图片绝对路径会自动打包进卡组；填网址则原样嵌入（需联网显示）</td></tr>
+            </table>
+            <p class="tip">拆词页新增的词条只填 <code>Word</code>（小写），其余字段留空待补；另有 <code>Audio</code>/<code>ExampleAudio</code> 两个空字段仅为兼容旧脚本，生成时以实际合成的音频为准。</p>
+        </div>
+
+        <div class="card">
+            <h2>✂️ 长句拆单词</h2>
+            <h3>操作步骤</h3>
+            <ol>
+                <li>填写词库文件路径（服务器本机路径），点「加载」；或点「上传 JSON」从浏览器选文件；</li>
+                <li>加载后库内全部单词会自动并入下方过滤词表（已学过的词不再重复拆出）；</li>
+                <li>把英语句子粘进输入框（支持多句、整段），点「拆分并写入」；</li>
+                <li>下方日志逐词显示「添加/跳过」及原因，完成后过滤词自动更新并保存。</li>
+            </ol>
+            <h3>拆词规则</h3>
+            <ul>
+                <li>只提取<b>纯英文字母</b>单词（数字、连字符、所有格 's 会被切断或忽略）；</li>
+                <li>长度 <b>&lt; 3</b> 的短词跳过（如 I、go、to）；</li>
+                <li>同句内重复词按小写去重，只处理一次；</li>
+                <li>命中<b>过滤词表</b>或<b>词库已有</b>（均按小写比对）的跳过；</li>
+                <li>新词一律以<b>小写</b>形式追加到词库末尾，原有数据不动。</li>
+            </ul>
+            <h3>过滤词表</h3>
+            <ul>
+                <li>每行一个词或用逗号分隔，大小写不敏感，保存时自动去重转小写；</li>
+                <li>内置 61 个常见停用词（the/a/and/is/you 等），可自行增删；</li>
+                <li>「保存过滤词」立即持久化；每次拆分/加载后也会自动把词库单词并入，无需手动维护。</li>
+            </ul>
+            <p class="warn">⚠ 「拆分并写入」会<b>直接修改词库原文件</b>（追加词条，不删改已有内容）；用「上传 JSON」时写回的是服务器上的上传副本，不会动你浏览器本机的原文件。重要词库建议先备份。</p>
+        </div>
+
+        <div class="card">
+            <h2>🎴 卡组生成</h2>
+            <h3>操作步骤</h3>
+            <ol>
+                <li>填写单词 JSON 路径（或上传，或从拆词页「填入生成页」）；</li>
+                <li>填 APKG 名称（即 Anki 里的牌组名，支持中文）与导出目录；</li>
+                <li>选 TTS 引擎，点「生成 APKG」，进度条实时显示当前处理的单词；</li>
+                <li>完成后可「⬇ 下载 APKG」（浏览器/手机适用）或「打开导出目录」（仅服务器本机）。</li>
+            </ol>
+            <h3>TTS 引擎对比</h3>
+            <table>
+                <tr><th>引擎</th><th>费用</th><th>额外要求</th><th>说明</th></tr>
+                <tr><td><b>Edge TTS</b>（推荐）</td><td>免费</td><td>联网</td><td>微软 Jenny 音色，稳定，每条音频间有 0.5s 限速间隔</td></tr>
+                <tr><td><b>CosyVoice 本地</b></td><td>免费</td><td>本机 conda 环境 + 模型（共享 voice_tts 配置）</td><td>离线推理，7 种预置音色 + 情感风格 + 语速 + 音色复刻，支持试听；首次加载模型约 1~2 分钟</td></tr>
+                <tr><td>gTTS</td><td>免费</td><td>联网 + 安装 gTTS</td><td>非官方接口，有被限流风险</td></tr>
+                <tr><td>Google Cloud TTS</td><td>按量付费</td><td>凭据 JSON 路径</td><td>需 Google Cloud 账号与 Text-to-Speech API</td></tr>
+                <tr><td>Qwen3-TTS</td><td>按量付费</td><td>DashScope API Key</td><td>阿里云 CosyVoice 音色，英文支持有限</td></tr>
+            </table>
+            <p class="tip">依赖库未安装的引擎会置灰并标注原因，安装后重启服务即可选用：<code>pip install gTTS google-cloud-texttospeech</code>。每个单词合成两条音频：单词发音 + 例句发音；某条合成失败（如断网）会跳过该音频继续出卡，不会中断整个任务。</p>
+            <h3>CosyVoice 本地引擎</h3>
+            <ul>
+                <li><b>环境要求</b>：conda 环境、CosyVoice2 模型、仓库目录均<b>实时读取 voice_tts 服务的配置</b>（本服务不另存环境配置），另需 ffmpeg 在 PATH；缺任一项引擎置灰并显示原因；</li>
+                <li><b>预置音色</b>：中文女/中文男/英文女/英文男/日语男/粤语女/韩语女，背单词推荐「英文女/英文男」；</li>
+                <li><b>情感风格</b>：开心/温柔/严肃/活泼/深情（instruct2 指令模式，失败自动降级普通音色）；</li>
+                <li><b>语速</b>：0.8 / 1.0 / 1.2 / 1.5，由 ffmpeg 在合成后调整，不影响音色；</li>
+                <li><b>音色复刻</b>：从共享参考音色目录（voice_tts 的 tts_dir）选一段参考音频 + 填写对应文字，即可用该音色读所有单词；优先级高于预置音色与风格；</li>
+                <li><b>试听</b>：「▶ 试听参考音频」直接播放原始参考音；「🔊 合成样例试听」按当前参数真实合成一段样例（首次需等模型加载）；</li>
+                <li><b>互斥</b>：同一时间只允许一个生成任务；生成进行中不能试听，反之亦然（避免抓 GPU/内存）；</li>
+                <li><b>批量加速</b>：整个任务共用一个常驻 worker，模型只加载一次，结束自动退出释放内存；单条失败不中断任务。</li>
+            </ul>
+            <p class="warn">⚠ CosyVoice 推理占用较多内存/CPU，合成期间建议不要同时跑其它大型任务；worker 日志在 <code>data/logs/cosyvoice_worker.log</code>。</p>
+            <h3>卡面结构</h3>
+            <p>正面：单词 + 发音；背面：发音、音标、释义、例句发音 + 例句 + 翻译、AIHelp、配图。导入后在 Anki 里可直接复习。</p>
+        </div>
+
+        <div class="card">
+            <h2>❓ 常见问题</h2>
+            <ul>
+                <li><b>填写的路径是谁的？</b>服务跑在本机，所有路径都是<b>服务器本机</b>的绝对路径；手机/其它电脑访问时用「上传」按钮代替手填路径。</li>
+                <li><b>设置会丢吗？</b>不会。上次填写的路径、名称、引擎、过滤词等都存在服务的 <code>data/config.json</code>，下次打开自动回填。</li>
+                <li><b>生成很慢？</b>正常。每个词要合成 2 条音频，Edge 引擎还有限速间隔，百词卡组约需几分钟；CosyVoice 首次还要加载模型（约 1~2 分钟）；进度条和当前单词会实时更新，请勿重复点击。</li>
+                <li><b>JSON 读不了？</b>顶层必须是数组；带 BOM 的 UTF-8 文件已兼容；上传时会预校验并提示错误。</li>
+                <li><b>同名卡组重复生成？</b>导出目录下同名 <code>.apkg</code> 会被覆盖；Anki 重复导入同名卡组会按笔记去重合并，不会双倍。</li>
+                <li><b>页面主题？</b>右上角 🌙/☀️ 切换浅色/夜间，选择会记住，首次跟随系统。</li>
+            </ul>
+        </div>
+        </div><!-- /tab-help -->
+    </div>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+genanki
+edge-tts
+httpx
+# 可选引擎依赖（不装则前端自动禁用对应引擎）
+# gTTS
+# google-cloud-texttospeech
