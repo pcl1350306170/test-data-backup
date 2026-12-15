@@ -38,6 +38,8 @@ DEFAULTS = {
     "merge_bgm_volume": 30,
     "merge_cover_path": "",
     "merge_bg_image_path": "",
+    "merge_cover_random": False,
+    "merge_bg_random": False,
     "meta_title": "",
     "meta_artist": "",
     "meta_album": "",

@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from core import config, task_store, tts_engine
-from core.merge_engine import MergeEngine, scan_media_dir
+from core.merge_engine import MergeEngine, scan_image_library, scan_media_dir
 from core.task_engine import TaskEngine, resolve_output_path, migrate_outputs_to_subdirs
 
 # ── 初始化 ──────────────────────────────────────────────
@@ -356,6 +356,14 @@ async def list_media_files(kind: str = Query("audio")):
         d = cfg.get("bgm_dir", "")
         files = scan_media_dir(d, images=False)
     return {"dir": d, "files": files}
+
+
+@app.get("/api/image_library")
+async def image_library():
+    """图片库（随机取图池）信息：递归扫描 image_dir 下所有子目录的图片数。"""
+    cfg = _get_cfg()
+    d = cfg.get("image_dir", "")
+    return {"dir": d, "count": len(scan_image_library(d))}
 
 
 @app.get("/api/image_preview")

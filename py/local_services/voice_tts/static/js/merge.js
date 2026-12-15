@@ -9,6 +9,7 @@ var Merge = (function () {
   var selectedTaskNames = [];  // 选任务时该任务的全部成品名（用于完整性校验）
   var selectedTaskLabel = '';  // 当前选中任务的名字
   var pendingSel = null;       // 文件列表未加载完时暂存的任务选择
+  var imgLibCount = 0;         // 图片库（随机取图池）图片总数
 
   function $(id) { return document.getElementById(id); }
 
@@ -111,8 +112,15 @@ var Merge = (function () {
       }
     }).catch(function () { });
     // 图片选择已改为弹窗预览模式，不再加载下拉
-    updateImagePreview('cover');
-    updateImagePreview('bgimg');
+    loadImageLibrary();
+  }
+
+  function loadImageLibrary() {
+    fetch('/api/image_library').then(function (r) { return r.json(); }).then(function (d) {
+      imgLibCount = d.count || 0;
+      updateImagePreview('cover');
+      updateImagePreview('bgimg');
+    }).catch(function () { });
   }
 
   // ── 文件勾选 ──────────────────────────────────────
@@ -272,6 +280,8 @@ var Merge = (function () {
       bgm_volume: parseInt($('mergeBgmVolume').value) || 0,
       cover_path: cover,
       bg_image_path: bgimg,
+      random_cover: $('mergeCoverRandom').checked,
+      random_bg_image: $('mergeBgRandom').checked,
       metadata: {
         title: $('metaTitle').value.trim(),
         artist: $('metaArtist').value.trim(),
@@ -290,6 +300,8 @@ var Merge = (function () {
       merge_bgm_volume: parseInt($('mergeBgmVolume').value) || 0,
       merge_cover_path: ($('mergeCoverPath').value || '').trim(),
       merge_bg_image_path: ($('mergeBgImagePath').value || '').trim(),
+      merge_cover_random: $('mergeCoverRandom').checked,
+      merge_bg_random: $('mergeBgRandom').checked,
       merge_start_num: ($('mergeStartNum').value || '1').trim(),
       merge_output_dir: ($('mergeOutputDir').value || '').trim(),
       meta_title: $('metaTitle').value.trim(),
@@ -314,6 +326,10 @@ var Merge = (function () {
     $('mergeBgmVolLabel').textContent = $('mergeBgmVolume').value;
     $('mergeCoverPath').value = cfg.merge_cover_path || '';
     $('mergeBgImagePath').value = cfg.merge_bg_image_path || '';
+    $('mergeCoverRandom').checked = !!cfg.merge_cover_random;
+    $('mergeBgRandom').checked = !!cfg.merge_bg_random;
+    onRandomToggle('cover', true);
+    onRandomToggle('bgimg', true);
     $('mergeStartNum').value = cfg.merge_start_num || '1';
     $('mergeOutputDir').value = cfg.merge_output_dir || '';
     // 刷新后来源名从配置重置（来源名不做持久化），重新认得“上次自动填入的值”
@@ -385,11 +401,28 @@ var Merge = (function () {
     updateImagePreview(target);
   }
 
+  // ── 随机封面/背景图 ────────────────────────────────
+  /** 切换随机模式：随机时禁用固定路径输入与选图按钮，以图片库为准 */
+  function onRandomToggle(target, silent) {
+    var isCover = target === 'cover';
+    var on = $(isCover ? 'mergeCoverRandom' : 'mergeBgRandom').checked;
+    $(isCover ? 'mergeCoverPath' : 'mergeBgImagePath').disabled = on;
+    $(isCover ? 'btnCoverPick' : 'btnBgimgPick').disabled = on;
+    $(isCover ? 'btnCoverClear' : 'btnBgimgClear').disabled = on;
+    if (!silent) saveSettings();
+    updateImagePreview(target);
+  }
+
   function updateImagePreview(target) {
-    var inputId = target === 'cover' ? 'mergeCoverPath' : 'mergeBgImagePath';
-    var wrapId = target === 'cover' ? 'coverPreviewWrap' : 'bgimgPreviewWrap';
+    var isCover = target === 'cover';
+    var inputId = isCover ? 'mergeCoverPath' : 'mergeBgImagePath';
+    var wrap = $(isCover ? 'coverPreviewWrap' : 'bgimgPreviewWrap');
+    if ($(isCover ? 'mergeCoverRandom' : 'mergeBgRandom').checked) {
+      wrap.innerHTML = '<span class="img-random-hint">🎲 每组合并时从图片库随机取图（允许重复）' +
+        (imgLibCount ? '，图片库共 ' + imgLibCount + ' 张' : '，图片库为空，请检查图片库目录') + '</span>';
+      return;
+    }
     var path = ($(inputId).value || '').trim();
-    var wrap = $(wrapId);
     if (!path) {
       wrap.innerHTML = '';
       return;
@@ -633,6 +666,7 @@ var Merge = (function () {
     openImagePicker: openImagePicker,
     closeImagePicker: closeImagePicker,
     clearImage: clearImage,
+    onRandomToggle: onRandomToggle,
     openRootDir: openRootDir,
     openResultDir: openResultDir,
     openDir: openDir,

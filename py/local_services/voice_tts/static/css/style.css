@@ -270,6 +270,13 @@ input[type="range"] { width:100%; accent-color:var(--accent); }
   border:1px solid var(--border);
 }
 .img-preview-name { font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.chk-inline {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:12px; color:var(--muted); white-space:nowrap; cursor:pointer;
+}
+.chk-inline input[type="checkbox"] { accent-color:var(--accent); margin:0; }
+.chk-inline input[type="checkbox"]:disabled + * { opacity:.5; }
+.img-random-hint { font-size:12px; color:var(--accent); }
 
 .img-picker { width:min(92%, 680px); max-height:80vh; display:flex; flex-direction:column; }
 .img-picker-grid {

@@ -101,7 +101,7 @@ def open_folder(path: str):
 def show_toast(title_text: str, message: str, on_click_path: str = "", on_close=None,
                stable_key: str = "", button_text: str = "打开目录",
                progress=_OMIT, progress_override: str = None, status_text: str = None,
-               persistent: bool = False, finalize: bool = False):
+               persistent: bool = False, finalize: bool = False, wait: bool = False):
     """发一条 Windows 原生 toast。
 
     - stable_key：同 key 多次发送刷新同一条通知（用于检出进度）
@@ -110,6 +110,8 @@ def show_toast(title_text: str, message: str, on_click_path: str = "", on_close=
     - 已存在的 stable_key 通知走 update（原地改数据，无弹出动画，不闪）
     - on_click_path：协议按钮，ShellExecute 直接打开目录，发送进程退出后仍可点
     - progress：不传则无进度条；None 为不确定滚动条；0..1 为定量进度
+    - wait：同步发送。短命进程（如 checkout_runner）的终态通知必须用它，
+      否则主线程退出会杀死守护线程导致完成/失败通知丢失
     """
     if sys.platform != "win32":
         if on_close:
@@ -188,7 +190,11 @@ def show_toast(title_text: str, message: str, on_click_path: str = "", on_close=
             if on_close:
                 on_close()
 
-    threading.Thread(target=_send, daemon=True, name="svn-toast").start()
+    threading_target = _send
+    if wait:
+        threading_target()
+    else:
+        threading.Thread(target=threading_target, daemon=True, name="svn-toast").start()
 
 
 def _register_aumid(aumid: str):

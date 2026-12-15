@@ -99,9 +99,11 @@ def run(resolution, cfg, create):
     # 进度走 update 原地刷新（无弹出动画），终态 finalize 撤旧弹新
     tick = "%s|%s" % (type_name, order_name)
     norm_local = os.path.normpath(local_path)
+    # runner 内通知全部同步发（wait=True）：保证 ⏳→进度→终态严格有序，
+    # 且短命进程退出前终态一定送达
     notify.show_toast("⏳ 正在处理…", order_name, stable_key=tick,
                       on_click_path=norm_local, button_text="打开检出目录",
-                      progress=None, status_text="准备中…", persistent=True)
+                      progress=None, status_text="准备中…", persistent=True, wait=True)
     state = {"last": 0.0, "n": 0}
 
     def _progress(count):
@@ -111,7 +113,7 @@ def run(resolution, cfg, create):
             return
         state["last"] = now
         notify.show_toast("⏳ %s 检出中…" % type_name, order_name,
-                          stable_key=tick, progress=None,
+                          stable_key=tick, progress=None, wait=True,
                           progress_override="%d 个文件" % count,
                           status_text="已下载 %d 个文件…" % count)
 
@@ -120,7 +122,8 @@ def run(resolution, cfg, create):
         # 新建操作先弹中央确认窗，点“是”才继续；取消则不做任何写操作
         if create and not confirm_dialog(resolution):
             plugin_log.log("runner: user canceled confirm")
-            notify.show_toast("ℹ️ 已取消新建", order_name)
+            # wait=True：runner 随即退出，同步发避免守护线程被杀丢通知
+            notify.show_toast("ℹ️ 已取消新建", order_name, wait=True)
             return
         if not local_path:
             raise Exception("未配置本地检出目录 local_checkout_dir")
@@ -166,7 +169,7 @@ def run(resolution, cfg, create):
         notify.show_toast(
             "✅ %s %s完成" % (type_name, verb), "已打开：%s" % local_path,
             on_click_path=norm_local, button_text="打开检出目录",
-            stable_key=tick, progress=1.0, finalize=True,
+            stable_key=tick, progress=1.0, finalize=True, wait=True,
             progress_override="%d 个文件" % state["n"] if state["n"] else "完成",
             status_text="%s %s完成" % (type_name, verb),
         )
@@ -174,7 +177,7 @@ def run(resolution, cfg, create):
     else:
         notify.show_toast("❌ %s %s失败" % (type_name, verb), err or "未知错误",
                           stable_key=tick, progress=0.0, status_text="失败",
-                          finalize=True)
+                          finalize=True, wait=True)
 
 
 def main():

@@ -22,6 +22,7 @@ sys.path.insert(0, PLUGIN_DIR)
 from flowlauncher import FlowLauncher, FlowLauncherAPI
 
 import hub_client
+import shuangpin
 
 ICON = "Images\\icon.png"
 
@@ -183,7 +184,9 @@ class HubServices(FlowLauncher):
                     continue
                 initials = "".join(lazy_pinyin(text, style=Style.FIRST_LETTER)).lower()
                 full = "".join(lazy_pinyin(text)).lower()
-                if initials.startswith(ql) or ql in full:
+                # 小鹤双拼码档：如 bfdb → 病房打包
+                sp = shuangpin.text_to_code(text)
+                if initials.startswith(ql) or ql in full or ql in sp:
                     ranked.append(((3, idx), s))
                     break
         ranked.sort(key=lambda x: x[0])

@@ -9,6 +9,8 @@ sys.path.append(parent_folder_path)
 
 from flowlauncher import FlowLauncher
 
+import shuangpin
+
 
 class ScriptRunner(FlowLauncher):
     """Flow Launcher 插件：通过命令快捷运行本地 Python 脚本"""
@@ -45,16 +47,22 @@ class ScriptRunner(FlowLauncher):
             return self.commands  # 无输入时显示所有命令
 
         matched = []
+        use_sp = shuangpin.is_ascii_word(query) and shuangpin.has_shuangpin()
         for cmd in self.commands:
             # 匹配命令名称
-            if query in cmd["name"].lower():
-                matched.append(cmd)
-                continue
+            hit = query in cmd["name"].lower()
             # 匹配关键词
-            for kw in cmd.get("keywords", []):
-                if query in kw.lower():
-                    matched.append(cmd)
-                    break
+            if not hit:
+                for kw in cmd.get("keywords", []):
+                    if query in kw.lower():
+                        hit = True
+                        break
+            # 小鹤双拼码兜底（如 mcsj → 门诊升级，免去手工配 keywords）
+            if not hit and use_sp:
+                sp = shuangpin.text_to_code(cmd["name"])
+                hit = sp.startswith(query) or query in sp
+            if hit:
+                matched.append(cmd)
         return matched
 
     def query(self, query):

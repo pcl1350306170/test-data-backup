@@ -247,8 +247,9 @@
             <label>封面</label>
             <div class="img-pick-row">
               <input type="text" id="mergeCoverPath" placeholder="图片路径" readonly>
-              <button class="btn btn-sm" onclick="Merge.openImagePicker('cover')">📂 选择图片</button>
-              <button class="btn btn-sm" onclick="Merge.clearImage('cover')">✕</button>
+              <button id="btnCoverPick" class="btn btn-sm" onclick="Merge.openImagePicker('cover')">📂 选择图片</button>
+              <button id="btnCoverClear" class="btn btn-sm" onclick="Merge.clearImage('cover')">✕</button>
+              <label class="chk-inline" title="每组输出独立随机取图，允许重复"><input type="checkbox" id="mergeCoverRandom" onchange="Merge.onRandomToggle('cover')">🎲 随机</label>
             </div>
             <div class="img-preview-wrap" id="coverPreviewWrap"></div>
           </div>
@@ -256,8 +257,9 @@
             <label>播放背景图</label>
             <div class="img-pick-row">
               <input type="text" id="mergeBgImagePath" placeholder="图片路径" readonly>
-              <button class="btn btn-sm" onclick="Merge.openImagePicker('bgimg')">📂 选择图片</button>
-              <button class="btn btn-sm" onclick="Merge.clearImage('bgimg')">✕</button>
+              <button id="btnBgimgPick" class="btn btn-sm" onclick="Merge.openImagePicker('bgimg')">📂 选择图片</button>
+              <button id="btnBgimgClear" class="btn btn-sm" onclick="Merge.clearImage('bgimg')">✕</button>
+              <label class="chk-inline" title="每组输出独立随机取图，允许重复"><input type="checkbox" id="mergeBgRandom" onchange="Merge.onRandomToggle('bgimg')">🎲 随机</label>
             </div>
             <div class="img-preview-wrap" id="bgimgPreviewWrap"></div>
           </div>

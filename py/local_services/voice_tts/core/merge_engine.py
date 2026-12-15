@@ -10,6 +10,7 @@
 import asyncio
 import math
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -252,6 +253,25 @@ def scan_media_dir(dir_path: str, images: bool = False) -> list:
     return items
 
 
+def scan_image_library(dir_path: str, limit: int = 5000) -> list:
+    """递归扫描图片库，返回所有图片的绝对路径（供随机取图）。
+
+    与 scan_media_dir 只扫一层不同，随机池包含图片库下所有子目录；
+    跳过隐藏目录（. 开头），超过 limit 张后截断，避免超大目录拖慢启动。
+    """
+    paths = []
+    if not (dir_path and os.path.isdir(dir_path)):
+        return paths
+    for root, dirs, fnames in os.walk(dir_path):
+        dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+        for f in sorted(fnames):
+            if os.path.splitext(f)[1].lower() in IMAGE_EXTS:
+                paths.append(os.path.join(root, f))
+                if len(paths) >= limit:
+                    return paths
+    return paths
+
+
 # ── 合并引擎 ──────────────────────────────────────────
 
 class MergeEngine:
@@ -352,6 +372,17 @@ class MergeEngine:
         if test:
             batches = [batches[0]]
 
+        # 随机封面/背景图：从图片库建池，每组独立抽样（允许重复）
+        random_cover = bool(params.get("random_cover"))
+        random_bg = bool(params.get("random_bg_image"))
+        pool = scan_image_library(cfg.get("image_dir", "")) if (random_cover or random_bg) else []
+        if random_cover and not pool:
+            return False, "已勾选随机封面，但图片库为空（请检查图片库目录配置）", False
+        if random_bg and not pool:
+            return False, "已勾选随机背景图，但图片库为空（请检查图片库目录配置）", False
+        params["_cover_pool"] = pool if random_cover else []
+        params["_bg_pool"] = pool if random_bg else []
+
         # 确定输出目录：merge_output_dir/标题
         merge_out_base = (params.get("output_dir") or "").strip()
         if not merge_out_base:
@@ -442,6 +473,8 @@ class MergeEngine:
             meta = params.get("metadata") or {}
             start_num = str(params.get("start_num") or "1").strip()
             total = self.total
+            cover_pool = params.get("_cover_pool") or []
+            bg_pool = params.get("_bg_pool") or []
 
             self._emit({"type": "started", "total": total, "out_dir": out_dir})
             self._log("开始合并：%d 组，格式=%s，来源=%s" % (total, ext.upper(), self.source_name))
@@ -481,16 +514,25 @@ class MergeEngine:
                     filename = "%s_%s.%s" % (base, time.strftime("%H%M%S"), ext)
                     out_path = os.path.join(out_dir, filename)
 
-                self._log("[%d/%d] 导出 %s (%.1f秒%s)" % (
+                # 随机封面/背景图：每组独立抽样，允许重复
+                group_cover = random.choice(cover_pool) if cover_pool else (cover or None)
+                group_bg = random.choice(bg_pool) if bg_pool else (bgimg or None)
+                picks = ""
+                if cover_pool:
+                    picks += "，封面随机 %s" % os.path.basename(group_cover)
+                if bg_pool:
+                    picks += "，背景随机 %s" % os.path.basename(group_bg)
+
+                self._log("[%d/%d] 导出 %s (%.1f秒%s%s)" % (
                     part, total, filename, dur,
-                    "，BGM %d%%" % vol if (bgm and vol > 0) else ""))
+                    "，BGM %d%%" % vol if (bgm and vol > 0) else "", picks))
                 try:
                     ffmpeg_finalize(
                         temp_wav, out_path, ext,
                         bgm_path=bgm or None, bgm_volume=vol,
                         total_duration=dur,
                         metadata=md,
-                        cover_path=cover or None, bg_image_path=bgimg or None)
+                        cover_path=group_cover, bg_image_path=group_bg)
                 except Exception as e:
                     self._log("[%d/%d] 导出失败: %s" % (part, total, e))
                     self._emit({"type": "group_error", "index": part, "error": str(e)})

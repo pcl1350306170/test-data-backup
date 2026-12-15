@@ -8,6 +8,7 @@ import sys
 from flowlauncher import FlowLauncher
 
 import notify
+import shuangpin
 from models import SvnDirItem
 from svn_client import SvnBrowser, extract_order_no, svn_url_to_web
 from settings import Settings
@@ -154,6 +155,15 @@ class SvnQuickCheckout(FlowLauncher):
                 return []
 
         kw = sub_query.lower()
+        # 纯字母关键字时叠加小鹤双拼码匹配（如 ibbo → 淄博）
+        use_sp = bool(kw) and shuangpin.is_ascii_word(kw)
+        sp_ok = shuangpin.has_shuangpin() if use_sp else False
+
+        def name_hit(text):
+            if not kw or kw in text.lower():
+                return True
+            return use_sp and sp_ok and kw in shuangpin.text_to_code(text)
+
         base_url = cfg.get("svn_base_url", "").rstrip("/")
         local_dir = cfg.get("local_checkout_dir", "")
 
@@ -161,7 +171,7 @@ class SvnQuickCheckout(FlowLauncher):
         hit_l1 = []
         for name in l1_names:
             item = SvnDirItem(type_name, name, f"{base_url}/{name}", local_dir)
-            if not kw or kw in name.lower():
+            if name_hit(name):
                 items.append(item)
                 hit_l1.append(name)
 

@@ -5,6 +5,7 @@ import subprocess
 import time
 
 from models import ProjectItem
+import shuangpin
 
 
 class GitProjectScanner:
@@ -103,11 +104,16 @@ class GitProjectScanner:
         self.ensure_loaded(scan_dirs)
 
         q_lower = query.lower()
+        # 小鹤双拼码匹配（含项目名与路径中文段，如 mfvf → 门诊）
+        use_sp = shuangpin.is_ascii_word(q_lower) and shuangpin.has_shuangpin()
         matched = []
         for proj in self._projects:
             name_lower = proj.name.lower()
             # 优先子串匹配
             if q_lower in name_lower:
+                matched.append(proj)
+            elif use_sp and (q_lower in shuangpin.text_to_code(proj.name)
+                             or q_lower in shuangpin.text_to_code(proj.path)):
                 matched.append(proj)
             elif self.fuzzy_match(q_lower, name_lower):
                 matched.append(proj)

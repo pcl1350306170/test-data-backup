@@ -7,6 +7,7 @@ import time
 from urllib.parse import unquote
 
 from models import ProjectItem
+import shuangpin
 
 
 def _uri_to_path(uri: str) -> str:
@@ -112,12 +113,17 @@ class QoderHistoryReader:
         return False
 
     def search(self, query: str) -> list[ProjectItem]:
+        """纯字母查询叠加小鹤双拼码档"""
         self.ensure_loaded()
         q_lower = query.lower()
+        use_sp = shuangpin.is_ascii_word(q_lower) and shuangpin.has_shuangpin()
         matched = []
         for proj in self._projects:
             name_lower = proj.name.lower()
             if q_lower in name_lower:
+                matched.append(proj)
+            elif use_sp and (q_lower in shuangpin.text_to_code(proj.name)
+                             or q_lower in shuangpin.text_to_code(proj.path)):
                 matched.append(proj)
             elif self.fuzzy_match(q_lower, name_lower):
                 matched.append(proj)

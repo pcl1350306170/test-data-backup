@@ -6,8 +6,15 @@ import subprocess
 
 from flowlauncher import FlowLauncher
 
+import shuangpin
+
 PLUGIN_DIR = os.path.abspath(os.path.dirname(__file__))
 ICON_PATH = os.path.join("Images", "icon.png")
+# 双拼码缓存（目录名→码串）：放 %TEMP%，插件目录内新增文件会触发 Flow 重载
+SP_CACHE = os.path.join(
+    os.environ.get("TEMP", os.environ.get("TMP", ".")),
+    "quick_folder_open_sp.json",
+)
 
 
 class QuickFolderOpen(FlowLauncher):
@@ -22,6 +29,7 @@ class QuickFolderOpen(FlowLauncher):
         self.max_results = 30
         self.cache_minutes = 10
         self.file_shortcuts = []
+        self._sp_map = None   # 目录名→双拼码，懒加载磁盘缓存
         self._load_config()
         super().__init__()
 
@@ -92,6 +100,28 @@ class QuickFolderOpen(FlowLauncher):
                 or time.time() - self.last_scan_time > self.cache_minutes * 60):
             self._scan_dirs()
 
+    # ── 双拼码 ──────────────────────────────────────
+
+    def _sp(self, name_lower):
+        """目录名 → 小鹤双拼码串（内存+磁盘缓存，只对唯一名称转码）"""
+        if self._sp_map is None:
+            try:
+                with open(SP_CACHE, "r", encoding="utf-8") as f:
+                    self._sp_map = json.load(f)
+            except Exception:
+                self._sp_map = {}
+        if name_lower not in self._sp_map:
+            code = ""
+            if shuangpin.has_shuangpin():
+                code = shuangpin.text_to_code(name_lower)
+            self._sp_map[name_lower] = code
+            try:
+                with open(SP_CACHE, "w", encoding="utf-8") as f:
+                    json.dump(self._sp_map, f, ensure_ascii=False)
+            except Exception:
+                pass
+        return self._sp_map[name_lower]
+
     # ── 匹配 ──────────────────────────────────────────────
 
     @staticmethod
@@ -159,12 +189,18 @@ class QuickFolderOpen(FlowLauncher):
                 "_name": sc["name"].lower(),
             })
 
-        # ── 文件夹匹配
+        # ── 文件夹匹配（纯字母查询时叠加小鹤双拼码档）
+        use_sp = shuangpin.is_ascii_word(q_lower)
         folder_results = []
         for name_lower, full_path, root_label in self.dirs:
+            sp = self._sp(name_lower) if use_sp else ""
             if q_lower in name_lower:
                 score = 0
+            elif sp and sp.startswith(q_lower):
+                score = 0
             elif self._fuzzy_match(q_lower, name_lower):
+                score = 1
+            elif sp and q_lower in sp:
                 score = 1
             else:
                 continue
