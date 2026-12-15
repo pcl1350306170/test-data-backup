@@ -9,12 +9,12 @@ from fastapi.staticfiles import StaticFiles
 import uvicorn
 
 from core import config as cfg_mod
-from core import images, tasks, usage
+from core import epubtools, images, tasks, textreplace, usage
 
 BASE_DIR = Path(__file__).parent
 STATIC_DIR = BASE_DIR / "static"
 
-app = FastAPI(title="TXT 合辑转 EPUB")
+app = FastAPI(title="TXT 工具 · EPUB 合并 / 文档处理")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 PARAM_KEYS = (
@@ -23,6 +23,15 @@ PARAM_KEYS = (
     "strip_ads", "normalize_paragraphs", "overwrite", "author", "sep",
     "select_mode", "selected_txts", "cover_images", "illustration_images",
     "random_illu_count", "avoid_used", "avoid_used_in_task", "delete_source",
+    "text_clean_enabled", "use_json_rules", "json_rules_path", "use_db_rules",
+    "db_config_path", "clean_chapter_titles", "remove_empty_lines",
+    "remove_duplicate_lines", "filter_bracket_lines", "replace_spaces",
+    "filter_abnormal_spaces", "fix_abnormal_line_breaks", "clean_out_dir",
+    "merge_out_dir", "merge_filename",
+    "split_epub_path", "split_out_dir", "split_mode", "split_target_mb", "split_count",
+    "insert_epub_path", "insert_img_dir", "insert_out_dir",
+    "epub_replace_path", "epub_replace_cover", "epub_replace_out_dir",
+    "img2book_dir", "img2book_out_dir", "img2book_format", "img2book_name",
 )
 
 
@@ -56,6 +65,13 @@ async def update_config(body: dict):
     current.update(_params_from(body, current))
     cfg_mod.save_config(current)
     return {"ok": True, "config": current}
+
+
+@app.post("/api/rules")
+def rules_probe(body: dict):
+    """预览 JSON / 数据库替换规则（前 20 条+条数）；DB 连不上只报错不抛 500。"""
+    params = _params_from(body or {}, cfg_mod.load_config())
+    return {"ok": True, **textreplace.probe_rules(params)}
 
 
 @app.post("/api/scan")
@@ -207,7 +223,156 @@ async def task_start(body: dict):
     cfg.update(params)
     cfg_mod.save_config(cfg)
     try:
-        tasks.TASKS.start(tasks.run_bundle, cfg, params)
+        tasks.TASKS.start(tasks.run_bundle, cfg, params, kind="bundle")
+    except RuntimeError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.post("/api/replace/start")
+async def replace_start(body: dict):
+    """仅处理 TXT：执行替换/清洗并输出 UTF-8 文本（不生成 EPUB）。"""
+    if tasks.TASKS.is_running():
+        raise HTTPException(400, "已有任务正在运行")
+    cfg = cfg_mod.load_config()
+    params = _params_from(body, cfg)
+    if not Path(params["txt_dir"]).is_dir():
+        raise HTTPException(400, "TXT 目录不存在：%s" % params["txt_dir"])
+    cfg.update(params)
+    cfg_mod.save_config(cfg)
+    try:
+        tasks.TASKS.start(tasks.run_replace, cfg, params, kind="replace")
+    except RuntimeError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.post("/api/merge/start")
+async def merge_start(body: dict):
+    """TXT 文档合并：按顺序把多个 txt 合并为一个 UTF-8 TXT。"""
+    if tasks.TASKS.is_running():
+        raise HTTPException(400, "已有任务正在运行")
+    cfg = cfg_mod.load_config()
+    params = _params_from(body, cfg)
+    if not Path(params["txt_dir"]).is_dir():
+        raise HTTPException(400, "TXT 目录不存在：%s" % params["txt_dir"])
+    if not str(params.get("merge_out_dir") or "").strip():
+        raise HTTPException(400, "请先填写「合并输出目录」")
+    cfg.update(params)
+    cfg_mod.save_config(cfg)
+    try:
+        tasks.TASKS.start(tasks.run_merge, cfg, params, kind="merge")
+    except RuntimeError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.post("/api/epub/split/start")
+async def epub_split_start(body: dict):
+    """EPUB 拆分：按大小或 HTML 数量拆成 原名_序号.epub。"""
+    if tasks.TASKS.is_running():
+        raise HTTPException(400, "已有任务正在运行")
+    cfg = cfg_mod.load_config()
+    params = _params_from(body, cfg)
+    src = str(params.get("split_epub_path") or "").strip()
+    if not src or not Path(src).exists():
+        raise HTTPException(400, "EPUB 路径不存在：%s" % (src or "（未填写）"))
+    cfg.update(params)
+    cfg_mod.save_config(cfg)
+    try:
+        tasks.TASKS.start(tasks.run_epub_split, cfg, params, kind="split")
+    except RuntimeError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.post("/api/epub/insert/start")
+async def epub_insert_start(body: dict):
+    """EPUB 插图片：逐章合并段落 + 随机插图。"""
+    if tasks.TASKS.is_running():
+        raise HTTPException(400, "已有任务正在运行")
+    cfg = cfg_mod.load_config()
+    params = _params_from(body, cfg)
+    src = str(params.get("insert_epub_path") or "").strip()
+    if not src or not Path(src).exists():
+        raise HTTPException(400, "EPUB 路径不存在：%s" % (src or "（未填写）"))
+    img_dir = str(params.get("insert_img_dir") or "").strip() or str(params.get("image_dir") or "").strip()
+    if not img_dir or not Path(img_dir).is_dir():
+        raise HTTPException(400, "插图目录不存在：%s" % (img_dir or "（未填写）"))
+    cfg.update(params)
+    cfg_mod.save_config(cfg)
+    try:
+        tasks.TASKS.start(tasks.run_epub_insert, cfg, params, kind="insert")
+    except RuntimeError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.post("/api/epub/replace/start")
+async def epub_replace_start(body: dict):
+    """EPUB 替换封面/关键字：JSON+DB 词表替换内部文本，可同时换封面。"""
+    if tasks.TASKS.is_running():
+        raise HTTPException(400, "已有任务正在运行")
+    cfg = cfg_mod.load_config()
+    params = _params_from(body, cfg)
+    src = str(params.get("epub_replace_path") or "").strip()
+    if not src or not Path(src).exists():
+        raise HTTPException(400, "EPUB 路径不存在：%s" % (src or "（未填写）"))
+    cover = str(params.get("epub_replace_cover") or "").strip()
+    if cover and not Path(cover).is_file():
+        raise HTTPException(400, "新封面图片不存在：%s" % cover)
+    cfg.update(params)
+    cfg_mod.save_config(cfg)
+    try:
+        tasks.TASKS.start(tasks.run_epub_replace, cfg, params, kind="epub_replace")
+    except RuntimeError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.post("/api/img2book/scan")
+async def img2book_scan(body: dict):
+    """扫描图片根目录：列出章节（子目录）与自动拆分分组。"""
+    cfg = cfg_mod.load_config()
+    params = _params_from(body, cfg)
+    raw = str(params.get("img2book_dir") or "").strip()
+    if not raw or not Path(raw).is_dir():
+        raise HTTPException(400, "图片目录不存在：%s" % (raw or "（未填写）"))
+    chapters = epubtools.scan_img2book(raw)
+    if not chapters:
+        raise HTTPException(400, "目录下没有包含图片的子目录：%s" % raw)
+    groups = epubtools.group_chapters(chapters)
+    cfg.update(params)
+    cfg_mod.save_config(cfg)
+    return {
+        "ok": True, "dir": raw,
+        "chapters": [{"name": c["name"], "count": len(c["images"]), "bytes": c["size"]}
+                     for c in chapters],
+        "total_images": sum(len(c["images"]) for c in chapters),
+        "total_bytes": sum(c["size"] for c in chapters),
+        "max_bytes": epubtools.MAX_BOOK_BYTES,
+        "groups": [{"index": i, "chapters": len(g), "images": sum(len(c["images"]) for c in g),
+                    "bytes": sum(c["size"] for c in g)} for i, g in enumerate(groups, 1)],
+    }
+
+
+@app.post("/api/img2book/start")
+async def img2book_start(body: dict):
+    """图片目录 → EPUB / PDF（超 300MB 自动按章节拆分）。"""
+    if tasks.TASKS.is_running():
+        raise HTTPException(400, "已有任务正在运行")
+    cfg = cfg_mod.load_config()
+    params = _params_from(body, cfg)
+    raw = str(params.get("img2book_dir") or "").strip()
+    if not raw or not Path(raw).is_dir():
+        raise HTTPException(400, "图片目录不存在：%s" % (raw or "（未填写）"))
+    fmt = str(params.get("img2book_format") or "epub").lower()
+    if fmt not in ("epub", "pdf"):
+        raise HTTPException(400, "输出格式只能是 epub 或 pdf")
+    cfg.update(params)
+    cfg_mod.save_config(cfg)
+    try:
+        tasks.TASKS.start(tasks.run_img2book, cfg, params, kind="img2book")
     except RuntimeError as e:
         raise HTTPException(400, str(e))
     return {"ok": True}
@@ -245,7 +410,7 @@ if __name__ == "__main__":
     cfg = cfg_mod.load_config()
     port = cfg.get("port", 8806)
     print("=" * 56)
-    print("  TXT 合辑转 EPUB 服务已启动")
+    print("  电子书工具箱服务已启动（EPUB 合并 / 拆分 / 插图 / 替换 / 图片转电子书）")
     print("  本机访问: http://127.0.0.1:%d" % port)
     print("  按 Ctrl+C 停止服务")
     print("=" * 56)

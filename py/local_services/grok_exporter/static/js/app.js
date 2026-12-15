@@ -17,6 +17,9 @@
     lastResultDir: '',
   };
 
+  // 导出前编辑覆盖（按预览上下文隔离，仅内存保存；重新加载 JSON / 刷新页面后清空）
+  const edits = new Map(); // contextKey -> { mode, format, index, selectedSig, optionsSig, text }
+
   // ── 通用：toast / fetch 包装 ─────────────────────
   let toastTimer = null;
   function toast(msg, type = '') {
@@ -110,6 +113,7 @@
   }
 
   function applyLoadResult(data) {
+    edits.clear();
     state.loaded = true;
     state.path = data.path;
     state.size = data.size;
@@ -237,6 +241,29 @@
     if (!state.selected.size) return toast('请至少选择一个会话', 'err');
     if (!state.loaded) return toast('请先加载 JSON 文件', 'err');
 
+    // 汇总当前配置下适用的导出前编辑
+    const selectedList = Array.from(state.selected);
+    const sig = optionsSig(opts);
+    const selSig = currentSelectedSig();
+    const sessionOverrides = {};
+    const rawSessionOv = collectSessionOverrides(opts, selectedList);
+    for (const [k, v] of Object.entries(rawSessionOv)) {
+      if (opts.formats.includes(k.split(':').pop())) sessionOverrides[k] = v;
+    }
+    const mergedOverrides = {};
+    let mergedEditIgnored = false;
+    for (const e of edits.values()) {
+      if (e.mode !== 'merged' || e.optionsSig !== sig || e.selectedSig !== selSig) continue;
+      if (opts.organization === 'merged' || opts.organization === 'both') {
+        if (opts.formats.includes(e.format)) mergedOverrides[e.format] = e.text;
+      } else {
+        mergedEditIgnored = true;
+      }
+    }
+    if (mergedEditIgnored) {
+      toast('提示：当前组织方式不生成合并文件，合并预览的编辑不会生效');
+    }
+
     $('#export-log').innerHTML = '';
     $('#export-result').classList.remove('show', 'ok', 'error');
     setProgress(0, '准备中…');
@@ -246,7 +273,11 @@
     try {
       const r = await api('/api/export', {
         method: 'POST',
-        body: { options: opts, selected: Array.from(state.selected) },
+        body: {
+          options: opts,
+          selected: selectedList,
+          overrides: { session: sessionOverrides, merged: mergedOverrides },
+        },
       });
       state.taskId = r.task_id;
       state.lastResultDir = r.output_dir;
@@ -345,8 +376,43 @@
     $('#export-log').scrollTop = $('#export-log').scrollHeight;
   }
 
-  // ── 预览 ──────────────────────────────────────────
-  const previewCtx = { mode: 'single', index: 0, format: 'md' };
+  // ── 预览（可编辑：导出时用编辑文本） ──────────────────
+  const previewCtx = { mode: 'single', index: 0, format: 'md', loading: false, requestId: 0 };
+
+  function optionsSig(options) {
+    const { output_dir, ...rest } = options;
+    return JSON.stringify(rest);
+  }
+
+  function currentSelectedSig() {
+    return Array.from(state.selected).sort((a, b) => a - b).join(',');
+  }
+
+  function previewContextKey(ctx, options) {
+    const sig = optionsSig(options);
+    return ctx.mode === 'single'
+      ? `s|${ctx.format}|${ctx.index}|${sig}`
+      : `m|${ctx.format}|${currentSelectedSig()}|${sig}`;
+  }
+
+  // 当前配置下适用的“单会话编辑”汇总（合并预览/导出时把单会话编辑同步进去）
+  function collectSessionOverrides(options, selectedList) {
+    const sig = optionsSig(options);
+    const sel = selectedList ? new Set(selectedList) : null;
+    const out = {};
+    for (const e of edits.values()) {
+      if (e.mode !== 'single' || e.optionsSig !== sig) continue;
+      if (sel && !sel.has(e.index)) continue;
+      out[`${e.index}:${e.format}`] = e.text;
+    }
+    return out;
+  }
+
+  function updatePreviewEditedState() {
+    const hasEdit = edits.has(previewContextKey(previewCtx, collectOptions()));
+    $('#preview-edited').classList.toggle('hidden', !hasEdit);
+    $('#btn-reset-preview').disabled = !hasEdit || previewCtx.loading;
+  }
 
   async function openPreview(index) {
     const sess = state.sessions.find(s => s.index === index);
@@ -355,7 +421,6 @@
     previewCtx.index = index;
     previewCtx.format = $('#preview-format').value;
     $('#preview-title').textContent = '会话预览：' + sess.title;
-    $('#preview-content').textContent = '加载中…';
     $('#preview-modal').classList.remove('hidden');
     await renderPreview();
   }
@@ -366,23 +431,80 @@
     previewCtx.mode = 'merged';
     previewCtx.format = $('#preview-format').value;
     $('#preview-title').textContent = `合并预览（已选 ${state.selected.size} 个会话 · 按创建时间正序）`;
-    $('#preview-content').textContent = '加载中…';
     $('#preview-modal').classList.remove('hidden');
     await renderPreview();
   }
 
-  async function renderPreview() {
+  async function renderPreview(forceFresh = false) {
+    const ta = $('#preview-content');
     const options = collectOptions();
-    const body = { format: previewCtx.format, mode: previewCtx.mode, options };
+    const key = previewContextKey(previewCtx, options);
+    // 已有编辑：直接显示编辑文本（所见即所得），不请求预览
+    if (!forceFresh && edits.has(key)) {
+      previewCtx.requestId += 1;
+      previewCtx.loading = false;
+      ta.readOnly = false;
+      ta.value = edits.get(key).text;
+      ta.placeholder = '';
+      updatePreviewEditedState();
+      return;
+    }
+    const reqId = ++previewCtx.requestId;
+    previewCtx.loading = true;
+    ta.readOnly = true;
+    ta.value = '';
+    ta.placeholder = '加载中…';
+    updatePreviewEditedState();
+
+    const body = {
+      format: previewCtx.format,
+      mode: previewCtx.mode,
+      options,
+      session_overrides: collectSessionOverrides(
+        options, previewCtx.mode === 'merged' ? Array.from(state.selected) : undefined),
+    };
     if (previewCtx.mode === 'single') body.index = previewCtx.index;
     else body.selected = Array.from(state.selected);
     try {
       const r = await api('/api/preview', { method: 'POST', body });
-      $('#preview-content').textContent = r.text || '（当前配置下内容为空）';
+      if (reqId !== previewCtx.requestId) return;
+      ta.value = r.text || '';
+      ta.placeholder = r.text ? '' : '（当前配置下内容为空，可直接在此输入要导出的内容）';
     } catch (e) {
-      $('#preview-content').textContent = '预览失败：' + e.message;
+      if (reqId !== previewCtx.requestId) return;
+      ta.value = '';
+      ta.placeholder = '预览失败：' + e.message;
+    } finally {
+      if (reqId === previewCtx.requestId) {
+        previewCtx.loading = false;
+        ta.readOnly = false;
+        updatePreviewEditedState();
+      }
     }
   }
+
+  // 编辑文本 → 记录到内存（按上下文隔离；有编辑时导出用编辑文本）
+  $('#preview-content').addEventListener('input', () => {
+    if (previewCtx.loading) return;
+    const options = collectOptions();
+    const key = previewContextKey(previewCtx, options);
+    edits.set(key, {
+      mode: previewCtx.mode,
+      format: previewCtx.format,
+      index: previewCtx.index,
+      selectedSig: currentSelectedSig(),
+      optionsSig: optionsSig(options),
+      text: $('#preview-content').value,
+    });
+    updatePreviewEditedState();
+  });
+
+  $('#btn-reset-preview').addEventListener('click', () => {
+    const options = collectOptions();
+    edits.delete(previewContextKey(previewCtx, options));
+    renderPreview(true);
+    toast('已恢复原始渲染');
+  });
 
   $('#preview-format').addEventListener('change', () => {
     previewCtx.format = $('#preview-format').value;
@@ -394,8 +516,8 @@
   $('#btn-preview-merged').addEventListener('click', openMergedPreview);
 
   $('#btn-copy-preview').addEventListener('click', async () => {
-    const text = $('#preview-content').textContent;
-    if (!text || text === '加载中…') return toast('没有可复制的内容', 'err');
+    const text = $('#preview-content').value;
+    if (!text || previewCtx.loading) return toast('没有可复制的内容', 'err');
     try {
       await copyText(text);
       toast('已复制 ' + text.length + ' 个字符到剪贴板', 'ok');

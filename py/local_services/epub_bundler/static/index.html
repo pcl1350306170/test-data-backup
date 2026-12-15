@@ -3,264 +3,619 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TXT 合辑转 EPUB</title>
+    <title>电子书工具箱 · EPUB 合并 / TXT 处理 / EPUB 工具</title>
     <link rel="icon" type="image/jpeg" href="https://cdn.jsdelivr.net/gh/pcl1350306170/Miscellaneous@refs/heads/main/GPT-IMG/头像/296.jpg">
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
-<body>
-    <div class="container">
-        <div class="page-header">
-            <div>
-                <h1>📚 TXT 合辑转 EPUB</h1>
-                <p class="subtitle">自动按每组 N 个分本，或手动勾选几个 txt 合为一本；封面与插图可随机可手选，并记录图片使用情况</p>
-            </div>
-            <button id="themeToggle" class="theme-toggle" title="切换夜间模式">🌙</button>
-        </div>
-
-        <!-- 1. 目录 -->
-        <section class="card">
-            <div class="card-title">1. 目录设置</div>
-            <div class="field-row">
-                <label>TXT 来源目录
-                    <input type="text" id="txtDir" spellcheck="false" placeholder="D:\FILES\共享\网络文学20年-130位大神作家作品">
-                </label>
-            </div>
-            <div class="field-row">
-                <label>图片库（封面 + 插图）
-                    <input type="text" id="imgDir" spellcheck="false" placeholder="D:\FILES\IMG\健身girl">
-                </label>
-            </div>
-            <div class="field-row">
-                <label>EPUB 输出目录
-                    <input type="text" id="outDir" spellcheck="false" placeholder="D:\FILES\共享\网络文学20年-EPUB">
-                </label>
-            </div>
-            <div class="btn-row">
-                <button id="scanBtn" class="btn btn-primary">扫描并预览分组</button>
-                <button id="rescanBtn" class="btn" title="重建图片竖向索引（图片库有改动时用）">重建图片索引</button>
-                <span id="scanHint" class="hint"></span>
-            </div>
-        </section>
-
-        <!-- 2. TXT 选择 -->
-        <section class="card">
-            <div class="card-title">
-                2. 选择 TXT
-                <span id="modeBadge" class="badge"></span>
-            </div>
-            <div class="mode-row">
-                <label><input type="radio" name="selMode" id="modeAuto" value="auto"> 自动分组（按每组 N 个分本）</label>
-                <label><input type="radio" name="selMode" id="modeManual" value="manual"> 手动勾选（所选合为一本）</label>
-            </div>
-            <div class="pick-toolbar">
-                <input type="text" id="txtSearch" placeholder="按书名筛选，如：遮天 / 盘龙">
-                <button id="selPageBtn" class="mini" title="把当前筛选结果全部加入勾选">勾选筛选结果</button>
-                <button id="selNoneBtn" class="mini">清空勾选</button>
-                <button id="selInvertBtn" class="mini">反选筛选结果</button>
-                <span id="selCount" class="hint"></span>
-            </div>
-            <div class="table-wrap" id="txtTableWrap" style="display:none">
-                <table class="file-table">
-                    <thead>
-                        <tr>
-                            <th style="width:64px">勾选</th>
-                            <th style="width:56px">序号</th>
-                            <th>文件名</th>
-                            <th style="width:96px">大小</th>
-                        </tr>
-                    </thead>
-                    <tbody id="txtTbody"></tbody>
-                </table>
-            </div>
-            <div id="manualPreview" class="info-line" style="display:none"></div>
-        </section>
-
-        <!-- 3. 分组预览 -->
-        <section class="card" id="previewCard" style="display:none">
-            <div class="card-title">
-                3. 分组预览
-                <span id="previewBadge" class="badge"></span>
-            </div>
-            <div id="imageInfo" class="info-line"></div>
-            <div class="table-wrap">
-                <table class="file-table">
-                    <thead>
-                        <tr>
-                            <th style="width:52px">#</th>
-                            <th>书名（· 拼接）</th>
-                            <th style="width:64px">TXT</th>
-                            <th style="width:96px">源大小</th>
-                            <th style="width:92px">插图</th>
-                        </tr>
-                    </thead>
-                    <tbody id="groupTbody"></tbody>
-                </table>
-            </div>
-            <div id="groupSummary" class="table-summary"></div>
-        </section>
-
-        <!-- 4. 图片选择 -->
-        <section class="card">
-            <div class="card-title">
-                4. 选择封面与插图
-                <span id="imgBadge" class="badge"></span>
-            </div>
-            <div class="sel-chips">
-                <div class="chip-group">
-                    <span class="chip-label">封面（<span id="coverCount">0</span> 张，按书顺序轮换）</span>
-                    <div id="coverChips" class="chip-list">未手选 → 竖向随机</div>
-                    <div class="chip-actions">
-                        <button id="randCoverBtn" class="btn btn-primary mini-btn" title="从竖向封面池随机抽一张加入">🎲 随机封面</button>
-                        <button id="clearCoverBtn" class="mini">清空封面</button>
-                    </div>
-                </div>
-                <div class="chip-group">
-                    <span class="chip-label">插图池（<span id="illuCount">0</span> 张，每本从中随机抽）</span>
-                    <div id="illuChips" class="chip-list">未手选 → 全库随机</div>
-                    <div class="chip-actions">
-                        <input type="number" id="randCount" min="1" max="500" step="5" title="一次随机几张插图">
-                        <button id="randIlluBtn" class="btn btn-primary mini-btn" title="从图库随机抽 N 张加入插图池">🎲 随机插图</button>
-                        <button id="illuPageBtn" class="mini" title="当前页全部加入插图池">本页加入</button>
-                        <button id="clearIlluBtn" class="mini">清空池</button>
-                    </div>
-                </div>
-            </div>
-            <div class="pick-toolbar">
-                <label class="inline-check"><input type="checkbox" id="chkAvoidUsed"> 随机时避开已用图</label>
-                <button id="browseToggle" class="btn">🖼 浏览图片库</button>
-                <span id="imgPageInfo" class="hint"></span>
-            </div>
-            <div id="browseBox" style="display:none">
-                <div class="pick-toolbar">
-                    <label class="inline-check"><input type="checkbox" id="chkHideUsed"> 列表隐藏已用图</label>
-                    <select id="imgOrientation">
-                        <option value="all">全部方向</option>
-                        <option value="portrait">仅竖向（适合封面）</option>
-                        <option value="landscape">仅横向</option>
-                        <option value="square">近似方形</option>
-                    </select>
-                    <input type="text" id="imgSearch" placeholder="按图片文件名筛选，如：Zoo(12)">
-                    <button id="imgSearchBtn" class="btn">筛选</button>
-                    <button id="imgPrevBtn" class="mini">上一页</button>
-                    <button id="imgNextBtn" class="mini">下一页</button>
-                </div>
-                <div id="imgGrid" class="img-grid"></div>
-            </div>
-            <p class="tip">不展开图片库也能用：两个随机按钮就足以凑封面与插图池；展开后可逐张点「封面」/「插图」，已用图左上角标「用 N」。</p>
-
-            <div class="card-title usage-title">使用记录
-                <span id="usageBadge" class="badge"></span>
-                <button id="usageRefreshBtn" class="mini">刷新</button>
-                <button id="usageClearBtn" class="mini" title="清空已用记录，之后随机不再避开">清空记录</button>
-            </div>
-            <div id="usageSummary" class="info-line"></div>
-            <div class="two-col">
-                <div>
-                    <div class="sub-title">最近生成</div>
-                    <div class="table-wrap slim">
-                        <table class="file-table">
-                            <thead>
-                                <tr>
-                                    <th style="width:120px">时间</th>
-                                    <th>书名</th>
-                                    <th style="width:120px">封面</th>
-                                    <th style="width:56px">插图</th>
-                                </tr>
-                            </thead>
-                            <tbody id="usageLog"></tbody>
-                        </table>
-                    </div>
-                </div>
-                <div>
-                    <div class="sub-title">用得最多的图</div>
-                    <div class="table-wrap slim">
-                        <table class="file-table">
-                            <thead>
-                                <tr>
-                                    <th>图片</th>
-                                    <th style="width:52px">次数</th>
-                                    <th style="width:52px">封面</th>
-                                    <th style="width:96px">最近</th>
-                                </tr>
-                            </thead>
-                            <tbody id="usageTop"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 5. 参数 -->
-        <section class="card">
-            <div class="card-title">5. 参数</div>
-            <div class="param-grid">
-                <label>每组 TXT 数量
-                    <input type="number" id="groupSize" min="1" max="200" step="1">
-                </label>
-                <label>每本插图数量
-                    <input type="number" id="perBook" min="0" max="2000" step="10">
-                </label>
-                <label>封面短边下限（px）
-                    <input type="number" id="coverMin" min="0" max="4000" step="50">
-                </label>
-                <label>单章最大字数
-                    <input type="number" id="maxChars" min="1000" max="200000" step="1000">
-                </label>
-                <label>书名字符分隔符
-                    <input type="text" id="sep" maxlength="3">
-                </label>
-                <label>作者（可留空）
-                    <input type="text" id="author" placeholder="留空则不写 dc:creator">
-                </label>
-            </div>
-            <div class="check-row">
-                <label><input type="checkbox" id="chkStripAds"> 清洗开头广告行与分隔线</label>
-                <label><input type="checkbox" id="chkNormalize"> 合并硬换行（段落归一）</label>
-                <label><input type="checkbox" id="chkRemoveMarks"> 清除原文章节标识</label>
-                <label><input type="checkbox" id="chkOverwrite"> 覆盖已存在的 EPUB</label>
-                <label><input type="checkbox" id="chkAvoidTask" title="每本抽图时先排除已记录用过的图，不够再补">
-                    生成时也逐本避开已用图</label>
-                <label class="danger"><input type="checkbox" id="chkDeleteSource" title="只有确实写进 EPUB 的 txt 会被删除，失败或跳过的不动">
-                    合并成功后删除原 txt（不可恢复）</label>
-            </div>
-            <p class="tip">章节按原文「第X章 / 第X回 / 第X卷 / Chapter N」标记切分；标记少于 3 处的小册子自动回退按字数切片。手动模式下「每组 TXT 数量」不参与分组。</p>
-        </section>
-
-        <!-- 6. 执行 -->
-        <section class="card">
-            <div class="card-title">
-                6. 执行
+<body data-tab="epub">
+    <!-- ══════════ 顶部固定执行区（按钮 + 进度 + 日志，不随页面滚动） ══════════ -->
+    <section class="top-exec" id="execCard">
+        <div class="exec-row">
+            <span class="exec-title">执行
                 <span id="stateBadge" class="badge badge-idle">空闲</span>
-            </div>
-            <div class="btn-row">
-                <button id="startBtn" class="btn btn-primary btn-lg">开始生成</button>
+            </span>
+            <div class="exec-btns">
+                <button id="startBtn" class="btn btn-primary" title="按当前 EPUB 合并设置开始生成">开始生成</button>
+                <button id="replaceBtn" class="btn btn-primary" title="按替换规则与清洗项处理 TXT（不生成 EPUB）">开始处理 TXT</button>
+                <button id="mergeBtn" class="btn btn-primary" title="按顺序把 TXT 合并为一个文本文件">开始合并 TXT</button>
+                <button id="splitBtn" class="btn btn-primary" title="按大小或 HTML 数量拆分 EPUB">开始拆分</button>
+                <button id="insertBtn" class="btn btn-primary" title="给 EPUB 每章合并段落并随机插图">开始插图</button>
+                <button id="epubReplaceBtn" class="btn btn-primary" title="替换 EPUB 封面并用词表替换内部文本">开始替换 EPUB</button>
+                <button id="img2bookBtn" class="btn btn-primary" title="把图片目录转换为 EPUB 或 PDF">开始转换</button>
                 <button id="stopBtn" class="btn" disabled>停止</button>
-                <span id="currentText" class="hint"></span>
             </div>
-            <div class="progress-wrap">
+            <div class="progress-wrap exec-progress">
                 <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
                 <span id="progressText">0%</span>
             </div>
-            <div id="progressMsg" class="progress-msg"></div>
-            <div class="table-wrap">
-                <table class="file-table">
-                    <thead>
-                        <tr>
-                            <th>书名</th>
-                            <th style="width:70px">章节</th>
-                            <th style="width:70px">插图</th>
-                            <th style="width:90px">大小</th>
-                            <th style="width:70px">状态</th>
-                        </tr>
-                    </thead>
-                    <tbody id="resultTbody"></tbody>
-                </table>
+            <span id="currentText" class="hint exec-current"></span>
+        </div>
+        <div id="progressMsg" class="progress-msg"></div>
+        <pre id="logBox" class="task-log"></pre>
+    </section>
+
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="sidebar-title">📚 电子书工具箱</div>
+            <nav class="tab-nav" id="tabNav">
+                <button class="nav-tab active" data-tab="epub">📚 EPUB 合并</button>
+                <button class="nav-tab" data-tab="replace">📝 TXT 文档替换</button>
+                <button class="nav-tab" data-tab="merge">📄 TXT 文档合并</button>
+                <button class="nav-tab" data-tab="split">✂️ EPUB 拆分</button>
+                <button class="nav-tab" data-tab="insert">🖼️ EPUB 插图片</button>
+                <button class="nav-tab" data-tab="epub_replace" title="EPUB 替换封面与关键字">🔤 EPUB 替换</button>
+                <button class="nav-tab" data-tab="img2book" title="图片目录转 EPUB / PDF">🧩 图片转电子书</button>
+            </nav>
+            <div class="sidebar-foot">
+                <p class="hint">参数自动保存；任务在服务端运行，刷新页面不中断。</p>
             </div>
-            <pre id="logBox" class="task-log"></pre>
-            <div class="btn-row">
-                <button id="revealBtn" class="btn" style="display:none">打开输出目录</button>
+        </aside>
+
+        <main class="main-area">
+            <div class="page-header">
+                <div>
+                    <h1 id="pageTitle">📚 TXT 合辑转 EPUB</h1>
+                    <p class="subtitle" id="pageSubtitle">自动按每组 N 个分本，或手动勾选几个 txt 合为一本；封面与插图可随机可手选，并记录图片使用情况</p>
+                </div>
+                <button id="themeToggle" class="theme-toggle" title="切换夜间模式">🌙</button>
             </div>
-        </section>
+
+            <!-- ══════════ EPUB 合并 页签 ══════════ -->
+            <section id="tabEpub" class="tab-panel active">
+                <div class="workspace">
+                    <!-- 左栏：配置 -->
+                    <div class="ws-col" id="epubLeft">
+                        <section class="card">
+                            <div class="card-title">目录设置</div>
+                            <div class="field-row">
+                                <label>图片库（封面 + 插图）
+                                    <input type="text" id="imgDir" spellcheck="false" placeholder="D:\FILES\IMG\健身girl">
+                                </label>
+                            </div>
+                            <div class="field-row">
+                                <label>EPUB 输出目录
+                                    <input type="text" id="outDir" spellcheck="false" placeholder="D:\FILES\共享\网络文学20年-EPUB">
+                                </label>
+                            </div>
+                            <div class="btn-row">
+                                <button id="rescanBtn" class="btn" title="重建图片竖向索引（图片库有改动时用）">重建图片索引</button>
+                            </div>
+                        </section>
+
+                        <!-- 共享「选择 TXT」卡片由 JS 插入到这里 -->
+                        <div id="epubSelectSlot"></div>
+
+                        <section class="card">
+                            <div class="card-title">
+                                选择封面与插图
+                                <span id="imgBadge" class="badge"></span>
+                            </div>
+                            <div class="sel-chips">
+                                <div class="chip-group">
+                                    <span class="chip-label">封面（<span id="coverCount">0</span> 张，按书顺序轮换）</span>
+                                    <div id="coverChips" class="chip-list">未手选 → 竖向随机</div>
+                                    <div class="chip-actions">
+                                        <button id="randCoverBtn" class="btn btn-primary mini-btn" title="从竖向封面池随机抽一张加入">🎲 随机封面</button>
+                                        <button id="clearCoverBtn" class="mini">清空封面</button>
+                                    </div>
+                                </div>
+                                <div class="chip-group">
+                                    <span class="chip-label">插图池（<span id="illuCount">0</span> 张，每本从中随机抽）</span>
+                                    <div id="illuChips" class="chip-list">未手选 → 全库随机</div>
+                                    <div class="chip-actions">
+                                        <input type="number" id="randCount" min="1" max="500" step="5" title="一次随机几张插图">
+                                        <button id="randIlluBtn" class="btn btn-primary mini-btn" title="从图库随机抽 N 张加入插图池">🎲 随机插图</button>
+                                        <button id="illuPageBtn" class="mini" title="当前页全部加入插图池">本页加入</button>
+                                        <button id="clearIlluBtn" class="mini">清空池</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="pick-toolbar">
+                                <label class="inline-check"><input type="checkbox" id="chkAvoidUsed"> 随机时避开已用图</label>
+                                <button id="browseToggle" class="btn">🖼 浏览图片库</button>
+                                <span id="imgPageInfo" class="hint"></span>
+                            </div>
+                            <div id="browseBox" style="display:none">
+                                <div class="pick-toolbar">
+                                    <label class="inline-check"><input type="checkbox" id="chkHideUsed"> 列表隐藏已用图</label>
+                                    <select id="imgOrientation">
+                                        <option value="all">全部方向</option>
+                                        <option value="portrait">仅竖向（适合封面）</option>
+                                        <option value="landscape">仅横向</option>
+                                        <option value="square">近似方形</option>
+                                    </select>
+                                    <input type="text" id="imgSearch" placeholder="按图片文件名筛选，如：Zoo(12)">
+                                    <button id="imgSearchBtn" class="btn">筛选</button>
+                                    <button id="imgPrevBtn" class="mini">上一页</button>
+                                    <button id="imgNextBtn" class="mini">下一页</button>
+                                </div>
+                                <div id="imgGrid" class="img-grid"></div>
+                            </div>
+                            <p class="tip">不展开图片库也能用：两个随机按钮就足以凑封面与插图池；展开后可逐张点「封面」/「插图」，已用图左上角标「用 N」。</p>
+                        </section>
+
+                        <section class="card">
+                            <div class="card-title">参数</div>
+                            <div class="param-grid">
+                                <label>每组 TXT 数量
+                                    <input type="number" id="groupSize" min="1" max="200" step="1">
+                                </label>
+                                <label>每本插图数量
+                                    <input type="number" id="perBook" min="0" max="2000" step="10">
+                                </label>
+                                <label>封面短边下限（px）
+                                    <input type="number" id="coverMin" min="0" max="4000" step="50">
+                                </label>
+                                <label>单章最大字数
+                                    <input type="number" id="maxChars" min="1000" max="200000" step="1000">
+                                </label>
+                                <label>书名字符分隔符
+                                    <input type="text" id="sep" maxlength="3">
+                                </label>
+                                <label>作者（可留空）
+                                    <input type="text" id="author" placeholder="留空则不写 dc:creator">
+                                </label>
+                            </div>
+                            <div class="check-row">
+                                <label><input type="checkbox" id="chkStripAds"> 清洗开头广告行与分隔线</label>
+                                <label><input type="checkbox" id="chkNormalize"> 合并硬换行（段落归一）</label>
+                                <label><input type="checkbox" id="chkRemoveMarks"> 清除原文章节标识</label>
+                                <label><input type="checkbox" id="chkOverwrite"> 覆盖已存在的 EPUB</label>
+                                <label><input type="checkbox" id="chkAvoidTask" title="每本抽图时先排除已记录用过的图，不够再补">
+                                    生成时也逐本避开已用图</label>
+                                <label class="danger"><input type="checkbox" id="chkDeleteSource" title="只有确实写进 EPUB 的 txt 会被删除，失败或跳过的不动">
+                                    合并成功后删除原 txt（不可恢复）</label>
+                            </div>
+                            <div class="sub-section">
+                                <div class="sub-title">文本替换与清洗</div>
+                                <div class="check-row">
+                                    <label><input type="checkbox" id="chkTextClean"> 生成 EPUB 前先执行文本替换/清洗</label>
+                                    <button id="gotoReplaceBtn" class="mini" title="切换到 TXT 文档替换页签设置词表与清洗项">去设置替换规则与清洗项 →</button>
+                                </div>
+                                <p class="tip">替换规则（JSON / 数据库）与 7 项清洗开关在「TXT 文档替换」页签中设置；这里只控制生成 EPUB 时是否先执行。</p>
+                            </div>
+                            <p class="tip">章节按原文「第X章 / 第X回 / 第X卷 / Chapter N」标记切分；标记少于 3 处的小册子自动回退按字数切片。手动模式下「每组 TXT 数量」不参与分组。</p>
+                        </section>
+                    </div>
+
+                    <!-- 右栏：预览 / 记录 / 执行 -->
+                    <div class="ws-col" id="epubRight">
+                        <section class="card" id="previewCard" style="display:none">
+                            <div class="card-title">
+                                分组预览
+                                <span id="previewBadge" class="badge"></span>
+                            </div>
+                            <div id="imageInfo" class="info-line"></div>
+                            <div class="table-wrap">
+                                <table class="file-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:52px">#</th>
+                                            <th>书名（· 拼接）</th>
+                                            <th style="width:64px">TXT</th>
+                                            <th style="width:96px">源大小</th>
+                                            <th style="width:92px">插图</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="groupTbody"></tbody>
+                                </table>
+                            </div>
+                            <div id="groupSummary" class="table-summary"></div>
+                        </section>
+
+                        <section class="card" id="usageCard">
+                            <div class="card-title">使用记录
+                                <span id="usageBadge" class="badge"></span>
+                                <button id="usageRefreshBtn" class="mini">刷新</button>
+                                <button id="usageClearBtn" class="mini" title="清空已用记录，之后随机不再避开">清空记录</button>
+                            </div>
+                            <div id="usageSummary" class="info-line"></div>
+                            <div class="two-col">
+                                <div>
+                                    <div class="sub-title">最近生成</div>
+                                    <div class="table-wrap slim">
+                                        <table class="file-table">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width:120px">时间</th>
+                                                    <th>书名</th>
+                                                    <th style="width:120px">封面</th>
+                                                    <th style="width:56px">插图</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="usageLog"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="sub-title">用得最多的图</div>
+                                    <div class="table-wrap slim">
+                                        <table class="file-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>图片</th>
+                                                    <th style="width:52px">次数</th>
+                                                    <th style="width:52px">封面</th>
+                                                    <th style="width:96px">最近</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="usageTop"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- 共享「执行」卡片由 JS 插入到这里 -->
+                        <div id="epubExecSlot"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════════ TXT 文档替换 页签 ══════════ -->
+            <section id="tabReplace" class="tab-panel">
+                <div class="workspace">
+                    <!-- 左栏：配置 -->
+                    <div class="ws-col" id="replaceLeft">
+                        <!-- 共享「选择 TXT」卡片由 JS 插入到这里 -->
+                        <div id="replaceSelectSlot"></div>
+
+                        <!-- 共享「替换规则」卡片（TXT 替换 / EPUB 替换共用）由 JS 插入到这里 -->
+                        <div id="replaceRulesSlot">
+                        <section class="card" id="replaceRulesCard">
+                            <div class="card-title">替换规则</div>
+                            <div class="param-grid">
+                                <label>JSON 替换规则路径
+                                    <input type="text" id="jsonRulesPath" spellcheck="false" placeholder="py/book/json/novelMapping.json">
+                                </label>
+                                <label>数据库配置文件路径
+                                    <input type="text" id="dbConfigPath" spellcheck="false" placeholder="py/json/DB_CONFIG.json">
+                                </label>
+                            </div>
+                            <div class="pick-toolbar" style="margin-top:10px">
+                                <label class="inline-check"><input type="checkbox" id="chkUseJson"> 使用 JSON 替换规则</label>
+                                <label class="inline-check"><input type="checkbox" id="chkUseDb"> 使用数据库替换规则（视图 v_pornographic_novel_replacement_string）</label>
+                                <button id="rulesBtn" class="mini">🔍 预览替换规则</button>
+                                <span id="rulesHint" class="hint"></span>
+                            </div>
+                            <pre id="rulesPreview" class="rules-preview" style="display:none"></pre>
+                            <p class="tip">同键时数据库规则覆盖 JSON 规则；加载失败（含数据库连不上）只告警并降级，不中断任务。</p>
+                        </section>
+                        </div>
+
+                        <section class="card">
+                            <div class="card-title">清洗与输出</div>
+                            <div class="check-row clean-row" style="margin-top:0">
+                                <label><input type="checkbox" id="chkCleanChapters"> 清理章节标题（删除含 第X章 的行）</label>
+                                <label><input type="checkbox" id="chkRemoveEmpty"> 清除空换行</label>
+                                <label><input type="checkbox" id="chkFixBreaks"> 修复非正常换行（上一行末尾无标点则合并）</label>
+                                <label><input type="checkbox" id="chkRemoveDuplicates"> 清除重复行</label>
+                                <label><input type="checkbox" id="chkFilterBrackets"> 过滤括号行</label>
+                                <label><input type="checkbox" id="chkReplaceSpaces"> 删除所有空格</label>
+                                <label><input type="checkbox" id="chkFilterSpaces"> 过滤文本间非正常空格（保留行首缩进）</label>
+                            </div>
+                            <div class="field-row" style="margin-top:12px">
+                                <label>输出目录（留空 = 原地覆盖原 TXT，输出统一 UTF-8）
+                                    <input type="text" id="cleanOutDir" spellcheck="false" placeholder="留空则直接覆盖原 TXT（与 txt文本替换.py 一致）">
+                                </label>
+                            </div>
+                            <p class="tip">清洗顺序与脚本一致：清理章节标题 → 清除空换行 → 修复非正常换行 → 清除重复行 → 过滤括号行 → 删除所有空格 → 过滤非正常空格 → 替换词表。「清理章节标题」按脚本先删标题行，EPUB 将退回按字数切章。</p>
+                        </section>
+                    </div>
+
+                    <!-- 右栏：说明 / 执行 -->
+                    <div class="ws-col" id="replaceRight">
+                        <section class="card">
+                            <div class="card-title">处理说明</div>
+                            <div class="info-line">
+                                <ul class="tips-list">
+                                    <li>处理对象：手动模式 = 勾选的 TXT；自动模式 = TXT 来源目录下全部 <code>.txt</code>。</li>
+                                    <li>输出统一为 UTF-8；输出目录留空会直接覆盖原 TXT（不可恢复），启动前会二次确认。</li>
+                                    <li>替换规则来自上方 JSON / 数据库词表（可分别关闭）；7 项清洗按脚本顺序执行。</li>
+                                    <li>读取或写出失败只记入结果表，不影响其它文件；中途停止则不再处理剩余文件。</li>
+                                </ul>
+                            </div>
+                        </section>
+
+                        <!-- 共享「执行」卡片由 JS 插入到这里 -->
+                        <div id="replaceExecSlot"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════════ TXT 文档合并 页签 ══════════ -->
+            <section id="tabMerge" class="tab-panel">
+                <div class="workspace">
+                    <!-- 左栏：配置 -->
+                    <div class="ws-col" id="mergeLeft">
+                        <!-- 共享「选择 TXT」卡片由 JS 插入到这里 -->
+                        <div id="mergeSelectSlot"></div>
+
+                        <section class="card">
+                            <div class="card-title">合并输出</div>
+                            <div class="field-row">
+                                <label>输出目录
+                                    <input type="text" id="mergeOutDir" spellcheck="false" placeholder="例如：D:\FILES\共享\合并结果">
+                                </label>
+                            </div>
+                            <div class="field-row">
+                                <label>输出文件名（留空则用日期时间；自动补 .txt）
+                                    <input type="text" id="mergeFilename" spellcheck="false" placeholder="留空 = YYYYMMDD_HHMMSS.txt">
+                                </label>
+                            </div>
+                            <div id="mergeFilePreview" class="info-line"></div>
+                            <p class="tip">每个 TXT 作为一章，章节标题格式为「第0001章 文件名（不含 .txt）」，章前章后各带 40 个 = 的分隔线（与 txt文件合并.pyw 一致）；输出统一 UTF-8，同名文件会被覆盖。</p>
+                        </section>
+                    </div>
+
+                    <!-- 右栏：章节目录预览 / 结果 -->
+                    <div class="ws-col" id="mergeRight">
+                        <section class="card">
+                            <div class="card-title">
+                                章节目录预览
+                                <span id="mergeBadge" class="badge"></span>
+                            </div>
+                            <div id="mergeSummary" class="info-line"></div>
+                            <pre id="mergePreview" class="rules-preview merge-preview"></pre>
+                            <p class="tip">合并顺序：手动模式按勾选顺序（可用表格里的 ↑ ↓ 调整），自动模式按文件名排序合并 TXT 来源目录下全部 .txt。</p>
+                        </section>
+
+                        <!-- 共享「执行结果」卡片由 JS 插入到这里 -->
+                        <div id="mergeResultSlot"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════════ EPUB 拆分 页签 ══════════ -->
+            <section id="tabSplit" class="tab-panel">
+                <div class="workspace">
+                    <div class="ws-col">
+                        <section class="card">
+                            <div class="card-title">选择 EPUB</div>
+                            <div class="field-row">
+                                <label>EPUB 文件或目录（填目录则批量拆分其中全部 .epub）
+                                    <input type="text" id="splitEpubPath" spellcheck="false" placeholder="D:\FILES\共享\某本.epub 或 EPUB 所在目录">
+                                </label>
+                            </div>
+                            <div class="field-row">
+                                <label>输出目录（留空 = 输出到每个 EPUB 所在目录）
+                                    <input type="text" id="splitOutDir" spellcheck="false" placeholder="留空则与原 EPUB 同目录；输出名：原文件名_序号.epub">
+                                </label>
+                            </div>
+                        </section>
+                        <section class="card">
+                            <div class="card-title">拆分设置</div>
+                            <div class="mode-row">
+                                <label><input type="radio" name="splitMode" id="splitModeSize" value="size" checked> 按文件大小（推荐漫画）</label>
+                                <label><input type="radio" name="splitMode" id="splitModeCount" value="count"> 按 HTML 数量</label>
+                            </div>
+                            <div class="param-grid">
+                                <label>目标大小（MB，≥ 10）
+                                    <input type="number" id="splitTargetMb" min="10" max="5000" step="10">
+                                </label>
+                                <label>拆分数量（≥ 2）
+                                    <input type="number" id="splitCount" min="2" max="999" step="1">
+                                </label>
+                            </div>
+                            <p class="tip">按大小：每累计到目标 MB 前尽量多装章节（章节大小 = HTML + 其引用图片），适合漫画；按数量：把全部 HTML 平均分成 N 组。输出文件名为「原文件名_序号.epub」，同名会被覆盖。</p>
+                        </section>
+                    </div>
+                    <div class="ws-col">
+                        <section class="card">
+                            <div class="card-title">拆分说明</div>
+                            <ul class="tips-list">
+                                <li>只拆分内容文档（XHTML / HTML）：按 OPF spine 顺序排列，分册中只保留本组的章节 HTML、其引用的图片，以及 CSS / SVG / 字体等公共资源。</li>
+                                <li>每个分册会同步裁剪 <code>content.opf</code> 的 manifest / spine / guide 与 <code>toc.ncx</code> 目录，目录页里指向其它分册的死链也会被清理（原脚本未处理这点，直接搬会留下断链）。</li>
+                                <li>分册会生成新的 UUID，避免阅读器把多个分册当成同一本书；源 EPUB 不会被修改。</li>
+                                <li>支持批量：输入填目录时处理其中全部 <code>.epub</code>（不递归子目录）。</li>
+                            </ul>
+                        </section>
+                        <div id="splitResultSlot"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════════ EPUB 插图片 页签 ══════════ -->
+            <section id="tabInsert" class="tab-panel">
+                <div class="workspace">
+                    <div class="ws-col">
+                        <section class="card">
+                            <div class="card-title">选择 EPUB 与插图</div>
+                            <div class="field-row">
+                                <label>EPUB 文件或目录（填目录则批量处理其中全部 .epub）
+                                    <input type="text" id="insertEpubPath" spellcheck="false" placeholder="D:\book\某本.epub 或 EPUB 所在目录">
+                                </label>
+                            </div>
+                            <div class="field-row">
+                                <label>插图目录（留空 = 使用「EPUB 合并」页的图片库）
+                                    <input type="text" id="insertImgDir" spellcheck="false" placeholder="留空沿用图片库设置；随机抽取目录内所有图片">
+                                </label>
+                            </div>
+                            <div class="field-row">
+                                <label>输出目录（留空 = 与原 EPUB 同目录，同名时自动 _插图）
+                                    <input type="text" id="insertOutDir" spellcheck="false" placeholder="留空则输出到源 EPUB 同目录（不会覆盖原文件）">
+                                </label>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="ws-col">
+                        <section class="card">
+                            <div class="card-title">插图说明</div>
+                            <ul class="tips-list">
+                                <li>逐章处理：先合并未以中文标点（。！？；：”“’》】）」）结尾的段落与下一段，再随机插入插图（与脚本一致）。</li>
+                                <li>每章随机选 <code>max(1, 插图总数 ÷ 15)</code> 个段落位置，每个位置从插图目录随机抽一张图（允许重复使用同一张）。</li>
+                                <li>只复制实际用到的图片到 EPUB，并登记进 <code>content.opf</code> manifest（脚本未登记 manifest，部分阅读器不显示）；重名图片自动加 <code>_copyN</code>。</li>
+                                <li>输出文件名：指定输出目录时为「原文件名.epub」；留空或与源同目录时自动用「原文件名_插图.epub」避免覆盖源文件。</li>
+                            </ul>
+                        </section>
+                        <div id="insertResultSlot"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════════ EPUB 替换封面/关键字 页签 ══════════ -->
+            <section id="tabEpubReplace" class="tab-panel">
+                <div class="workspace">
+                    <div class="ws-col">
+                        <section class="card">
+                            <div class="card-title">选择 EPUB 与封面</div>
+                            <div class="field-row">
+                                <label>EPUB 文件或目录（填目录则批量处理其中全部 .epub）
+                                    <input type="text" id="epubReplacePath" spellcheck="false" placeholder="D:\...\某本.epub 或 EPUB 所在目录">
+                                </label>
+                            </div>
+                            <div class="field-row">
+                                <label>新封面图片（可留空 = 不替换封面）
+                                    <input type="text" id="epubReplaceCover" spellcheck="false" placeholder="例如：D:\FILES\IMG\封面.jpg（留空只替换文本）">
+                                </label>
+                            </div>
+                            <div class="field-row">
+                                <label>输出目录（留空 = 与源 EPUB 同目录，输出「原文件名_modified.epub」）
+                                    <input type="text" id="epubReplaceOutDir" spellcheck="false" placeholder="留空 = 源目录 _modified.epub；指定目录则用原文件名">
+                                </label>
+                            </div>
+                        </section>
+                        <!-- 共享「替换规则」卡片由 JS 插入到这里 -->
+                        <div id="epubReplaceRulesSlot"></div>
+                    </div>
+                    <div class="ws-col">
+                        <section class="card">
+                            <div class="card-title">替换说明</div>
+                            <ul class="tips-list">
+                                <li>替换规则与「TXT 文档替换」共用上方同一套设置：JSON 词表 + 数据库视图词表（同键数据库覆盖 JSON；任一失败只告警降级）。</li>
+                                <li>对 EPUB 内 <code>.xhtml</code> / <code>.html</code> / <code>.xml</code> / <code>.opf</code> / <code>.ncx</code> 的文本内容按规则替换（与脚本一致：长 key 优先、单次正则计数）。</li>
+                                <li>封面：选择新封面后，优先替换 EPUB 内名称含 <code>cover</code> 的图片；找不到时在内容目录新增 <code>cover.&lt;扩展名&gt;</code> 并补登记 manifest 与 <code>meta name="cover"</code>。</li>
+                                <li>输出：留空输出目录 → 源目录「原文件名_modified.epub」；指定输出目录 → 「原文件名.epub」；与源路径重合时仍自动加 <code>_modified</code>，源文件不会改动。</li>
+                            </ul>
+                        </section>
+                        <div id="epubReplaceResultSlot"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════════ 图片转 EPUB/PDF 页签 ══════════ -->
+            <section id="tabImg2book" class="tab-panel">
+                <div class="workspace">
+                    <div class="ws-col">
+                        <section class="card">
+                            <div class="card-title">图片目录与输出</div>
+                            <div class="field-row">
+                                <label>图片根目录（每个子目录 = 一章，子目录名作章节标题）
+                                    <input type="text" id="img2bookDir" spellcheck="false" placeholder="例如：C:\A（其下按「第1话 / 第2话」分子目录放图片）">
+                                </label>
+                            </div>
+                            <div class="btn-row" style="margin-top:0;margin-bottom:10px">
+                                <button id="img2bookScanBtn" class="btn btn-primary" title="扫描子目录与图片数量">扫描并预览章节</button>
+                                <span id="img2bookScanHint" class="hint"></span>
+                            </div>
+                            <div class="field-row">
+                                <label>输出目录（留空 = 源目录同级的「目录名_输出」）
+                                    <input type="text" id="img2bookOutDir" spellcheck="false" placeholder="留空则输出到 同级\目录名_输出">
+                                </label>
+                            </div>
+                            <div class="field-row">
+                                <label>输出文件名（留空 = 输入目录名；多部分自动追加 _part1/_part2）
+                                    <input type="text" id="img2bookName" spellcheck="false" placeholder="留空 = 图片根目录的名称">
+                                </label>
+                            </div>
+                            <div class="mode-row" style="margin-bottom:0">
+                                <label><input type="radio" name="img2bookFormat" id="fmtEpub" value="epub" checked> 输出 EPUB</label>
+                                <label><input type="radio" name="img2bookFormat" id="fmtPdf" value="pdf"> 输出 PDF</label>
+                            </div>
+                            <div id="img2bookOutPreview" class="info-line" style="margin-top:8px"></div>
+                        </section>
+                    </div>
+                    <div class="ws-col">
+                        <section class="card">
+                            <div class="card-title">
+                                章节预览
+                                <span id="img2bookBadge" class="badge"></span>
+                            </div>
+                            <div id="img2bookSummary" class="info-line"></div>
+                            <div class="table-wrap" id="img2bookTableWrap" style="display:none">
+                                <table class="file-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:52px">#</th>
+                                            <th>章节名称（子目录）</th>
+                                            <th style="width:72px">图片数</th>
+                                            <th style="width:90px">大小</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="img2bookTbody"></tbody>
+                                </table>
+                            </div>
+                            <p class="tip">图片按自然序排序（第2话排在 第10话 前）；每个子目录一章，封面取第一张图。总大小超过 300MB 时按章节贪心拆成多个文件（单章超限则独占一个文件）；PDF 使用相同分组与命名，统一转成 JPEG 写入。</p>
+                        </section>
+                        <div id="img2bookResultSlot"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════════ 共享卡片：选择 TXT（JS 移入当前页签左栏） ══════════ -->
+            <section class="card" id="txtSelectCard" style="display:none">
+                <div class="card-title">
+                    选择 TXT
+                    <span id="modeBadge" class="badge"></span>
+                </div>
+                <div class="field-row">
+                    <label>TXT 来源目录
+                        <input type="text" id="txtDir" spellcheck="false" placeholder="D:\FILES\共享\网络文学20年-130位大神作家作品">
+                    </label>
+                </div>
+                <div class="btn-row" style="margin-top:0;margin-bottom:10px">
+                    <button id="scanBtn" class="btn btn-primary">扫描并预览分组</button>
+                    <span id="scanHint" class="hint"></span>
+                </div>
+                <div class="mode-row">
+                    <label><input type="radio" name="selMode" id="modeAuto" value="auto"> <span id="modeAutoLabel">自动分组（按每组 N 个分本）</span></label>
+                    <label><input type="radio" name="selMode" id="modeManual" value="manual"> <span id="modeManualLabel">手动勾选（所选合为一本）</span></label>
+                </div>
+                <div class="pick-toolbar">
+                    <input type="text" id="txtSearch" placeholder="按书名筛选，如：遮天 / 盘龙">
+                    <button id="selPageBtn" class="mini" title="把当前筛选结果全部加入勾选">勾选筛选结果</button>
+                    <button id="selNoneBtn" class="mini">清空勾选</button>
+                    <button id="selInvertBtn" class="mini">反选筛选结果</button>
+                    <span id="selCount" class="hint"></span>
+                </div>
+                <div class="table-wrap" id="txtTableWrap" style="display:none">
+                    <table class="file-table">
+                        <thead>
+                            <tr>
+                                <th style="width:64px">勾选</th>
+                                <th style="width:96px">顺序</th>
+                                <th>文件名</th>
+                                <th style="width:96px">大小</th>
+                            </tr>
+                        </thead>
+                        <tbody id="txtTbody"></tbody>
+                    </table>
+                </div>
+                <div id="manualPreview" class="info-line" style="display:none"></div>
+            </section>
+
+            <!-- ══════════ 共享卡片：执行结果（JS 移入当前页签右栏） ══════════ -->
+            <section class="card" id="resultCard" style="display:none">
+                <div class="card-title">
+                    执行结果
+                    <button id="revealBtn" class="mini" style="display:none">打开输出目录</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="file-table">
+                        <thead id="resultHead">
+                            <tr>
+                                <th>书名</th>
+                                <th style="width:70px">章节</th>
+                                <th style="width:70px">插图</th>
+                                <th style="width:90px">大小</th>
+                                <th style="width:70px">状态</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultTbody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
     </div>
     <script src="/static/js/app.js"></script>
 </body>

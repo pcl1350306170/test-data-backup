@@ -137,6 +137,7 @@
       <button id="btn-cancel" class="ghost" disabled>取消导出</button>
       <button id="btn-open-dir" class="ghost">打开导出目录</button>
     </div>
+    <p class="hint">预览浮层中的文本可直接编辑：单会话预览的编辑用于该会话导出，合并预览的编辑用于合并文件导出。编辑内容仅保存在当前页面，重新加载 JSON/刷新页面后清空。</p>
     <div class="progress-wrap">
       <div class="progress-bar"><div id="progress-fill" class="progress-fill" style="width:0%"></div></div>
       <div id="progress-text" class="muted">未开始</div>
@@ -157,15 +158,17 @@
     <div class="modal-head">
       <h3 id="preview-title">预览</h3>
       <div class="row">
+        <span id="preview-edited" class="badge hidden">已编辑</span>
         <select id="preview-format">
           <option value="md">Markdown</option>
           <option value="txt">TXT</option>
         </select>
+        <button id="btn-reset-preview" class="ghost" disabled>恢复原始</button>
         <button id="btn-copy-preview" class="primary">一键复制</button>
         <button id="btn-close-preview" class="ghost">关闭</button>
       </div>
     </div>
-    <pre id="preview-content" class="preview-content">加载中…</pre>
+    <textarea id="preview-content" class="preview-content" spellcheck="false" placeholder="加载中…"></textarea>
   </div>
 </div>
 

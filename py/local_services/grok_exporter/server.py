@@ -266,7 +266,10 @@ def preview(body: dict):
             sessions = all_sessions
         if not sessions:
             raise HTTPException(status_code=404, detail="没有可预览的会话")
-        text = exporter.build_merged_text(sessions, opts, fmt)
+        raw_sess_ov = body.get("session_overrides")
+        sess_ov = {str(k): v for k, v in raw_sess_ov.items() if isinstance(v, str)} \
+            if isinstance(raw_sess_ov, dict) else {}
+        text = exporter.build_merged_text(sessions, opts, fmt, session_overrides=sess_ov)
         return {"ok": True, "mode": "merged", "format": fmt,
                 "title": f"合并预览（{len(sessions)} 个会话 · 按创建时间正序）",
                 "text": text, "session_count": len(sessions)}
@@ -306,6 +309,17 @@ def start_export(body: dict):
     if not opts.output_dir:
         opts.output_dir = str(default_output_dir(_loaded["path"]))
 
+    # 导出前编辑覆盖（可选）：只接受 str 值，防止异常结构影响导出
+    raw_ov = (body or {}).get("overrides")
+    raw_ov = raw_ov if isinstance(raw_ov, dict) else {}
+    raw_sess = raw_ov.get("session") if isinstance(raw_ov.get("session"), dict) else {}
+    raw_merged = raw_ov.get("merged") if isinstance(raw_ov.get("merged"), dict) else {}
+    overrides = {
+        "session": {str(k): v for k, v in raw_sess.items() if isinstance(v, str)},
+        "merged": {str(k): v for k, v in raw_merged.items()
+                   if k in ("md", "txt") and isinstance(v, str)},
+    }
+
     task_id = uuid.uuid4().hex
     cancel_event = threading.Event()
     record = {
@@ -323,7 +337,7 @@ def start_export(body: dict):
     def worker():
         try:
             res = exporter.run_export(sessions, opts, progress_cb=push,
-                                       cancel_event=cancel_event)
+                                       cancel_event=cancel_event, overrides=overrides)
             record["result"] = {
                 "success": res.success,
                 "failed": res.failed,

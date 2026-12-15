@@ -52,15 +52,34 @@ def _merge_sort_key(session: dict, seq: int) -> tuple:
 MERGED_SEP = {"md": "\n\n\n", "txt": "\n\n"}
 
 
-def build_merged_text(sessions: list, opts: "ExportOptions", fmt: str) -> str:
+def _render_session_text(sess: dict, opts: "ExportOptions", fmt: str,
+                         session_overrides: dict | None = None) -> str:
+    """渲染单个会话文本；存在导出前编辑覆盖（key="{index}:{fmt}"）时优先用编辑文本。"""
+    if session_overrides:
+        key = f"{sess.get('index')}:{fmt}"
+        if key in session_overrides:
+            return session_overrides[key]
+    render_fn = md.render_conversation_md if fmt == "md" else tx.render_conversation_txt
+    return render_fn(sess, opts.render)
+
+
+def _norm_trailing_nl(text: str) -> str:
+    """保证非空文本以换行结尾（与自动渲染输出风格一致）。"""
+    if text and not text.endswith("\n"):
+        return text + "\n"
+    return text
+
+
+def build_merged_text(sessions: list, opts: "ExportOptions", fmt: str,
+                      session_overrides: dict | None = None) -> str:
     """按当前渲染配置拼出合并文件文本（与 run_export 的合并逻辑完全一致）。
 
     仅用于导出前整体预览：不写文件，按会话创建时间正序。
+    session_overrides: 可选 {"{index}:{fmt}": text}，把单会话编辑同步进合并预览。
     """
-    render_fn = md.render_conversation_md if fmt == "md" else tx.render_conversation_txt
     items = []
     for seq, sess in enumerate(sessions):
-        text = render_fn(sess, opts.render)
+        text = _norm_trailing_nl(_render_session_text(sess, opts, fmt, session_overrides))
         if text:
             items.append((_merge_sort_key(sess, seq), text))
     if not items:
@@ -100,11 +119,14 @@ class ExportResult:
 
 
 def run_export(sessions: list, opts: ExportOptions,
-               progress_cb=None, cancel_event: threading.Event | None = None) -> ExportResult:
+               progress_cb=None, cancel_event: threading.Event | None = None,
+               overrides: dict | None = None) -> ExportResult:
     """批量导出。粒度=会话级：每条会话写完才检查 cancel_event。
 
     sessions 是 conversation_parser.parse_all 的返回。
     progress_cb(event_dict) 用于推送 {stage, current, total, title, ok, error, file}
+    overrides 可选导出前编辑覆盖：{"session": {"{index}:{fmt}": text},
+                                  "merged": {"md"/"txt": text}}。
     """
     result = ExportResult()
 
@@ -117,6 +139,13 @@ def run_export(sessions: list, opts: ExportOptions,
     total = len(sessions)
     individual = opts.organization in ("individual", "both")
     merge = opts.organization in ("merged", "both")
+    # 导出前编辑覆盖（可选）：单会话编辑 key="{index}:{fmt}"，合并编辑 key=fmt
+    overrides = overrides if isinstance(overrides, dict) else {}
+    raw_sess_ov = overrides.get("session") if isinstance(overrides.get("session"), dict) else {}
+    raw_merged_ov = overrides.get("merged") if isinstance(overrides.get("merged"), dict) else {}
+    session_ov = {str(k): v for k, v in raw_sess_ov.items() if isinstance(v, str)}
+    merged_ov = {str(k): v for k, v in raw_merged_ov.items()
+                 if k in ("md", "txt") and isinstance(v, str)}
     # 合并文件统一按会话创建时间正序（排序在拼接阶段处理，不影响单独导出顺序）
     merged_md_blocks = []
     merged_txt_blocks = []
@@ -143,7 +172,7 @@ def run_export(sessions: list, opts: ExportOptions,
 
             if individual:
                 if "md" in opts.formats:
-                    text = md.render_conversation_md(sess, opts.render)
+                    text = _norm_trailing_nl(_render_session_text(sess, opts, "md", session_ov))
                     if merge:
                         merged_md_blocks.append((_merge_sort_key(sess, i), text))
                     path = _unique_path(out_dir, base, "md")
@@ -151,7 +180,7 @@ def run_export(sessions: list, opts: ExportOptions,
                     result.files.append(str(path))
 
                 if "txt" in opts.formats:
-                    text = tx.render_conversation_txt(sess, opts.render)
+                    text = _norm_trailing_nl(_render_session_text(sess, opts, "txt", session_ov))
                     if merge:
                         merged_txt_blocks.append((_merge_sort_key(sess, i), text))
                     path = _unique_path(out_dir, base, "txt")
@@ -160,9 +189,11 @@ def run_export(sessions: list, opts: ExportOptions,
             else:
                 # 仅合并模式：先生成块，不落单独文件
                 if "md" in opts.formats:
-                    merged_md_blocks.append((_merge_sort_key(sess, i), md.render_conversation_md(sess, opts.render)))
+                    merged_md_blocks.append((_merge_sort_key(sess, i),
+                                             _norm_trailing_nl(_render_session_text(sess, opts, "md", session_ov))))
                 if "txt" in opts.formats:
-                    merged_txt_blocks.append((_merge_sort_key(sess, i), tx.render_conversation_txt(sess, opts.render)))
+                    merged_txt_blocks.append((_merge_sort_key(sess, i),
+                                              _norm_trailing_nl(_render_session_text(sess, opts, "txt", session_ov))))
 
             result.success += 1
             emit({"stage": "ok", "current": i, "total": total,
@@ -176,19 +207,25 @@ def run_export(sessions: list, opts: ExportOptions,
 
     # 合并文件
     if merge:
-        if "md" in opts.formats and merged_md_blocks:
+        if "md" in opts.formats and (merged_md_blocks or "md" in merged_ov):
             try:
-                merged_md_blocks.sort(key=lambda x: x[0])
-                text = "\n\n\n".join(t for _, t in merged_md_blocks).rstrip() + "\n"
+                if "md" in merged_ov:
+                    text = _norm_trailing_nl(merged_ov["md"])
+                else:
+                    merged_md_blocks.sort(key=lambda x: x[0])
+                    text = "\n\n\n".join(t for _, t in merged_md_blocks).rstrip() + "\n"
                 path = _unique_path(out_dir, "全部Grok会话", "md")
                 _write_text(path, text)
                 result.files.append(str(path))
             except Exception as exc:
                 result.errors.append({"title": "(合并 MD)", "error": str(exc)})
-        if "txt" in opts.formats and merged_txt_blocks:
+        if "txt" in opts.formats and (merged_txt_blocks or "txt" in merged_ov):
             try:
-                merged_txt_blocks.sort(key=lambda x: x[0])
-                text = "\n\n".join(t for _, t in merged_txt_blocks).rstrip() + "\n"
+                if "txt" in merged_ov:
+                    text = _norm_trailing_nl(merged_ov["txt"])
+                else:
+                    merged_txt_blocks.sort(key=lambda x: x[0])
+                    text = "\n\n".join(t for _, t in merged_txt_blocks).rstrip() + "\n"
                 path = _unique_path(out_dir, "全部Grok会话", "txt")
                 _write_text(path, text)
                 result.files.append(str(path))

@@ -26,6 +26,9 @@ except Exception:
         def debug(self, *a, **kw): pass
     logger = _DummyLogger()
 
+DEFAULT_JSON_RULES_PATH = str(BASE_DIR.parents[1] / "book" / "json" / "novelMapping.json")
+DEFAULT_DB_CONFIG_PATH = str(BASE_DIR.parents[1] / "json" / "DB_CONFIG.json")
+
 DEFAULT_CONFIG = {
     "port": 8806,                                    # 服务端口（8800~8805 已占用）
     "txt_dir": r"D:\FILES\共享\网络文学20年-130位大神作家作品",   # TXT 来源目录
@@ -50,6 +53,41 @@ DEFAULT_CONFIG = {
     "avoid_used": True,             # 页面随机（封面/插图）默认避开已用过的图
     "avoid_used_in_task": False,    # 批量生成时也逐本避开已用图（保持旧行为默认关）
     "delete_source": False,         # 合并成功后删除已并入的原 txt（危险，默认关）
+    # —— 文本替换 / 清洗（移植自 py/book/txt文本替换.py）——
+    "text_clean_enabled": False,      # 生成 EPUB 前先执行替换/清洗（默认关，不影响现有流程）
+    "use_json_rules": True,           # 使用 JSON 词表
+    "json_rules_path": DEFAULT_JSON_RULES_PATH,
+    "use_db_rules": True,             # 使用数据库视图词表（同键覆盖 JSON）
+    "db_config_path": DEFAULT_DB_CONFIG_PATH,
+    "clean_chapter_titles": True,     # 删除含「第N章/节/.」的行（按脚本：先删标题）
+    "remove_empty_lines": True,       # 清除空行
+    "remove_duplicate_lines": False,  # 清除内容完全相同的行
+    "filter_bracket_lines": False,    # 过滤被括号完全包裹的行
+    "replace_spaces": False,          # 删除所有空格
+    "filter_abnormal_spaces": True,   # 删除文本间多余空格（保留行首缩进）
+    "fix_abnormal_line_breaks": False,  # 上一行末尾无标点则合并下一行
+    "clean_out_dir": "",              # 「仅处理 TXT」输出目录；留空=原地覆盖（与脚本一致）
+    "merge_out_dir": "",             # 「TXT 文档合并」输出目录
+    "merge_filename": "",            # 「TXT 文档合并」输出文件名（留空=时间戳，自动补 .txt）
+    # —— EPUB 拆分（移植自 py/book/epub拆分.pyw）——
+    "split_epub_path": "",           # 源 EPUB 文件或目录
+    "split_out_dir": "",             # 输出目录；留空 = 源 EPUB 所在目录
+    "split_mode": "size",            # size=按目标大小；count=按 HTML 数量
+    "split_target_mb": 50,           # 按大小时每部分目标 MB（>=10）
+    "split_count": 3,                # 按数量时拆成几部分（>=2）
+    # —— EPUB 插图片（移植自 py/book/epub插入图片.pyw）——
+    "insert_epub_path": "",          # 源 EPUB 文件或目录
+    "insert_img_dir": "",            # 插图目录；留空沿用 image_dir 图片库
+    "insert_out_dir": "",            # 输出目录；留空 = 源目录，同名时 _插图
+    # —— EPUB 替换封面/关键字（移植自 py/book/epub替换封面关键字.pyw）——
+    "epub_replace_path": "",         # 源 EPUB 文件或目录
+    "epub_replace_cover": "",        # 新封面图片路径；留空不换封面
+    "epub_replace_out_dir": "",      # 输出目录；留空 = 源目录 _modified.epub
+    # —— 图片转 EPUB/PDF（移植自 py/book/图片整合epub.py）——
+    "img2book_dir": "",              # 图片根目录（每个子目录一章）
+    "img2book_out_dir": "",          # 输出目录；留空 = 同级「目录名_输出」
+    "img2book_format": "epub",       # epub / pdf
+    "img2book_name": "",             # 输出文件名（留空 = 输入目录名）
     "recent_txt_dirs": [],
     "recent_image_dirs": [],
     "recent_out_dirs": [],
