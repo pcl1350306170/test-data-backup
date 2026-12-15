@@ -12,6 +12,7 @@ const FIELDS = {
     max_chapter_chars: "maxChars",
     sep: "sep",
     author: "author",
+    epub_filename: "epubFilename",
     random_illu_count: "randCount",
     json_rules_path: "jsonRulesPath",
     db_config_path: "dbConfigPath",
@@ -51,6 +52,7 @@ const CHECKS = {
     replace_spaces: "chkReplaceSpaces",
     filter_abnormal_spaces: "chkFilterSpaces",
     fix_abnormal_line_breaks: "chkFixBreaks",
+    merge_with_chapters: "chkMergeChapters",
 };
 
 let pollTimer = null;
@@ -58,7 +60,8 @@ let logCursor = 0;
 
 /* 选中状态（均保持用户点击顺序） */
 let txtFiles = [];        // [{name, bytes}]
-let selectedTxts = [];    // 勾选的 txt 文件名
+let selectedTxts = [];    // 勾选的 txt 文件名（按勾选/拖拽后的顺序）
+let dragTxtName = null;   // 正在拖拽排序的 txt 文件名
 let coverSel = [];        // 手选封面图文件名
 let illuSel = [];         // 手选插图池文件名
 let imgItems = [];        // 当前页图片
@@ -69,7 +72,7 @@ const IMG_LIMIT = 48;
 
 const TAB_META = {
     epub: {
-        title: "📚 TXT 合辑转 EPUB",
+        title: "📚 电子书工具箱",
         subtitle: "自动按每组 N 个分本，或手动勾选几个 txt 合为一本；封面与插图可随机可手选，并记录图片使用情况",
         auto: "自动分组（按每组 N 个分本）",
         manual: "手动勾选（所选合为一本）",
@@ -303,6 +306,25 @@ function renderScan(data) {
         `末组 ${last ? last.count : 0} 个；预计插图总量约 ${groups.length * perBook} 张。`;
 }
 
+/* ── layer 弹层辅助 ── */
+function _layerEsc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+}
+
+function lAlert(msg, icon = 0) {
+    layer.alert(_layerEsc(msg), { title: "提示", icon: icon });
+}
+
+// layer.confirm 的 Promise 封装：确定 → true，取消/关闭 → false
+function lConfirm(msg) {
+    return new Promise((resolve) => {
+        layer.confirm(_layerEsc(msg), { title: "确认", icon: 3, btn: ["确定", "取消"] }, (idx) => {
+            layer.close(idx); resolve(true);
+        }, (idx) => { layer.close(idx); resolve(false); });
+    });
+}
+
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -353,6 +375,35 @@ function renderTxtTable() {
         tr.querySelectorAll(".ord-btn").forEach((btn) => {
             btn.onclick = () => moveSelected(btn.dataset.name, btn.dataset.act);
         });
+        if (order >= 0) {
+            // 已勾选的行可拖拽到另一个勾选行上，直接调整合并顺序
+            tr.draggable = true;
+            tr.classList.add("sel-row");
+            tr.title = "按住拖拽到其他勾选行可调整顺序";
+            tr.ondragstart = (e) => {
+                dragTxtName = f.name;
+                tr.classList.add("dragging");
+                e.dataTransfer.effectAllowed = "move";
+                try { e.dataTransfer.setData("text/plain", f.name); } catch (_) { /* 旧浏览器 */ }
+            };
+            tr.ondragend = () => {
+                dragTxtName = null;
+                tr.classList.remove("dragging");
+                tbody.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
+            };
+            tr.ondragover = (e) => {
+                if (!dragTxtName || dragTxtName === f.name) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "move";
+                tr.classList.add("drag-over");
+            };
+            tr.ondragleave = () => tr.classList.remove("drag-over");
+            tr.ondrop = (e) => {
+                e.preventDefault();
+                if (!dragTxtName || dragTxtName === f.name) return;
+                moveSelectedTo(dragTxtName, order);
+            };
+        }
         tbody.appendChild(tr);
     }
     wrap.scrollTop = keep;
@@ -365,6 +416,18 @@ function moveSelected(name, act) {
     const j = act === "up" ? i - 1 : i + 1;
     if (j < 0 || j >= selectedTxts.length) return;
     [selectedTxts[i], selectedTxts[j]] = [selectedTxts[j], selectedTxts[i]];
+    renderTxtTable();
+    saveSoon();
+}
+
+function moveSelectedTo(name, targetOrder) {
+    const from = selectedTxts.indexOf(name);
+    if (from < 0) return;
+    const t = Math.max(0, Math.min(targetOrder, selectedTxts.length - 1));
+    if (from === t) return;
+    selectedTxts.splice(from, 1);
+    selectedTxts.splice(t, 0, name);
+    dragTxtName = null;
     renderTxtTable();
     saveSoon();
 }
@@ -401,6 +464,34 @@ function clearSelected() {
     saveSoon();
 }
 
+function updateEpubNameHint() {
+    const raw = $("epubFilename").value.trim();
+    const box = $("epubFilenameHint");
+    if (!raw) {
+        box.textContent = "留空 = 按书名（用「书名字符分隔符」拼接各 TXT 文件名）命名。";
+        return;
+    }
+    const name = raw.replace(/\.epub$/i, "").trim();
+    if (!name) {
+        box.textContent = "文件名为空，将按书名自动命名。";
+        return;
+    }
+    const parts = [`输出文件名：${name}.epub（同时作为书籍标题）`];
+    if (/[\\/:*?"<>|]/.test(name)) parts.push("含非法字符 \\ / : * ? \" < > | 时会被替换为 _");
+    if (isManual()) {
+        parts.push("手动合为一本，生效");
+    } else if (txtFiles.length) {
+        const gs = Math.max(1, Number($("groupSize").value || 10));
+        const books = Math.ceil(txtFiles.length / gs);
+        parts.push(books === 1
+            ? `当前 ${txtFiles.length} 个 TXT → 1 本，生效`
+            : `当前 ${txtFiles.length} 个 TXT → ${books} 本，自定义名不生效`);
+    } else {
+        parts.push("自动模式下仅生成 1 本时生效，多本时忽略");
+    }
+    box.textContent = parts.join("；");
+}
+
 function updateSelCount() {
     const map = new Map(txtFiles.map((f) => [f.name, f.bytes]));
     let bytes = 0;
@@ -418,6 +509,7 @@ function updateSelCount() {
             : (activeTab === "replace" ? "自动：处理目录全部 TXT" : "自动：合并目录全部 TXT");
     }
     updateMergePreview();
+    updateEpubNameHint();
 
     const box = $("manualPreview");
     if (!isManual()) {
@@ -438,7 +530,7 @@ function updateSelCount() {
         return;
     }
     if (activeTab === "merge") {
-        box.textContent = `将按勾选顺序合并 ${selectedTxts.length} 个 TXT 为 1 个文件`;
+        box.textContent = `将按勾选顺序合并 ${selectedTxts.length} 个 TXT 为 1 个文件（表格 ↑ ↓ 或拖拽可调顺序）`;
         return;
     }
     const title = selectedTxts.map((n) => n.replace(/\.txt$/i, "")).join(sepValue());
@@ -467,13 +559,15 @@ function updateMergePreview() {
         ? `最终输出：${dir.replace(/[\\/]+$/, "")}\\${name}`
         : `（请先填写输出目录）${name}`;
 
+    const withCh = $("chkMergeChapters").checked;
     const names = isManual() ? selectedTxts.slice() : txtFiles.map((f) => f.name);
     const badge = $("mergeBadge");
     badge.className = "badge" + (names.length ? " badge-ok" : "");
-    badge.textContent = `${names.length} 章`;
+    badge.textContent = withCh ? `${names.length} 章` : `${names.length} 个文件`;
+    $("mergePreviewTitle").textContent = withCh ? "章节目录预览" : "合并顺序预览";
     if (!names.length) {
         $("mergeSummary").textContent = isManual()
-            ? "还没有勾选 txt：在上方「选择 TXT」勾选要合并的文件（表格里 ↑ ↓ 可调整顺序）。"
+            ? "还没有勾选 txt：在上方「选择 TXT」勾选要合并的文件（表格里 ↑ ↓ 或拖拽可调整顺序）。"
             : "尚未扫描 TXT 目录：先在上方「选择 TXT」点击扫描。";
         $("mergePreview").textContent = "";
         return;
@@ -482,10 +576,12 @@ function updateMergePreview() {
     let bytes = 0;
     for (const n of names) bytes += map.get(n) || 0;
     const sizePart = txtFiles.length ? `，约 ${fmtSize(bytes)}` : "";
-    $("mergeSummary").textContent =
-        `共 ${names.length} 个文件${sizePart}；将生成 ${names.length} 章，输出文件名：${name}`;
-    const lines = names.slice(0, 300).map((n, i) =>
-        `第${String(i + 1).padStart(4, "0")}章 ${n.replace(/\.txt$/i, "")}`);
+    $("mergeSummary").textContent = withCh
+        ? `共 ${names.length} 个文件${sizePart}；将生成 ${names.length} 章，输出文件名：${name}`
+        : `共 ${names.length} 个文件${sizePart}；不生成章节，按顺序直接拼接，输出文件名：${name}`;
+    const lines = names.slice(0, 300).map((n, i) => withCh
+        ? `第${String(i + 1).padStart(4, "0")}章 ${n.replace(/\.txt$/i, "")}`
+        : `${String(i + 1).padStart(4, "0")}. ${n}`);
     if (names.length > 300) lines.push(`… 其余 ${names.length - 300} 个文件省略`);
     $("mergePreview").textContent = lines.join("\n");
 }
@@ -577,7 +673,7 @@ async function randomCover() {
         const q = "?role=cover&count=1&avoid_used=" + ($("chkAvoidUsed").checked ? "true" : "false");
         const data = await api("/api/images/random" + q);
         if (!data.names.length) {
-            alert("没随机到图片：" + (data.note || "封面池为空"));
+            lAlert("没随机到图片：" + (data.note || "封面池为空"));
             return;
         }
         if (!coverSel.includes(data.names[0])) coverSel.push(data.names[0]);
@@ -586,14 +682,14 @@ async function randomCover() {
         saveSoon();
         $("imgPageInfo").textContent = `已随机一张封面（封面池 ${data.pool} 张）`;
     } catch (e) {
-        alert("随机封面失败：" + e.message);
+        lAlert("随机封面失败：" + e.message);
     }
 }
 
 async function randomIllu() {
     const count = Number($("randCount").value || 0);
     if (!count) {
-        alert("请先填「随机张数」");
+        lAlert("请先填「随机张数」");
         return;
     }
     try {
@@ -601,7 +697,7 @@ async function randomIllu() {
             + "&avoid_used=" + ($("chkAvoidUsed").checked ? "true" : "false");
         const data = await api("/api/images/random" + q);
         if (!data.names.length) {
-            alert("没随机到图片：" + (data.note || "图片库为空"));
+            lAlert("没随机到图片：" + (data.note || "图片库为空"));
             return;
         }
         let added = 0;
@@ -617,7 +713,7 @@ async function randomIllu() {
         $("imgPageInfo").textContent = `随机 ${data.names.length} 张，新增 ${added} 张进插图池`
             + (data.note ? "（" + data.note + "）" : "");
     } catch (e) {
-        alert("随机插图失败：" + e.message);
+        lAlert("随机插图失败：" + e.message);
     }
 }
 
@@ -734,21 +830,21 @@ function saveSoon() {
 
 async function start() {
     if (isManual() && !selectedTxts.length) {
-        alert("手动模式下请先勾选至少 1 个 txt 文件");
+        lAlert("手动模式下请先勾选至少 1 个 txt 文件");
         return;
     }
     if ($("chkDeleteSource").checked) {
         const n = isManual() ? selectedTxts.length
             : (txtFiles.length ? txtFiles.length : Number($("groupSize").value || 0));
-        if (!confirm("勾选了“合并成功后删除原 txt”：\n写入 EPUB 成功的原文件会被真删除（不可恢复），失败或跳过的不动。\n本目录共 "
-            + (n || "?") + " 个 txt，确定继续？")) return;
+        if (!(await lConfirm("勾选了“合并成功后删除原 txt”：\n写入 EPUB 成功的原文件会被真删除（不可恢复），失败或跳过的不动。\n本目录共 "
+            + (n || "?") + " 个 txt，确定继续？"))) return;
     }
     $("startBtn").disabled = true;
     try {
         await api("/api/task/start", payload());
         resetTaskOutput();
     } catch (e) {
-        alert("启动失败：" + e.message);
+        lAlert("启动失败：" + e.message);
         $("startBtn").disabled = false;
     }
 }
@@ -765,7 +861,7 @@ function resetTaskOutput() {
 
 async function startReplace() {
     if (isManual() && !selectedTxts.length) {
-        alert("手动模式下请先勾选至少 1 个 txt 文件");
+        lAlert("手动模式下请先勾选至少 1 个 txt 文件");
         return;
     }
     const outRaw = $("cleanOutDir").value.trim();
@@ -774,28 +870,28 @@ async function startReplace() {
         "chkRemoveDuplicates", "chkFilterBrackets", "chkReplaceSpaces", "chkFilterSpaces"];
     const anyClean = cleanIds.some((id) => $(id).checked);
     if (!anyRule && !anyClean) {
-        if (!confirm("没有勾选任何替换规则或清洗项，只会把 TXT 转码为 UTF-8，是否继续？")) return;
+        if (!(await lConfirm("没有勾选任何替换规则或清洗项，只会把 TXT 转码为 UTF-8，是否继续？"))) return;
     }
     if (!outRaw) {
-        if (!confirm("「仅处理 TXT」的输出目录留空：\n将直接覆盖原 TXT 文件（统一转成 UTF-8，不可恢复），确定继续？")) return;
+        if (!(await lConfirm("「仅处理 TXT」的输出目录留空：\n将直接覆盖原 TXT 文件（统一转成 UTF-8，不可恢复），确定继续？"))) return;
     }
     $("replaceBtn").disabled = true;
     try {
         await api("/api/replace/start", payload());
         resetTaskOutput();
     } catch (e) {
-        alert("启动失败：" + e.message);
+        lAlert("启动失败：" + e.message);
         $("replaceBtn").disabled = false;
     }
 }
 
 async function startMerge() {
     if (isManual() && !selectedTxts.length) {
-        alert("手动模式下请先勾选至少 1 个 txt 文件");
+        lAlert("手动模式下请先勾选至少 1 个 txt 文件");
         return;
     }
     if (!$("mergeOutDir").value.trim()) {
-        alert("请先填写「合并输出」的输出目录");
+        lAlert("请先填写「合并输出」的输出目录");
         $("mergeOutDir").focus();
         return;
     }
@@ -804,14 +900,14 @@ async function startMerge() {
         await api("/api/merge/start", payload());
         resetTaskOutput();
     } catch (e) {
-        alert("启动失败：" + e.message);
+        lAlert("启动失败：" + e.message);
         $("mergeBtn").disabled = false;
     }
 }
 
 async function startSplit() {
     if (!$("splitEpubPath").value.trim()) {
-        alert("请先填写要拆分的 EPUB 文件或目录路径");
+        lAlert("请先填写要拆分的 EPUB 文件或目录路径");
         $("splitEpubPath").focus();
         return;
     }
@@ -820,14 +916,14 @@ async function startSplit() {
         await api("/api/epub/split/start", payload());
         resetTaskOutput();
     } catch (e) {
-        alert("启动失败：" + e.message);
+        lAlert("启动失败：" + e.message);
         $("splitBtn").disabled = false;
     }
 }
 
 async function startInsert() {
     if (!$("insertEpubPath").value.trim()) {
-        alert("请先填写要插入图片的 EPUB 文件或目录路径");
+        lAlert("请先填写要插入图片的 EPUB 文件或目录路径");
         $("insertEpubPath").focus();
         return;
     }
@@ -836,33 +932,33 @@ async function startInsert() {
         await api("/api/epub/insert/start", payload());
         resetTaskOutput();
     } catch (e) {
-        alert("启动失败：" + e.message);
+        lAlert("启动失败：" + e.message);
         $("insertBtn").disabled = false;
     }
 }
 
 async function startEpubReplace() {
     if (!$("epubReplacePath").value.trim()) {
-        alert("请先填写要替换的 EPUB 文件或目录路径");
+        lAlert("请先填写要替换的 EPUB 文件或目录路径");
         $("epubReplacePath").focus();
         return;
     }
     if (!$("chkUseJson").checked && !$("chkUseDb").checked && !$("epubReplaceCover").value.trim()) {
-        if (!confirm("没有启用任何替换规则，也没有填写新封面：\n将只重新打包生成 EPUB 副本（内容不变），确定继续？")) return;
+        if (!(await lConfirm("没有启用任何替换规则，也没有填写新封面：\n将只重新打包生成 EPUB 副本（内容不变），确定继续？"))) return;
     }
     $("epubReplaceBtn").disabled = true;
     try {
         await api("/api/epub/replace/start", payload());
         resetTaskOutput();
     } catch (e) {
-        alert("启动失败：" + e.message);
+        lAlert("启动失败：" + e.message);
         $("epubReplaceBtn").disabled = false;
     }
 }
 
 async function startImg2book() {
     if (!$("img2bookDir").value.trim()) {
-        alert("请先填写图片根目录");
+        lAlert("请先填写图片根目录");
         $("img2bookDir").focus();
         return;
     }
@@ -871,7 +967,7 @@ async function startImg2book() {
         await api("/api/img2book/start", payload());
         resetTaskOutput();
     } catch (e) {
-        alert("启动失败：" + e.message);
+        lAlert("启动失败：" + e.message);
         $("img2bookBtn").disabled = false;
     }
 }
@@ -918,7 +1014,7 @@ function updateImg2bookPreview() {
 
 async function scanImg2book() {
     if (!$("img2bookDir").value.trim()) {
-        alert("请先填写图片根目录");
+        lAlert("请先填写图片根目录");
         $("img2bookDir").focus();
         return;
     }
@@ -1200,7 +1296,7 @@ window.addEventListener("DOMContentLoaded", async () => {
         try {
             await api("/api/reveal", { path });
         } catch (e) {
-            alert("打开失败：" + e.message);
+            lAlert("打开失败：" + e.message);
         }
     };
 
@@ -1228,6 +1324,8 @@ window.addEventListener("DOMContentLoaded", async () => {
      "chkFilterSpaces"].forEach((id) => { $(id).onchange = saveSoon; });
     $("mergeOutDir").oninput = () => { updateMergePreview(); saveSoon(); };
     $("mergeFilename").oninput = () => { updateMergePreview(); saveSoon(); };
+    $("chkMergeChapters").onchange = () => { updateMergePreview(); saveSoon(); };
+    $("epubFilename").oninput = () => { updateEpubNameHint(); saveSoon(); };
 
     // 新工具输入：参数自动保存
     ["splitEpubPath", "splitOutDir", "splitTargetMb", "splitCount",
@@ -1263,13 +1361,13 @@ window.addEventListener("DOMContentLoaded", async () => {
     // 使用记录
     $("usageRefreshBtn").onclick = () => { refreshUsage(); loadImages(); };
     $("usageClearBtn").onclick = async () => {
-        if (!confirm("确定清空图片使用记录？清空后所有图都会被视为未使用，随机不再避开旧图。")) return;
+        if (!(await lConfirm("确定清空图片使用记录？清空后所有图都会被视为未使用，随机不再避开旧图。"))) return;
         try {
             await api("/api/usage/clear", {});
             refreshUsage();
             loadImages();
         } catch (e) {
-            alert("清空失败：" + e.message);
+            lAlert("清空失败：" + e.message);
         }
     };
 

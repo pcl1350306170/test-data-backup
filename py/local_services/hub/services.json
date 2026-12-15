@@ -168,9 +168,9 @@
     {
       "id": "epub_bundler",
       "category": "media",
-      "name": "TXT 合辑转 EPUB",
+      "name": "电子书工具箱",
       "icon": "📚",
-      "desc": "TXT 合辑转 EPUB（随机封面/插图、手动选本、使用记录、可选删源）；TXT 替换/清洗与 TXT 合并；EPUB 拆分、EPUB 插图片、EPUB 替换封面/关键字、图片目录转 EPUB/PDF",
+      "desc": "电子书工具箱（随机封面/插图、手动选本、使用记录、可选删源）；TXT 替换/清洗与 TXT 合并；EPUB 拆分、EPUB 插图片、EPUB 替换封面/关键字、图片目录转 EPUB/PDF",
       "path": "D:\\CODE\\Python\\test-data-backup\\py\\local_services\\epub_bundler",
       "cmd": ["python", "server.py"],
       "port": 8806,

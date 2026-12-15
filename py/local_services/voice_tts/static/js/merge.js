@@ -499,9 +499,12 @@ var Merge = (function () {
       if (d.need_confirm) {
         setRunning(false);
         disconnectSSE();
-        if (window.confirm(d.message || '输出目录已存在，是否继续使用？')) {
+        var confirmMsg = String(d.message || '输出目录已存在，是否继续使用？')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+        layer.confirm(confirmMsg, { title: '确认', icon: 3, btn: ['确定', '取消'] }, function (idx) {
+          layer.close(idx);
           start(test, true);
-        }
+        });
         return;
       }
       App.toast((test ? '测试合并' : '合并') + '已启动，共 ' + d.total + ' 组');

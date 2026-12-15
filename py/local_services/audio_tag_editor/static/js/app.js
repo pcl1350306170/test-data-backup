@@ -36,15 +36,22 @@ async function api(method, url, body) {
     return data;
 }
 
+function _layerEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+}
+
 function toast(title, message, level = "info", ms = 3800) {
-    const wrap = $("#toast-wrap");
-    const el = document.createElement("div");
-    el.className = "toast " + level;
-    el.innerHTML = '<div class="t-title"></div><div class="t-msg"></div>';
-    $(".t-title", el).textContent = title;
-    $(".t-msg", el).textContent = message;
-    wrap.appendChild(el);
-    setTimeout(() => el.remove(), ms);
+    const icon = level === "success" ? 1 : (level === "error" ? 2 : 0);
+    layer.msg('<b>' + _layerEsc(title) + '</b><br>' + _layerEsc(message || ""), { time: ms, icon: icon });
+}
+
+// layer.confirm 的 Promise 封装：确定 → true，取消/关闭 → false
+function lConfirm(msg) {
+    return new Promise(resolve => {
+        layer.confirm(_layerEsc(msg), { title: '确认', icon: 3, btn: ['确定', '取消'] }, idx => {
+            layer.close(idx); resolve(true);
+        }, idx => { layer.close(idx); resolve(false); });
+    });
 }
 
 function debounce(fn, ms) {
@@ -322,7 +329,7 @@ async function startBatch() {
         || c.batch_comment || c.batch_cover_path || c.batch_bg_image_path
         || c.batch_random_cover || c.batch_random_bg;
     if (!hasAny) {
-        if (!confirm("“参数”页全部留空：不会修改任何文本标签和图片，\n但会重写音轨号 n/N 并备份原文件。\n\n确定继续吗？"))
+        if (!(await lConfirm("“参数”页全部留空：不会修改任何文本标签和图片，\n但会重写音轨号 n/N 并备份原文件。\n\n确定继续吗？")))
             return;
     }
     try {
@@ -496,9 +503,9 @@ async function convertWavs() {
         ? "\n其中 " + p.conflict.length + " 个已有同名 mp3，会另存为“名称 (2).mp3”：\n"
           + p.conflict.slice(0, 3).join("、") + (p.conflict.length > 3 ? " …" : "")
         : "";
-    if (!confirm("将把 " + p.count + " 个 .wav 转成 MP3（VBR V0，约 245kbps），\n"
+    if (!(await lConfirm("将把 " + p.count + " 个 .wav 转成 MP3（VBR V0，约 245kbps），\n"
         + "转码成功后删除原 .wav 文件（不可恢复）。" + conflictTip
-        + "\n\n转完后可直接走批量 / JSON 清单处理。确定继续吗？")) return;
+        + "\n\n转完后可直接走批量 / JSON 清单处理。确定继续吗？"))) return;
     try {
         await api("POST", "/api/convert/start", { dir });
         startPolling();
@@ -515,9 +522,9 @@ async function restoreFromBackup() {
         ? "\n上次改过名的 " + plan.orphan_names.length + " 个文件会移入备份目录下的「" +
           plan.trash_dir.split(/[\\/]/).pop() + "」（不删除，可再对照）。"
         : "\n没有发现改名产生的文件。";
-    if (!confirm("将用备份里的原件覆盖当前 " + plan.backup_count + " 个音频，\n"
+    if (!(await lConfirm("将用备份里的原件覆盖当前 " + plan.backup_count + " 个音频，\n"
         + "标签与文件名都回到上一次编辑之前。" + orphanTip
-        + "\n\n备份目录保留不动。确定还原吗？")) return;
+        + "\n\n备份目录保留不动。确定还原吗？"))) return;
     try {
         await api("POST", "/api/restore/start", { dir });
         startPolling();
@@ -532,8 +539,8 @@ async function cleanupBackups() {
     catch (e) { toast("提示", e.message, "warning"); return; }
     if (!info.exists) { toast("提示", "该目录下没有备份文件夹：_backup_标签编辑", "info"); return; }
     if (info.count === 0) { toast("提示", "备份文件夹已空，无需清理", "info"); return; }
-    if (!confirm("将永久删除备份文件夹及其中的 " + info.count + " 个文件：\n" + info.path
-        + "\n\n这些是编辑标签前的原始备份，删除后无法通过本工具回退。\n\n确定继续吗？")) return;
+    if (!(await lConfirm("将永久删除备份文件夹及其中的 " + info.count + " 个文件：\n" + info.path
+        + "\n\n这些是编辑标签前的原始备份，删除后无法通过本工具回退。\n\n确定继续吗？"))) return;
     try {
         const d = await api("POST", "/api/cleanup", { dir });
         toast("已清理", "删除 " + d.count + " 个备份文件", "success");

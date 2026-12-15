@@ -51,6 +51,25 @@ function esc(text) {
     return d.innerHTML;
 }
 
+/* ── layer 弹层辅助 ── */
+function _layerEsc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+}
+
+function lAlert(msg) {
+    layer.alert(_layerEsc(msg), { title: "提示", icon: 0 });
+}
+
+// layer.confirm 的 Promise 封装：确定 → true，取消/关闭 → false
+function lConfirm(msg) {
+    return new Promise((resolve) => {
+        layer.confirm(_layerEsc(msg), { title: "确认", icon: 3, btn: ["确定", "取消"] }, (idx) => {
+            layer.close(idx); resolve(true);
+        }, (idx) => { layer.close(idx); resolve(false); });
+    });
+}
+
 async function postJson(url, body) {
     const res = await fetch(url, {
         method: "POST",
@@ -89,12 +108,12 @@ function renderRecentDirs(dirs) {
 
 async function doScan() {
     const directory = $("dirInput").value.trim().replace(/^"|"$/g, "");
-    if (!directory) { alert("请填写目录路径"); return; }
+    if (!directory) { lAlert("请填写目录路径"); return; }
     $("scanBtn").disabled = true;
     $("scanBtn").textContent = "扫描中...";
     try {
         const result = await postJson("/api/scan", { directory });
-        if (!result.ok) { alert(result.msg); return; }
+        if (!result.ok) { lAlert(result.msg); return; }
         currentDir = result.directory;
         scanItems = result.items.map((it) => ({ ...it, selected: !it.error }));
         window.__analysis = result.analysis;
@@ -104,7 +123,7 @@ async function doScan() {
         $("progressCard").style.display = "none";
         loadConfig();
     } catch (e) {
-        alert(e.message);
+        lAlert(e.message);
     } finally {
         $("scanBtn").disabled = false;
         $("scanBtn").textContent = "扫描";
@@ -191,8 +210,8 @@ function renderFiles() {
 
 async function doMerge() {
     const files = scanItems.filter((it) => it.selected).map((it) => it.path);
-    if (files.length < 2) { alert("至少选择 2 个视频"); return; }
-    if (!confirm(`将按当前顺序拼接 ${files.length} 个视频，确认开始？`)) return;
+    if (files.length < 2) { lAlert("至少选择 2 个视频"); return; }
+    if (!(await lConfirm(`将按当前顺序拼接 ${files.length} 个视频，确认开始？`))) return;
 
     $("mergeBtn").disabled = true;
     try {
@@ -208,7 +227,7 @@ async function doMerge() {
         setProgress(0, `任务已启动（实际模式: ${res.actual_mode === "copy" ? "无损直拷" : "重编码"}）`);
         pollStatus(res.task_id);
     } catch (e) {
-        alert(e.message);
+        lAlert(e.message);
         $("mergeBtn").disabled = false;
     }
 }
@@ -252,7 +271,7 @@ async function pollStatus(taskId) {
 async function revealOutput() {
     try {
         await postJson("/api/reveal", { path: lastOutput });
-    } catch (e) { alert(e.message); }
+    } catch (e) { lAlert(e.message); }
 }
 
 // ── 事件绑定 ────────────────────────────────────────

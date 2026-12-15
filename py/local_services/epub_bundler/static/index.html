@@ -6,6 +6,7 @@
     <title>电子书工具箱 · EPUB 合并 / TXT 处理 / EPUB 工具</title>
     <link rel="icon" type="image/jpeg" href="https://cdn.jsdelivr.net/gh/pcl1350306170/Miscellaneous@refs/heads/main/GPT-IMG/头像/296.jpg">
     <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/lib/layer/theme/default/layer.css">
 </head>
 <body data-tab="epub">
     <!-- ══════════ 顶部固定执行区（按钮 + 进度 + 日志，不随页面滚动） ══════════ -->
@@ -54,7 +55,7 @@
         <main class="main-area">
             <div class="page-header">
                 <div>
-                    <h1 id="pageTitle">📚 TXT 合辑转 EPUB</h1>
+                    <h1 id="pageTitle">📚 电子书工具箱</h1>
                     <p class="subtitle" id="pageSubtitle">自动按每组 N 个分本，或手动勾选几个 txt 合为一本；封面与插图可随机可手选，并记录图片使用情况</p>
                 </div>
                 <button id="themeToggle" class="theme-toggle" title="切换夜间模式">🌙</button>
@@ -155,7 +156,11 @@
                                 <label>作者（可留空）
                                     <input type="text" id="author" placeholder="留空则不写 dc:creator">
                                 </label>
+                                <label>EPUB 文件名（可留空）
+                                    <input type="text" id="epubFilename" spellcheck="false" placeholder="留空 = 按书名（· 拼接）">
+                                </label>
                             </div>
+                            <div id="epubFilenameHint" class="hint" style="margin:-2px 0 10px"></div>
                             <div class="check-row">
                                 <label><input type="checkbox" id="chkStripAds"> 清洗开头广告行与分隔线</label>
                                 <label><input type="checkbox" id="chkNormalize"> 合并硬换行（段落归一）</label>
@@ -174,7 +179,7 @@
                                 </div>
                                 <p class="tip">替换规则（JSON / 数据库）与 7 项清洗开关在「TXT 文档替换」页签中设置；这里只控制生成 EPUB 时是否先执行。</p>
                             </div>
-                            <p class="tip">章节按原文「第X章 / 第X回 / 第X卷 / Chapter N」标记切分；标记少于 3 处的小册子自动回退按字数切片。手动模式下「每组 TXT 数量」不参与分组。</p>
+                            <p class="tip">章节按原文「第X章 / 第X回 / 第X卷 / Chapter N」标记切分；标记少于 3 处的小册子自动回退按字数切片。手动模式下「每组 TXT 数量」不参与分组。填写「EPUB 文件名」且本次只生成 1 本（手动合为一本，或自动模式 TXT 总数不超过每组数量）时，用该名字作为输出文件名与书籍标题；自动生成多本时忽略。</p>
                         </section>
                     </div>
 
@@ -344,7 +349,10 @@
                                 </label>
                             </div>
                             <div id="mergeFilePreview" class="info-line"></div>
-                            <p class="tip">每个 TXT 作为一章，章节标题格式为「第0001章 文件名（不含 .txt）」，章前章后各带 40 个 = 的分隔线（与 txt文件合并.pyw 一致）；输出统一 UTF-8，同名文件会被覆盖。</p>
+                            <div class="check-row">
+                                <label title="勾选=每个文件加章节标题与 40 个 = 分隔线；不勾选=按顺序直接拼接"><input type="checkbox" id="chkMergeChapters"> 生成章节标题与分隔线</label>
+                            </div>
+                            <p class="tip">勾选「生成章节」时每个 TXT 作为一章：标题「第0001章 文件名（不含 .txt）」，章前章后各带 40 个 = 的分隔线（与 txt文件合并.pyw 一致）；不勾选则按顺序直接拼接各文件内容（文件之间空一行）。输出统一 UTF-8，同名文件会被覆盖。</p>
                         </section>
                     </div>
 
@@ -352,12 +360,12 @@
                     <div class="ws-col" id="mergeRight">
                         <section class="card">
                             <div class="card-title">
-                                章节目录预览
+                                <span id="mergePreviewTitle">章节目录预览</span>
                                 <span id="mergeBadge" class="badge"></span>
                             </div>
                             <div id="mergeSummary" class="info-line"></div>
                             <pre id="mergePreview" class="rules-preview merge-preview"></pre>
-                            <p class="tip">合并顺序：手动模式按勾选顺序（可用表格里的 ↑ ↓ 调整），自动模式按文件名排序合并 TXT 来源目录下全部 .txt。</p>
+                            <p class="tip">合并顺序：手动模式按勾选顺序（可用表格里的 ↑ ↓ 或直接拖拽勾选的行调整顺序），自动模式按文件名排序合并 TXT 来源目录下全部 .txt。</p>
                         </section>
 
                         <!-- 共享「执行结果」卡片由 JS 插入到这里 -->
@@ -583,7 +591,7 @@
                         <thead>
                             <tr>
                                 <th style="width:64px">勾选</th>
-                                <th style="width:96px">顺序</th>
+                                <th style="width:96px" title="勾选后可点 ↑ ↓ 或直接拖拽行调整顺序">顺序</th>
                                 <th>文件名</th>
                                 <th style="width:96px">大小</th>
                             </tr>
@@ -591,6 +599,7 @@
                         <tbody id="txtTbody"></tbody>
                     </table>
                 </div>
+                <p class="hint" style="margin:6px 0 0">勾选后可用 ↑ ↓ 或直接拖拽勾选的行调整顺序（手动模式下生效）。</p>
                 <div id="manualPreview" class="info-line" style="display:none"></div>
             </section>
 
@@ -617,6 +626,8 @@
             </section>
         </main>
     </div>
+    <script src="/static/lib/jquery.min.js"></script>
+    <script src="/static/lib/layer/layer.js"></script>
     <script src="/static/js/app.js"></script>
 </body>
 </html>

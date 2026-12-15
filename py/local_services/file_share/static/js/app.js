@@ -73,27 +73,27 @@ var App = {
 
   async rename(i) {
     var f = this.files[i];
-    var newName = prompt('重命名（不改变所在目录）:', f.name);
+    var newName = await lPrompt('重命名（不改变所在目录）', f.name);
     if (!newName || newName === f.name) return;
     var res = await fetch('/api/rename', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: f.name, new_name: newName.trim() })
     });
     var data = await res.json();
-    if (!res.ok) { alert(data.detail || '重命名失败'); return; }
+    if (!res.ok) { lAlert(data.detail || '重命名失败'); return; }
     this.load();
   },
 
   async remove(i) {
     var f = this.files[i];
-    if (!confirm('确认删除「' + f.name + '」？（' + fmtSize(f.size) + '，不可恢复）')) return;
+    if (!(await lConfirm('确认删除「' + f.name + '」？（' + fmtSize(f.size) + '，不可恢复）'))) return;
     var res = await fetch('/api/delete', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: f.name })
     });
     if (!res.ok) {
       var data = await res.json();
-      alert(data.detail || '删除失败');
+      lAlert(data.detail || '删除失败');
       return;
     }
     this.load();
@@ -221,6 +221,38 @@ function clearDoneProgress() {
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* ── layer 弹层辅助 ── */
+function _layerEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+}
+
+function lAlert(msg) {
+  layer.alert(_layerEsc(msg), { title: '提示', icon: 0 });
+}
+
+// layer.confirm 的 Promise 封装：确定 → true，取消/关闭 → false
+function lConfirm(msg) {
+  return new Promise(function (resolve) {
+    layer.confirm(_layerEsc(msg), { title: '确认', icon: 3, btn: ['确定', '取消'] }, function (idx) {
+      layer.close(idx); resolve(true);
+    }, function (idx) { layer.close(idx); resolve(false); });
+  });
+}
+
+// layer.prompt 的 Promise 封装：确定 → 输入文本，取消/关闭 → null
+function lPrompt(title, value) {
+  return new Promise(function (resolve) {
+    var done = false;
+    layer.prompt({
+      title: title, value: value || '',
+      end: function () { if (!done) resolve(null); }
+    }, function (val, idx) {
+      done = true; layer.close(idx); resolve(val);
+    });
+  });
 }
 
 function fmtSize(n) {

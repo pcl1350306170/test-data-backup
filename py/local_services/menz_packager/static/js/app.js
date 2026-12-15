@@ -28,11 +28,8 @@ var App = (function () {
   }
 
   function toast(msg, ms) {
-    var t = $('toast');
-    t.textContent = msg;
-    t.style.display = 'block';
-    clearTimeout(t._h);
-    t._h = setTimeout(function () { t.style.display = 'none'; }, ms || 3000);
+    layer.msg(String(msg == null ? '' : msg).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/\n/g, '<br>'), { time: ms || 3000 });
   }
 
   function val(id) { return ($(id).value || '').trim(); }

@@ -431,7 +431,7 @@ async function resumeJob(id) {
 }
 
 async function discardJob(id, name) {
-    if (!confirm(`确定丢弃任务「${name || id}」？已合成的音频会一并删除。`)) return;
+    if (!(await lConfirm(`确定丢弃任务「${name || id}」？已合成的音频会一并删除。`))) return;
     try {
         const res = await fetch(`/api/task/${id}`, { method: 'DELETE' });
         const d = await res.json();
@@ -490,12 +490,20 @@ function hideError() {
 }
 
 function showToast(msg) {
-    const t = document.createElement('div');
-    t.className = 'toast';
-    t.textContent = msg;
-    document.body.appendChild(t);
-    setTimeout(() => t.classList.add('show'), 10);
-    setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 3000);
+    layer.msg(_layerEsc(msg), { time: 3000 });
+}
+
+function _layerEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+}
+
+// layer.confirm 的 Promise 封装：确定 → true，取消/关闭 → false
+function lConfirm(msg) {
+    return new Promise(resolve => {
+        layer.confirm(_layerEsc(msg), { title: '确认', icon: 3, btn: ['确定', '取消'] }, idx => {
+            layer.close(idx); resolve(true);
+        }, idx => { layer.close(idx); resolve(false); });
+    });
 }
 
 // ── CosyVoice 音色面板 ────────────────────────────────

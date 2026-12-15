@@ -188,6 +188,10 @@ def run_bundle(tm, cfg, params):
         avoid_in_task = bool(params.get("avoid_used_in_task", False))
         delete_source = bool(params.get("delete_source", False))
         clean_on = bool(params.get("text_clean_enabled", False))
+        custom_raw = str(params.get("epub_filename") or "").strip()
+        if custom_raw.lower().endswith(".epub"):
+            custom_raw = custom_raw[:-5].strip()
+        custom_name = safe_stem(custom_raw) if custom_raw else ""
 
         if not txt_dir.is_dir():
             tm.finish("error", message="TXT 目录不存在：%s" % txt_dir, elapsed=time.time() - started)
@@ -246,6 +250,12 @@ def run_bundle(tm, cfg, params):
             tm.log("成书方式 : 手动勾选 %d 个 txt 合为 1 本" % len(groups[0]))
         else:
             tm.log("分组方式 : 每 %d 个 txt 一本，共 %d 本" % (group_size, total_books))
+        if custom_name:
+            if total_books == 1:
+                tm.log("文件名   : %s.epub（手动指定，同时作为书籍标题）" % custom_name)
+            else:
+                tm.log("[提示] 已填写 EPUB 文件名「%s」，但本次会生成 %d 本，自定义文件名不生效"
+                       % (custom_name, total_books))
         tm.log("封面     : %s" % (
             ("手选 %d 张按顺序轮换" % len(cover_pick)) if cover_pick
             else ("竖向随机（候选 %d 张）" % len(covers) if covers else "无（不写封面）")))
@@ -272,7 +282,11 @@ def run_bundle(tm, cfg, params):
                 return
 
             book_title = sep.join(p.stem for p in group)
-            out_path = out_dir / (safe_stem(book_title) + ".epub")
+            if custom_name and total_books == 1:
+                book_title = custom_name
+                out_path = out_dir / (custom_name + ".epub")
+            else:
+                out_path = out_dir / (safe_stem(book_title) + ".epub")
             tm.progress(book_idx - 1, total_books, book_title)
 
             if out_path.exists() and not overwrite:
@@ -510,8 +524,9 @@ def run_replace(tm, cfg, params):
 def run_merge(tm, cfg, params):
     """「TXT 文档合并」：把多个 TXT 按顺序合并为一个 UTF-8 TXT。
 
-    每个文件作为一章，章节标题格式：第0001章 文件名（不含 .txt），
-    章前章后各带 40 个 = 的分隔线（与 py/book/txt文件合并.pyw 一致）。
+    merge_with_chapters=True：每个文件作为一章，标题「第0001章 文件名（不含 .txt）」，
+    章前章后各带 40 个 = 的分隔线（与 py/book/txt文件合并.pyw 一致）；
+    False：不生成章节，按顺序直接拼接各文件内容（文件之间空一行）。
     流式写入同目录 .tmp 再原子替换，避免所有文本同时驻留内存。
     """
     started = time.time()
@@ -556,6 +571,7 @@ def run_merge(tm, cfg, params):
         if not filename.endswith(".txt"):
             filename += ".txt"
         out_path = out_dir / filename
+        with_chapters = bool(params.get("merge_with_chapters", True))
 
         out_dir.mkdir(parents=True, exist_ok=True)
         tm.log("=" * 64)
@@ -564,7 +580,9 @@ def run_merge(tm, cfg, params):
             "手动勾选（按勾选顺序）" if mode == "manual" else "目录全部 TXT（按文件名排序）"))
         tm.log("待合并   : %d 个" % len(files))
         tm.log("输出文件 : %s" % out_path)
-        tm.log("章节格式 : 第0001章 文件名（上下各 40 个 = 的分隔线）")
+        tm.log("章节格式 : %s" % (
+            "第0001章 文件名（上下各 40 个 = 的分隔线）" if with_chapters
+            else "不生成章节：按顺序直接拼接（文件之间空一行）"))
         tm.log("=" * 64)
 
         total = len(files)
@@ -606,14 +624,18 @@ def run_merge(tm, cfg, params):
                     tm.progress(idx, total)
                     continue
                 lines = len(content.splitlines())
-                fh.write("\n\n" + "=" * 40 + "\n")
-                fh.write(title + "\n")
-                fh.write("=" * 40 + "\n\n")
+                if with_chapters:
+                    fh.write("\n\n" + "=" * 40 + "\n")
+                    fh.write(title + "\n")
+                    fh.write("=" * 40 + "\n\n")
+                elif success > 0:
+                    fh.write("\n\n")
                 fh.write(content)
                 del content
                 success += 1
                 tm.status["done"] = success
-                tm.log("[%d/%d] %s（%d 行，%s）" % (idx, total, title, lines, enc))
+                tm.log("[%d/%d] %s（%d 行，%s）" % (
+                    idx, total, title if with_chapters else path.name, lines, enc))
                 tm.progress(idx, total)
 
             fh.close()

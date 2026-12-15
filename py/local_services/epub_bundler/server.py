@@ -21,13 +21,14 @@ PARAM_KEYS = (
     "txt_dir", "image_dir", "out_dir", "group_size", "images_per_book",
     "cover_min_short", "max_chapter_chars", "remove_chapter_marks",
     "strip_ads", "normalize_paragraphs", "overwrite", "author", "sep",
+    "epub_filename",
     "select_mode", "selected_txts", "cover_images", "illustration_images",
     "random_illu_count", "avoid_used", "avoid_used_in_task", "delete_source",
     "text_clean_enabled", "use_json_rules", "json_rules_path", "use_db_rules",
     "db_config_path", "clean_chapter_titles", "remove_empty_lines",
     "remove_duplicate_lines", "filter_bracket_lines", "replace_spaces",
     "filter_abnormal_spaces", "fix_abnormal_line_breaks", "clean_out_dir",
-    "merge_out_dir", "merge_filename",
+    "merge_out_dir", "merge_filename", "merge_with_chapters",
     "split_epub_path", "split_out_dir", "split_mode", "split_target_mb", "split_count",
     "insert_epub_path", "insert_img_dir", "insert_out_dir",
     "epub_replace_path", "epub_replace_cover", "epub_replace_out_dir",
@@ -102,6 +103,14 @@ def scan(body: dict):
             "bytes": sum(p.stat().st_size for p in chunk),
             "names": [p.name for p in chunk],
         })
+
+    # 自定义 EPUB 文件名：仅当本次只生成 1 本时生效（同时作为书名）
+    custom_raw = str(params.get("epub_filename") or "").strip()
+    if custom_raw.lower().endswith(".epub"):
+        custom_raw = custom_raw[:-5].strip()
+    custom_name = tasks.safe_stem(custom_raw) if custom_raw else ""
+    if custom_name and len(groups) == 1:
+        groups[0]["title"] = custom_name
 
     img_info = {"dir": str(img_dir), "total": 0, "portrait": 0, "covers": 0, "cached": True}
     if img_dir.is_dir():

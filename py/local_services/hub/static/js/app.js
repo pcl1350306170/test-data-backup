@@ -36,12 +36,21 @@ var Hub = (function () {
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  // layer 弹层内容按 HTML 渲染，纯文本先转义并把换行变成 <br>
+  function _layerText(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+  }
+
   function toast(msg, ms) {
-    var t = $('toast');
-    t.textContent = msg;
-    t.style.display = 'block';
-    clearTimeout(t._h);
-    t._h = setTimeout(function () { t.style.display = 'none'; }, ms || 2500);
+    layer.msg(_layerText(msg), { time: ms || 2500 });
+  }
+
+  // 确认框：点「确定」后执行 ok，取消/关闭不做任何事
+  function askConfirm(msg, ok) {
+    layer.confirm(_layerText(msg), { title: '确认', icon: 3, btn: ['确定', '取消'] }, function (idx) {
+      layer.close(idx); ok();
+    });
   }
 
   // 服务地址用当前页面的 host 拼，手机/其他电脑访问时点开也是局域网地址
@@ -305,7 +314,7 @@ var Hub = (function () {
           var msg = '预检未通过：\n' + bad.map(function (c) {
             return '❌ ' + c.label + ' — ' + c.detail;
           }).join('\n') + '\n\n仍要启动吗？';
-          if (confirm(msg)) { pendingStart[sid] = Date.now(); doStart(sid, true); }
+          askConfirm(msg, function () { pendingStart[sid] = Date.now(); doStart(sid, true); });
         }
         if (res.d.warning) toast(res.d.warning, 6000);
         setTimeout(load, 1200);
@@ -317,13 +326,14 @@ var Hub = (function () {
   }
 
   function stop(sid) {
-    if (!confirm('确定停止该服务？未保存的任务会中断。')) return;
-    fetch('/api/services/' + sid + '/stop', { method: 'POST' }).then(function (r) {
-      return r.json().then(function (d) { return { ok: r.ok, d: d }; });
-    }).then(function (res) {
-      if (!res.ok) throw new Error(res.d.detail || '停止失败');
-      setTimeout(load, 1200);
-    }).catch(function (e) { toast(e.message, 3500); load(); });
+    askConfirm('确定停止该服务？未保存的任务会中断。', function () {
+      fetch('/api/services/' + sid + '/stop', { method: 'POST' }).then(function (r) {
+        return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+      }).then(function (res) {
+        if (!res.ok) throw new Error(res.d.detail || '停止失败');
+        setTimeout(load, 1200);
+      }).catch(function (e) { toast(e.message, 3500); load(); });
+    });
   }
 
   // 强制重启：按端口反查真实占用者杀掉再启动，用于"端口被占但服务不应答"
@@ -331,47 +341,49 @@ var Hub = (function () {
     var s = services.filter(function (x) { return x.id === sid; })[0];
     var name = s ? s.name : sid;
     var port = s ? s.port : '?';
-    if (!confirm('将结束占用端口 ' + port + ' 的进程，然后重新启动「' + name + '」。\n\n'
-                 + '用于服务卡死、点启动一直提示端口被占用的情况。继续？')) return;
-    pendingStart[sid] = Date.now();
-    toast('正在强制重启…', 4000);
-    fetch('/api/services/' + sid + '/restart', { method: 'POST' }).then(function (r) {
-      return r.json().then(function (d) { return { ok: r.ok, d: d }; });
-    }).then(function (res) {
-      if (!res.ok) throw new Error(res.d.detail || '强制重启失败');
-      toast(name + ' 已重启，PID ' + res.d.pid
-            + (res.d.killed ? '（已结束旧进程 ' + res.d.killed + '）' : ''), 5000);
-      if (res.d.warning) toast(res.d.warning, 6000);
-      setTimeout(load, 1200);
-    }).catch(function (e) { delete pendingStart[sid]; toast(e.message, 5000); load(); });
+    askConfirm('将结束占用端口 ' + port + ' 的进程，然后重新启动「' + name + '」。\n\n'
+               + '用于服务卡死、点启动一直提示端口被占用的情况。继续？', function () {
+      pendingStart[sid] = Date.now();
+      toast('正在强制重启…', 4000);
+      fetch('/api/services/' + sid + '/restart', { method: 'POST' }).then(function (r) {
+        return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+      }).then(function (res) {
+        if (!res.ok) throw new Error(res.d.detail || '强制重启失败');
+        toast(name + ' 已重启，PID ' + res.d.pid
+              + (res.d.killed ? '（已结束旧进程 ' + res.d.killed + '）' : ''), 5000);
+        if (res.d.warning) toast(res.d.warning, 6000);
+        setTimeout(load, 1200);
+      }).catch(function (e) { delete pendingStart[sid]; toast(e.message, 5000); load(); });
+    });
   }
 
   // 打包并重启：停服 → mvn package → 成功后自动重启；过程与结果都展示在日志弹窗
   function rebuild(sid) {
     var s = services.filter(function (x) { return x.id === sid; })[0];
     var label = (s && s.build_label) ? s.build_label : 'mvn package';
-    if (!confirm('将停止「' + (s ? s.name : sid) + '」→ 执行 ' + label + ' → 成功后自动重启。\n\n'
-                 + '打包期间该服务不可用；打包失败不会自动重启（旧 jar 保留）。\n继续？')) return;
-    modalMode = 'log'; modalSid = sid; modalKind = 'build';
-    $('logModalTitle').textContent = '打包中 — ' + (s ? s.name : sid);
-    $('logBox').textContent = '已提交打包任务，Maven 编译中…（首次可能较慢）';
-    $('logModal').style.display = 'flex';
-    var poll = setInterval(refreshLog, 2000);
-    fetch('/api/services/' + sid + '/build', { method: 'POST' })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-      .then(function (res) {
-        clearInterval(poll);
-        if (!res.ok) throw new Error(res.d.detail || '打包请求失败');
-        refreshLog();
-        if (res.d.ok) {
-          toast((s ? s.name : sid) + ' 打包完成并已重启，PID ' + res.d.pid, 5000);
-        } else {
-          toast('打包未完成（' + (res.d.stage === 'start' ? '启动阶段' : '构建阶段') + '）：'
-                + (res.d.detail || '未知') + '，详情见弹窗', 7000);
-        }
-        load();
-      })
-      .catch(function (e) { clearInterval(poll); toast(e.message, 6000); load(); });
+    askConfirm('将停止「' + (s ? s.name : sid) + '」→ 执行 ' + label + ' → 成功后自动重启。\n\n'
+               + '打包期间该服务不可用；打包失败不会自动重启（旧 jar 保留）。\n继续？', function () {
+      modalMode = 'log'; modalSid = sid; modalKind = 'build';
+      $('logModalTitle').textContent = '打包中 — ' + (s ? s.name : sid);
+      $('logBox').textContent = '已提交打包任务，Maven 编译中…（首次可能较慢）';
+      $('logModal').style.display = 'flex';
+      var poll = setInterval(refreshLog, 2000);
+      fetch('/api/services/' + sid + '/build', { method: 'POST' })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          clearInterval(poll);
+          if (!res.ok) throw new Error(res.d.detail || '打包请求失败');
+          refreshLog();
+          if (res.d.ok) {
+            toast((s ? s.name : sid) + ' 打包完成并已重启，PID ' + res.d.pid, 5000);
+          } else {
+            toast('打包未完成（' + (res.d.stage === 'start' ? '启动阶段' : '构建阶段') + '）：'
+                  + (res.d.detail || '未知') + '，详情见弹窗', 7000);
+          }
+          load();
+        })
+        .catch(function (e) { clearInterval(poll); toast(e.message, 6000); load(); });
+    });
   }
 
   // ── Git：拉取 / 切分支 ────────────────────────────
@@ -447,18 +459,20 @@ var Hub = (function () {
   }
 
   function gitPull(sid) {
-    if (!confirm('拉取当前分支最新代码（只快进）→ 停服 → 编译 → 重启。\n\n'
-                 + '本地有未推送提交时 git 会拒绝；编译期间服务不可用。\n继续？')) return;
-    runGitOp(sid, '/git/pull', '拉取');
+    askConfirm('拉取当前分支最新代码（只快进）→ 停服 → 编译 → 重启。\n\n'
+               + '本地有未推送提交时 git 会拒绝；编译期间服务不可用。\n继续？', function () {
+      runGitOp(sid, '/git/pull', '拉取');
+    });
   }
 
   function gitCheckout(sid, branch) {
     if (!branch) return;
-    if (!confirm('切换到分支「' + branch + '」→ 停服 → 编译 → 重启。\n\n'
-                 + '本地改动会被覆盖时 git 会拒绝并说明原因；编译期间服务不可用。\n继续？')) return;
-    $('gitModal').style.display = 'none';
-    gitSid = null;
-    runGitOp(sid, '/git/checkout?branch=' + encodeURIComponent(branch), '切换到 ' + branch);
+    askConfirm('切换到分支「' + branch + '」→ 停服 → 编译 → 重启。\n\n'
+               + '本地改动会被覆盖时 git 会拒绝并说明原因；编译期间服务不可用。\n继续？', function () {
+      $('gitModal').style.display = 'none';
+      gitSid = null;
+      runGitOp(sid, '/git/checkout?branch=' + encodeURIComponent(branch), '切换到 ' + branch);
+    });
   }
 
   // git 操作与打包共用日志弹窗：先看 git 结果，再看编译日志
@@ -496,14 +510,15 @@ var Hub = (function () {
 
   function claim(sid) {
     var s = services.filter(function (x) { return x.id === sid; })[0];
-    if (!confirm('接管后 Hub 将管理该进程（端口 ' + (s ? s.port : '?') + ' 的监听进程），可一键停止。\n注意：停止会连同其控制台窗口一起关闭。确认接管？')) return;
-    fetch('/api/services/' + sid + '/claim', { method: 'POST' }).then(function (r) {
-      return r.json().then(function (d) { return { ok: r.ok, d: d }; });
-    }).then(function (res) {
-      if (!res.ok) throw new Error(res.d.detail || '接管失败');
-      toast('已接管 PID ' + res.d.pid);
-      load();
-    }).catch(function (e) { toast(e.message, 3500); });
+    askConfirm('接管后 Hub 将管理该进程（端口 ' + (s ? s.port : '?') + ' 的监听进程），可一键停止。\n注意：停止会连同其控制台窗口一起关闭。确认接管？', function () {
+      fetch('/api/services/' + sid + '/claim', { method: 'POST' }).then(function (r) {
+        return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+      }).then(function (res) {
+        if (!res.ok) throw new Error(res.d.detail || '接管失败');
+        toast('已接管 PID ' + res.d.pid);
+        load();
+      }).catch(function (e) { toast(e.message, 3500); });
+    });
   }
 
   function openFolder(sid) {

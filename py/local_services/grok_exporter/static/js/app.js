@@ -20,14 +20,15 @@
   // 导出前编辑覆盖（按预览上下文隔离，仅内存保存；重新加载 JSON / 刷新页面后清空）
   const edits = new Map(); // contextKey -> { mode, format, index, selectedSig, optionsSig, text }
 
+  // layer 弹层内容按 HTML 渲染，纯文本先转义并把换行变成 <br>
+  function _layerEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+  }
+
   // ── 通用：toast / fetch 包装 ─────────────────────
-  let toastTimer = null;
   function toast(msg, type = '') {
-    const el = $('#toast');
-    el.textContent = msg;
-    el.className = 'toast ' + type;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+    const icon = type === 'ok' ? 1 : (type === 'err' ? 2 : 0);
+    layer.msg(_layerEsc(msg), { time: 3500, icon: icon });
   }
 
   async function api(url, opts = {}) {

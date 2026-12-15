@@ -6,6 +6,7 @@
 <title>Grok 会话导出工具</title>
 <link rel="icon" type="image/jpeg" href="https://cdn.jsdelivr.net/gh/pcl1350306170/Miscellaneous@refs/heads/main/GPT-IMG/头像/284.jpg">
 <link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/lib/layer/theme/default/layer.css">
 </head>
 <body>
 <div class="app">
@@ -108,12 +109,12 @@
 
       <div class="cfg-block wide">
         <h3>其他选项</h3>
-        <label><input type="checkbox" id="opt-title" checked> 文件开头添加会话标题</label>
-        <label><input type="checkbox" id="opt-time-meta" checked> 添加创建时间和修改时间</label>
-        <label><input type="checkbox" id="opt-sender-label" checked> 为每条消息添加发送者标识</label>
-        <label><input type="checkbox" id="opt-timestamp" checked> 为每条消息添加时间戳</label>
-        <label><input type="checkbox" id="opt-separator" checked> 消息之间添加分隔线</label>
-        <label><input type="checkbox" id="opt-preserve-md" checked> 保留原始 Markdown 格式 / 代码块 / 段落</label>
+        <label><input type="checkbox" id="opt-title"> 文件开头添加会话标题</label>
+        <label><input type="checkbox" id="opt-time-meta"> 添加创建时间和修改时间</label>
+        <label><input type="checkbox" id="opt-sender-label"> 为每条消息添加发送者标识</label>
+        <label><input type="checkbox" id="opt-timestamp"> 为每条消息添加时间戳</label>
+        <label><input type="checkbox" id="opt-separator"> 消息之间添加分隔线</label>
+        <label><input type="checkbox" id="opt-preserve-md"> 保留原始 Markdown 格式 / 代码块 / 段落</label>
       </div>
     </div>
   </section>
@@ -174,6 +175,8 @@
 
 <div id="toast" class="toast hidden"></div>
 
+<script src="/static/lib/jquery.min.js"></script>
+<script src="/static/lib/layer/layer.js"></script>
 <script src="/static/js/app.js"></script>
 </body>
 </html>

@@ -8,12 +8,19 @@ var App = (function () {
   // ── 工具函数 ──────────────────────────────────────
   function $(id) { return document.getElementById(id); }
 
+  function _layerEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+  }
+
   function toast(msg, ms) {
-    var t = $('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('show'); }, ms || 2500);
+    layer.msg(_layerEsc(msg), { time: ms || 2500 });
+  }
+
+  // 确认框：点「确定」后执行 ok
+  function askConfirm(msg, ok) {
+    layer.confirm(_layerEsc(msg), { title: '确认', icon: 3, btn: ['确定', '取消'] }, function (idx) {
+      layer.close(idx); ok();
+    });
   }
 
   function show(el) { if (typeof el === 'string') el = $(el); if (el) el.style.display = ''; }
@@ -286,17 +293,18 @@ var App = (function () {
   }
 
   function deleteAudio(filename) {
-    if (!confirm('确定删除「' + filename + '」？')) return;
-    fetch('/api/audio/delete', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ filename: filename })
-    }).then(function (r) {
-      if (!r.ok) throw new Error('删除失败');
-      return r.json();
-    }).then(function () {
-      toast('已删除');
-      loadAudioList();
-    }).catch(function (e) { toast(e.message); });
+    askConfirm('确定删除「' + filename + '」？', function () {
+      fetch('/api/audio/delete', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: filename })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('删除失败');
+        return r.json();
+      }).then(function () {
+        toast('已删除');
+        loadAudioList();
+      }).catch(function (e) { toast(e.message); });
+    });
   }
 
   // ── 获取当前合成参数 ──────────────────────────────
@@ -467,21 +475,22 @@ var App = (function () {
   }
 
   function cleanTaskTemp(taskId) {
-    if (!confirm('确定清理该任务的中间文件吗？（成品文件不受影响）')) return;
-    fetch('/api/tasks/' + encodeURIComponent(taskId) + '/clean_temp', { method: 'POST' })
-      .then(function (r) {
-        return r.json().then(function (d) {
-          if (!r.ok) throw new Error(d.detail || '清理失败');
-          return d;
-        });
-      }).then(function (d) {
-        var msg = '中间文件已清理';
-        if (d.removed && d.removed.temp) {
-          msg += '（' + d.removed.temp + ' 个目录）';
-        }
-        toast(msg);
-        loadTaskList();
-      }).catch(function (e) { toast(e.message, 3000); });
+    askConfirm('确定清理该任务的中间文件吗？（成品文件不受影响）', function () {
+      fetch('/api/tasks/' + encodeURIComponent(taskId) + '/clean_temp', { method: 'POST' })
+        .then(function (r) {
+          return r.json().then(function (d) {
+            if (!r.ok) throw new Error(d.detail || '清理失败');
+            return d;
+          });
+        }).then(function (d) {
+          var msg = '中间文件已清理';
+          if (d.removed && d.removed.temp) {
+            msg += '（' + d.removed.temp + ' 个目录）';
+          }
+          toast(msg);
+          loadTaskList();
+        }).catch(function (e) { toast(e.message, 3000); });
+    });
   }
 
   // ── 初始化 ──────────────────────────────────────

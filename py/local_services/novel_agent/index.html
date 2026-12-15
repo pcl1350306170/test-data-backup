@@ -36,6 +36,7 @@ button.primary{background:var(--accent);color:#fff;}
 .card{box-shadow:none;}
 }
 </style>
+<link rel="stylesheet" href="/static/lib/layer/theme/default/layer.css">
 </head>
 <body>
 <div class="wrap">
@@ -59,6 +60,8 @@ button.primary{background:var(--accent);color:#fff;}
   </div>
 </div>
 <footer>数据完全在本机运行 · 局域网访问：本机IP:8000 · 模型 <span id="modelName">…</span></footer>
+<script src="/static/lib/jquery.min.js"></script>
+<script src="/static/lib/layer/layer.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 fetch('/api/health').then(r=>r.json()).then(h=>{

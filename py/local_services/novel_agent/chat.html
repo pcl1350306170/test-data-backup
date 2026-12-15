@@ -298,6 +298,7 @@
       }
     }
   </style>
+<link rel="stylesheet" href="/static/lib/layer/theme/default/layer.css">
 </head>
 
 <body>
@@ -375,8 +376,37 @@
     <footer>请求由本机服务转发到 Ollama，局域网任何设备都可使用 · 首次生成需加载模型，等待稍长属正常</footer>
   </div>
 
+<script src="/static/lib/jquery.min.js"></script>
+<script src="/static/lib/layer/layer.js"></script>
   <script>
     const $ = id => document.getElementById(id);
+
+    /* ---------- layer 弹层辅助 ---------- */
+    function _layerEsc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+    }
+    // layer.confirm 的 Promise 封装：确定 → true，取消/关闭 → false
+    function lConfirm(msg) {
+      return new Promise(function (resolve) {
+        layer.confirm(_layerEsc(msg), { title: '确认', icon: 3, btn: ['确定', '取消'] }, function (idx) {
+          layer.close(idx); resolve(true);
+        }, function (idx) { layer.close(idx); resolve(false); });
+      });
+    }
+    // layer.prompt 的 Promise 封装：确定 → 输入文本，取消/关闭 → null
+    function lPrompt(title, value) {
+      return new Promise(function (resolve) {
+        var done = false;
+        layer.prompt({
+          title: title, value: value || '',
+          end: function () { if (!done) resolve(null); }
+        }, function (val, idx) {
+          done = true; layer.close(idx); resolve(val);
+        });
+      });
+    }
+
     let messages = [];
     let abortCtrl = null;
     let generating = false;
@@ -423,7 +453,7 @@
     $('btnSavePreset').addEventListener('click', async () => {
       const content = $('systemPrompt').value.trim();
       if (!content) { showErr('请先在整体要求框里写内容。'); return; }
-      const name = prompt('给这个预设起个名字（例如：英语老师）：');
+      const name = await lPrompt('给这个预设起个名字（例如：英语老师）：');
       if (!name) return;
       try {
         await fetch('/api/prompts', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ name: name, content: content }) });
@@ -437,7 +467,7 @@
       const content = $('systemPrompt').value.trim();
       if (!content) { showErr('整体要求框是空的，没有可保存的内容。'); return; }
       const old = presets.find(x => x.id === id);
-      const name = prompt('更新这个预设的名字（原：' + (old ? old.name : '') + '）：', old ? old.name : '');
+      const name = await lPrompt('更新这个预设的名字（原：' + (old ? old.name : '') + '）：', old ? old.name : '');
       if (name === null) return;
       try {
         await fetch('/api/prompts/' + id, { method: 'PUT', headers: authHeaders(), body: JSON.stringify({ name: name, content: content }) });
@@ -449,7 +479,7 @@
     $('btnDelPreset').addEventListener('click', async () => {
       const id = $('presetSel').value;
       if (!id) { showErr('先在下拉里选中要删除的预设。'); return; }
-      if (!confirm('确定删除这个预设？')) return;
+      if (!(await lConfirm('确定删除这个预设？'))) return;
       try {
         await fetch('/api/prompts/' + id, { method: 'DELETE', headers: authHeaders() });
         await loadPresets();

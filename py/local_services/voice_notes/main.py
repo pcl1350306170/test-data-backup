@@ -20,6 +20,7 @@ import uvicorn
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import db
@@ -29,6 +30,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 PORT = 8010
 
 app = FastAPI(title="语音速记本（MySQL）")
+app.mount("/static", StaticFiles(directory=os.path.join(BASE, "static")), name="static")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 PULL_LOCK = threading.Lock()

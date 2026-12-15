@@ -5,13 +5,22 @@ let lastLogcatChannel = null;
 let deviceCache = [];
 
 /* ── 工具函数 ── */
+function _layerEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+}
+
 function toast(title, msg, level = 'info', dur = 4000) {
-    const el = document.createElement('div');
-    el.className = `toast ${level}`;
-    el.innerHTML = `<b>${title}</b>${msg || ''}`;
-    el.onclick = () => el.remove();
-    $('toastWrap').appendChild(el);
-    setTimeout(() => el.remove(), dur);
+    const icon = level === 'success' ? 1 : (level === 'error' ? 2 : 0);
+    layer.msg('<b>' + _layerEsc(title) + '</b> ' + _layerEsc(msg || ''), { time: dur, icon: icon });
+}
+
+// layer.confirm 的 Promise 封装：确定 → true，取消/关闭 → false
+function lConfirm(msg) {
+    return new Promise(resolve => {
+        layer.confirm(_layerEsc(msg), { title: '确认', icon: 3, btn: ['确定', '取消'] }, idx => {
+            layer.close(idx); resolve(true);
+        }, idx => { layer.close(idx); resolve(false); });
+    });
 }
 
 function opLog(msg) {
@@ -171,7 +180,7 @@ async function disconnectSelected() {
 
 async function disconnectAll() {
     if (!deviceCache.length) { toast('提示', '无已连接设备', 'info'); return; }
-    if (!confirm(`确定断开所有 ${deviceCache.length} 台设备？`)) return;
+    if (!(await lConfirm(`确定断开所有 ${deviceCache.length} 台设备？`))) return;
     const r = await api('/api/disconnect_all', { method: 'POST' });
     opLog(r.ok ? `⛔ ${r.msg}` : '⚠️ 断开所有失败');
     refreshDevices();
@@ -251,7 +260,7 @@ async function installApk() {
 async function clearDevice() {
     const serial = $('clearDeviceSelect').value;
     if (!serial) { toast('提示', '请选择目标设备', 'warning'); return; }
-    if (!confirm(`⚠️ 高危操作\n将清空设备 ${serial} 的配置并重启！\n确认继续？`)) return;
+    if (!(await lConfirm(`⚠️ 高危操作\n将清空设备 ${serial} 的配置并重启！\n确认继续？`))) return;
 
     $('clearBtn').disabled = true;
     const box = $('clearLog');

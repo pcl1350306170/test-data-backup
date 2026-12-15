@@ -18,6 +18,7 @@ import requests
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import novel_writer as nw
@@ -60,6 +61,7 @@ CFG = load_cfg()
 os.makedirs(nw.CONFIG["books_dir"], exist_ok=True)
 
 app = FastAPI(title="本地AI小说服务")
+app.mount("/static", StaticFiles(directory=os.path.join(BASE, "static")), name="static")
 
 # ---------------------------------------------------------------- 任务管理
 JOBS = {}          # id -> job dict

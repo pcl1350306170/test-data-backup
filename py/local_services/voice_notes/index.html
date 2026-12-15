@@ -708,6 +708,7 @@
       }
     }
   </style>
+<link rel="stylesheet" href="/static/lib/layer/theme/default/layer.css">
 </head>
 
 <body>
@@ -842,6 +843,8 @@
 
   <div id="toast"></div>
 
+<script src="/static/lib/jquery.min.js"></script>
+<script src="/static/lib/layer/layer.js"></script>
   <script>
     (function () {
       var LS_THEME = 'vn_local_theme';
@@ -852,9 +855,17 @@
       function $(id) { return document.getElementById(id); }
       var listEl = $('list'), emptyEl = $('empty'), toastEl = $('toast');
 
+      function _layerEsc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+      }
       function toast(m) {
-        toastEl.textContent = m; toastEl.classList.add('show');
-        clearTimeout(toastEl._t); toastEl.classList.add('show'); toastEl._t = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+        layer.msg(_layerEsc(m), { time: 2200 });
+      }
+      // 确认框：点「确定」后执行 ok
+      function askConfirm(msg, ok) {
+        layer.confirm(_layerEsc(msg), { title: '确认', icon: 3, btn: ['确定', '取消'] }, function (idx) {
+          layer.close(idx); ok();
+        });
       }
       function esc(s) { return (s == null ? '' : String(s)); }
       function api(path, opts) {
@@ -1005,8 +1016,9 @@
           ops.appendChild(btn('复制', function () { copy(n); }));
           ops.appendChild(btn('编辑', function () { openEdit(n); }));
           var del = btn('删除', function () {
-            if (confirm('本地删除这条记录？（删除后不会被 GitHub 拉回来）'))
+            askConfirm('本地删除这条记录？（删除后不会被 GitHub 拉回来）', function () {
               api('/api/notes/' + n.id, { method: 'DELETE' }).then(function () { toast('已删除'); refreshMeta(); reload(); }).catch(function (e) { toast(e.message); });
+            });
           });
           del.className = 'del'; ops.appendChild(del);
           if (n.updated_at) { var u = document.createElement('span'); u.className = 'kv'; u.textContent = '编辑 ' + n.updated_at + (n.source === 'github' ? ' · 来自 GitHub' : ''); ops.appendChild(u); }
@@ -1181,8 +1193,9 @@
           d.innerHTML = '<span></span>'; d.firstChild.textContent = c.name + '（' + (c.count || 0) + '）';
           var x = document.createElement('button'); x.className = 'more'; x.textContent = '删除';
           x.onclick = function () {
-            if (confirm('删除分类「' + c.name + '」？其中的记录会变为未分类。'))
+            askConfirm('删除分类「' + c.name + '」？其中的记录会变为未分类。', function () {
               api('/api/categories/' + c.id, { method: 'DELETE' }).then(function () { refreshMeta(); reload(); }).catch(function (e) { toast(e.message); });
+            });
           };
           d.appendChild(x); cl.appendChild(d);
         });
@@ -1192,8 +1205,9 @@
           d.innerHTML = '<span></span>'; d.firstChild.textContent = '#' + t.name + '（' + t.count + '）';
           var x = document.createElement('button'); x.className = 'more'; x.textContent = '删除';
           x.onclick = function () {
-            if (confirm('删除标签「' + t.name + '」？记录本身保留。'))
+            askConfirm('删除标签「' + t.name + '」？记录本身保留。', function () {
               api('/api/tags/' + t.id, { method: 'DELETE' }).then(function () { refreshMeta(); reload(); }).catch(function (e) { toast(e.message); });
+            });
           };
           d.appendChild(x); tl.appendChild(d);
         });

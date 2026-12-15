@@ -44,6 +44,7 @@ DEFAULT_CONFIG = {
     "normalize_paragraphs": True,                    # 合并硬换行、连续空行压成一段
     "overwrite": False,                              # 输出 EPUB 已存在时是否覆盖
     "author": "",                                    # dc:creator，留空不写作者
+    "epub_filename": "",                           # 手动指定 EPUB 文件名（留空=按书名；仅生成 1 本时生效）
     "sep": "·",                                      # 书名字符串分隔符
     "select_mode": "auto",          # auto=按每组 N 个分本；manual=勾选的合为一本
     "selected_txts": [],            # 手动模式勾选的 txt 文件名（按选中顺序）
@@ -69,6 +70,7 @@ DEFAULT_CONFIG = {
     "clean_out_dir": "",              # 「仅处理 TXT」输出目录；留空=原地覆盖（与脚本一致）
     "merge_out_dir": "",             # 「TXT 文档合并」输出目录
     "merge_filename": "",            # 「TXT 文档合并」输出文件名（留空=时间戳，自动补 .txt）
+    "merge_with_chapters": True,     # 「TXT 文档合并」是否生成章节标题与分隔线（关=按顺序直接拼接）
     # —— EPUB 拆分（移植自 py/book/epub拆分.pyw）——
     "split_epub_path": "",           # 源 EPUB 文件或目录
     "split_out_dir": "",             # 输出目录；留空 = 源 EPUB 所在目录

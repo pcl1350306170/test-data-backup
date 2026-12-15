@@ -364,6 +364,27 @@ code {
     font-weight: 600;
 }
 
+/* 已勾选行拖拽排序 */
+.file-table tbody tr.sel-row {
+    cursor: grab;
+}
+
+.file-table tbody tr.sel-row:active {
+    cursor: grabbing;
+}
+
+.file-table tbody tr.dragging {
+    opacity: 0.4;
+}
+
+.file-table tbody tr.drag-over td {
+    background: rgba(74, 124, 247, 0.12);
+}
+
+.file-table tbody tr.drag-over td:first-child {
+    box-shadow: inset 3px 0 0 var(--primary);
+}
+
 .merge-preview {
     margin-top: 0;
     max-height: 320px;
