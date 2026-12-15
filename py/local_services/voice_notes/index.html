@@ -490,16 +490,47 @@
       display: none;
     }
 
-    #more {
-      display: block;
-      width: 100%;
-      margin-top: 6px;
-      height: 38px;
-      border: 1px dashed var(--border);
+    #pager {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    #pager button.pg {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
       background: var(--card);
-      color: var(--muted);
-      border-radius: 9px;
+      color: var(--text);
+      border-radius: 8px;
       font-size: 13px;
+      cursor: pointer;
+    }
+
+    #pager button.pg:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    #pager button.pg.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    #pager button.pg:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    #pager .pg-info {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 6px;
     }
 
     .mask {
@@ -731,7 +762,7 @@
       <div id="filterbar"></div>
       <div id="list"></div>
       <div id="empty">没有匹配的记录</div>
-      <button id="more" class="hidden">加载更多</button>
+      <div id="pager" class="hidden"></div>
     </main>
   </div>
 
@@ -816,7 +847,7 @@
       var LS_THEME = 'vn_local_theme';
       var state = {
         kw: '', category_id: null, tag_ids: [], tag_match: 'any', remote: '', start: '', end: '',
-        order: 'desc', limit: 100, offset: 0, total: 0, notes: [], cats: [], tags: [], editing: null, editTags: []
+        order: 'desc', limit: 20, page: 1, total: 0, notes: [], cats: [], tags: [], editing: null, editTags: []
       };
       function $(id) { return document.getElementById(id); }
       var listEl = $('list'), emptyEl = $('empty'), toastEl = $('toast');
@@ -856,7 +887,7 @@
           var b = document.createElement('button'); b.className = 'item' + (active ? ' active' : '');
           b.innerHTML = '<span></span><span class="num"></span>';
           b.firstChild.textContent = name; b.lastChild.textContent = cnt == null ? '' : cnt;
-          b.onclick = function () { state.category_id = id; state.offset = 0; renderCats(); load(); };
+          b.onclick = function () { state.category_id = id; state.page = 1; renderCats(); load(); };
           box.appendChild(b);
         }
         mk(null, '全部记录', state.totalAll, state.category_id === null);
@@ -870,7 +901,7 @@
           b.textContent = t.name + ' (' + t.count + ')';
           b.onclick = function () {
             var i = state.tag_ids.indexOf(t.id); if (i >= 0) state.tag_ids.splice(i, 1); else state.tag_ids.push(t.id);
-            state.offset = 0; renderTags(); load();
+            state.page = 1; renderTags(); load();
           };
           box.appendChild(b);
         });
@@ -881,7 +912,7 @@
         });
       }
       document.querySelectorAll('[data-rt]').forEach(function (b) {
-        b.onclick = function () { state.remote = b.getAttribute('data-rt'); state.offset = 0; renderRemote(); load(); };
+        b.onclick = function () { state.remote = b.getAttribute('data-rt'); state.page = 1; renderRemote(); load(); };
       });
       function renderFilterbar() {
         var parts = [];
@@ -896,7 +927,7 @@
 
       // ---------- 列表 ----------
       function qs() {
-        var p = ['limit=' + state.limit, 'offset=' + state.offset, 'order=' + state.order, 'tag_match=' + state.tag_match];
+        var p = ['limit=' + state.limit, 'offset=' + (state.page - 1) * state.limit, 'order=' + state.order, 'tag_match=' + state.tag_match];
         if (state.kw) p.push('kw=' + encodeURIComponent(state.kw));
         if (state.category_id !== null) p.push('category_id=' + encodeURIComponent(state.category_id));
         if (state.tag_ids.length) p.push('tag_ids=' + state.tag_ids.join(','));
@@ -907,12 +938,37 @@
       }
       function load() {
         return api('/api/notes?' + qs()).then(function (d) {
-          state.total = d.total; state.notes = state.offset === 0 ? d.notes : state.notes.concat(d.notes);
-          renderList(); renderFilterbar();
-          $('more').classList.toggle('hidden', state.notes.length >= d.total);
+          state.total = d.total;
+          var pages = Math.max(1, Math.ceil(d.total / state.limit));
+          if (state.page > pages) { state.page = pages; return load(); }
+          state.notes = d.notes;
+          renderList(); renderFilterbar(); renderPager(pages);
         }).catch(function (e) { toast('加载失败：' + e.message); });
       }
-      function reload() { state.offset = 0; return load(); }
+      function reload() { state.page = 1; return load(); }
+      function goToPage(n) { if (n === state.page) return; state.page = n; load(); window.scrollTo(0, 0); }
+      function renderPager(pages) {
+        var box = $('pager'); box.innerHTML = '';
+        if (state.total === 0 || pages <= 1) { box.classList.add('hidden'); return; }
+        box.classList.remove('hidden');
+        var cur = state.page;
+        function mk(text, target, disabled) {
+          var b = document.createElement('button'); b.className = 'pg' + (target === cur ? ' active' : '');
+          b.textContent = text;
+          if (disabled) b.disabled = true; else b.onclick = function () { goToPage(target); };
+          box.appendChild(b);
+        }
+        mk('首页', 1, cur === 1);
+        mk('上一页', cur - 1, cur === 1);
+        var start = Math.max(1, cur - 2), end = Math.min(pages, start + 4);
+        start = Math.max(1, end - 4);
+        for (var i = start; i <= end; i++) mk(String(i), i, false);
+        mk('下一页', cur + 1, cur === pages);
+        mk('末页', pages, cur === pages);
+        var info = document.createElement('span'); info.className = 'pg-info';
+        info.textContent = '第 ' + cur + '/' + pages + ' 页 · 共 ' + state.total + ' 条';
+        box.appendChild(info);
+      }
       var PALETTE = [['#1d4ed8', '#dbeafe'], ['#047857', '#d1fae5'], ['#b45309', '#fef3c7'], ['#7c3aed', '#ede9fe'],
       ['#be185d', '#fce7f3'], ['#0369a1', '#e0f2fe'], ['#15803d', '#dcfce7'], ['#c2410c', '#ffedd5']];
       function catColor(id) { var h = 0; id = id || ''; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return PALETTE[h % PALETTE.length]; }
@@ -1199,7 +1255,6 @@
         state.start = ''; state.end = ''; $('kw').value = ''; $('start').value = ''; $('end').value = '';
         renderRemote(); renderTags(); renderCats(); reload();
       };
-      $('more').onclick = function () { state.offset += state.limit; load(); };
       document.querySelectorAll('.mask').forEach(function (m) {
         m.addEventListener('click', function (e) { if (e.target === m) m.classList.add('hidden'); });
       });
