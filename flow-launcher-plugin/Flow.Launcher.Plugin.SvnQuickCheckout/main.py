@@ -67,7 +67,7 @@ class SvnQuickCheckout(FlowLauncher):
             pooled = []
             for name, cfg in types.items():
                 pooled.extend(self._collect_items(name, cfg, sub_query, fetch=False))
-            pooled.sort(key=lambda it: self._sort_key(it, sub_query.lower()))
+            self._sort_items(pooled)
             results = [self._build_result(it) for it in pooled[:self.settings.max_results]]
             hint = [self._type_hint_result(list(types)[0], query, bool(results))]
             return results + hint
@@ -148,10 +148,10 @@ class SvnQuickCheckout(FlowLauncher):
         """
         from models import SvnDirItem
         if fetch:
-            l1_names = self.browser.get_level1(type_name, cfg)
+            l1_entries = self.browser.get_level1_entries(type_name, cfg)
         else:
-            l1_names = self.browser.peek_level1(type_name)
-            if l1_names is None:
+            l1_entries = self.browser.peek_level1_entries(type_name)
+            if l1_entries is None:
                 return []
 
         kw = sub_query.lower()
@@ -169,8 +169,8 @@ class SvnQuickCheckout(FlowLauncher):
 
         items = []
         hit_l1 = []
-        for name in l1_names:
-            item = SvnDirItem(type_name, name, f"{base_url}/{name}", local_dir)
+        for name, commit_date in l1_entries:
+            item = SvnDirItem(type_name, name, f"{base_url}/{name}", local_dir, commit_date)
             if name_hit(name):
                 items.append(item)
                 hit_l1.append(name)
@@ -178,12 +178,12 @@ class SvnQuickCheckout(FlowLauncher):
         # 仅 fetch 且有关键字时才展开二级（无关键字时一级全部展示，不展开）
         if kw and fetch:
             for name in hit_l1[:self.browser.max_expand]:
-                l2_names = self.browser.get_level2(type_name, name, cfg)
-                for d2 in l2_names:
+                l2_entries = self.browser.get_level2_entries(type_name, name, cfg)
+                for d2, d2_date in l2_entries:
                     rel = f"{name}/{d2}"
-                    items.append(SvnDirItem(type_name, rel, f"{base_url}/{rel}", local_dir))
-        # 已检出优先 → 名称前缀 → 名称包含 → 路径顺序
-        items.sort(key=lambda it: self._sort_key(it, kw))
+                    items.append(SvnDirItem(type_name, rel, f"{base_url}/{rel}", local_dir, d2_date))
+        # 按提交时间倒序（最新提交在最上面）
+        self._sort_items(items)
         return items
 
     def _parse_query(self, query: str, types: dict) -> tuple:
@@ -225,17 +225,11 @@ class SvnQuickCheckout(FlowLauncher):
         return results
 
     @staticmethod
-    def _sort_key(item: SvnDirItem, kw: str) -> tuple:
-        name = item.name.lower()
-        if not kw:
-            hit = 1
-        elif name.startswith(kw):
-            hit = 0
-        elif kw in name:
-            hit = 1
-        else:
-            hit = 2
-        return (0 if item.checked_out else 1, hit, item.rel_path)
+    def _sort_items(items: list):
+        """目录按最新提交时间倒序排列（最新提交在最上面），无时间排最后，时间相同按路径"""
+        # 稳定排序两趟：先按路径升序，再按提交时间倒序（UTC ISO 字符串可直接比较）
+        items.sort(key=lambda it: it.rel_path)
+        items.sort(key=lambda it: it.commit_date, reverse=True)
 
     def _build_result(self, item: SvnDirItem) -> dict:
         """构造单条 Flow 结果（回车弹出详情窗：复制/检出/打开目录）"""

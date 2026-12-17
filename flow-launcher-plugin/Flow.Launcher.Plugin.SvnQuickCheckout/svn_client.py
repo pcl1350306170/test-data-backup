@@ -67,6 +67,38 @@ def list_dirs(url: str, username: str, password: str, timeout: int = 60) -> list
     ]
 
 
+def list_dir_entries(url: str, username: str, password: str, timeout: int = 60) -> list:
+    """列出指定 SVN URL 下的直接子目录及其最后提交时间
+
+    返回 [(目录名, UTC 时间字符串)]，时间形如 2026-12-16T08:30:00.000000Z，
+    缺失或失败时为空串。用 svn list --xml 一次请求取回全部条目。
+    """
+    code, stdout, stderr = run_svn_command([
+        "list", url, "--xml",
+        "--username", username,
+        "--password", password,
+        *_SVN_COMMON_ARGS,
+    ], timeout=timeout)
+    if code != 0 or not stdout:
+        return []
+    try:
+        import xml.etree.ElementTree as ET
+        root = ET.fromstring(stdout)
+        entries = []
+        for entry in root.iter("entry"):
+            if entry.get("kind") != "dir":
+                continue
+            name = (entry.findtext("name") or "").strip()
+            if not name:
+                continue
+            date = (entry.findtext("commit/date") or "").strip()
+            entries.append((name, date))
+        return entries
+    except Exception:
+        # XML 解析失败时回退纯文本 svn list（仍能列出目录，只是无提交时间）
+        return [(name, "") for name in list_dirs(url, username, password, timeout)]
+
+
 def svn_info(url: str, username: str, password: str) -> bool:
     """判断 SVN 上某目录是否存在"""
     code, _, _ = run_svn_command([
@@ -187,29 +219,33 @@ class SvnBrowser:
     def __init__(self, cache_seconds: int = 300, max_expand: int = 15):
         self.cache_seconds = cache_seconds
         self.max_expand = max_expand        # 单次查询最多展开的一级目录数
-        self._l1_cache = {}                 # type_name -> (timestamp, [name])
-        self._l2_cache = {}                 # (type_name, l1_name) -> (timestamp, [name])
+        self._l1_cache = {}                 # type_name -> (timestamp, [(name, date)])
+        self._l2_cache = {}                 # (type_name, l1_name) -> (timestamp, [(name, date)])
         self._lock = threading.Lock()
 
     # ── 一级目录 ──────────────────────────────────────
 
-    def get_level1(self, type_name: str, cfg: dict) -> list:
-        """返回一级目录名列表（带 TTL 缓存，阻塞拉取）"""
+    def get_level1_entries(self, type_name: str, cfg: dict) -> list:
+        """返回一级目录条目 [(名称, 提交时间)]（带 TTL 缓存，阻塞拉取）"""
         import time
         with self._lock:
             cached = self._l1_cache.get(type_name)
             if cached and time.time() - cached[0] < self.cache_seconds:
                 return cached[1]
         base_url = cfg.get("svn_base_url", "").rstrip("/")
-        names = list_dirs(base_url, cfg.get("username", ""), cfg.get("password", ""))
+        entries = list_dir_entries(base_url, cfg.get("username", ""), cfg.get("password", ""))
         with self._lock:
-            self._l1_cache[type_name] = (time.time(), names)
-        return names
+            self._l1_cache[type_name] = (time.time(), entries)
+        return entries
+
+    def get_level1(self, type_name: str, cfg: dict) -> list:
+        """返回一级目录名列表（带 TTL 缓存，阻塞拉取）"""
+        return [name for name, _ in self.get_level1_entries(type_name, cfg)]
 
     # ── 二级目录 ──────────────────────────────────────
 
-    def get_level2(self, type_name: str, l1_name: str, cfg: dict) -> list:
-        """返回指定一级目录下的二级目录名列表（带 TTL 缓存，阻塞拉取）"""
+    def get_level2_entries(self, type_name: str, l1_name: str, cfg: dict) -> list:
+        """返回指定一级目录下的二级目录条目 [(名称, 提交时间)]（带 TTL 缓存，阻塞拉取）"""
         import time
         key = (type_name, l1_name)
         with self._lock:
@@ -218,10 +254,14 @@ class SvnBrowser:
                 return cached[1]
         base_url = cfg.get("svn_base_url", "").rstrip("/")
         url1 = f"{base_url}/{l1_name}"
-        names = list_dirs(url1, cfg.get("username", ""), cfg.get("password", ""))
+        entries = list_dir_entries(url1, cfg.get("username", ""), cfg.get("password", ""))
         with self._lock:
-            self._l2_cache[key] = (time.time(), names)
-        return names
+            self._l2_cache[key] = (time.time(), entries)
+        return entries
+
+    def get_level2(self, type_name: str, l1_name: str, cfg: dict) -> list:
+        """返回指定一级目录下的二级目录名列表（带 TTL 缓存，阻塞拉取）"""
+        return [name for name, _ in self.get_level2_entries(type_name, l1_name, cfg)]
 
     # ── 缓存管理 ──────────────────────────────────
 
@@ -272,13 +312,20 @@ class SvnBrowser:
             "need_hospital": False, "hospital_url": "", "hospital_name": "",
         }
 
-    def peek_level1(self, type_name: str):
-        """只读返回已缓存的一级目录名（不触发拉取），无缓存返回 None"""
+    def peek_level1_entries(self, type_name: str):
+        """只读返回已缓存的一级目录条目 [(名称, 提交时间)]（不触发拉取），无缓存返回 None"""
         with self._lock:
             cached = self._l1_cache.get(type_name)
             if not cached:
                 return None
             return cached[1]
+
+    def peek_level1(self, type_name: str):
+        """只读返回已缓存的一级目录名（不触发拉取），无缓存返回 None"""
+        entries = self.peek_level1_entries(type_name)
+        if entries is None:
+            return None
+        return [name for name, _ in entries]
 
     def invalidate(self, type_name: str = None):
         """清除指定分类（或全部）缓存，强制下次重新拉取"""
