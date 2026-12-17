@@ -8,6 +8,7 @@
 - 定时：服务启动拉一次（可配），之后每天 00:00 自动拉一次，其余时间手动拉取
 启动：python main.py 或双击 start.bat
 """
+import asyncio
 import datetime
 import json
 import os
@@ -17,9 +18,9 @@ import time
 from typing import List, Optional
 
 import uvicorn
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -36,6 +37,73 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 
 PULL_LOCK = threading.Lock()
 PULL_STATE = {"running": False}
+
+
+# ---------------------------------------------------------------- 服务端事件（SSE）
+class EventBus:
+    """把后台任务里的事件推给所有已连接的 SSE 客户端。"""
+
+    def __init__(self):
+        self._subs = []
+        self._lock = threading.Lock()
+
+    def subscribe(self, loop):
+        q = asyncio.Queue()
+        sub = (q, loop)
+        with self._lock:
+            self._subs.append(sub)
+        return sub
+
+    def unsubscribe(self, sub):
+        with self._lock:
+            if sub in self._subs:
+                self._subs.remove(sub)
+
+    def publish(self, payload):
+        with self._lock:
+            subs = list(self._subs)
+        for q, loop in subs:
+            try:
+                loop.call_soon_threadsafe(q.put_nowait, payload)
+            except Exception:
+                pass
+
+
+EVENTS = EventBus()
+
+
+@app.get("/api/events")
+async def sse_events(request: Request):
+    loop = asyncio.get_running_loop()
+    sub = EVENTS.subscribe(loop)
+    q, _loop = sub
+
+    async def gen():
+        try:
+            while True:
+                if await request.is_disconnected():
+                    break
+                try:
+                    item = await asyncio.wait_for(q.get(), timeout=15)
+                except asyncio.TimeoutError:
+                    yield ": ping\n\n"
+                    continue
+                yield "data: " + json.dumps(item, ensure_ascii=False) + "\n\n"
+        finally:
+            EVENTS.unsubscribe(sub)
+
+    return StreamingResponse(gen(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+def _sync_note_images(note_id, content):
+    """后台任务：下载图片→提交推送→改写 md 原文，完成后通过 SSE 通知前端。"""
+    report = image_sync.process_note({"id": note_id, "content": content})
+    if not report.get("images") and not report.get("error"):
+        return
+    payload = {"type": "image_sync", "note_id": note_id}
+    payload.update(report)
+    EVENTS.publish(payload)
 
 
 # ---------------------------------------------------------------- 请求体
@@ -107,7 +175,7 @@ def list_notes(kw: str = Query(""), category_id: Optional[str] = Query(None),
 
 
 @app.post("/api/notes")
-def create_note(body: NoteBody):
+def create_note(body: NoteBody, background: BackgroundTasks):
     content = (body.content or "").strip()
     if not content:
         raise HTTPException(status_code=400, detail="内容不能为空")
@@ -115,8 +183,8 @@ def create_note(body: NoteBody):
                           created_at=body.created_at, source="local", tags=body.tags)
     if not note:
         raise HTTPException(status_code=500, detail="保存失败")
-    # 自动把正文里的在线图片同步到 image-cdn 仓库，并把 md 中 URL 改写为 jsDelivr 地址
-    note = image_sync.process_note(note)
+    # 先返回成功；图片下载/推送/改写 md 原文放后台，完成后通过 SSE 给前端推送提示
+    background.add_task(_sync_note_images, note["id"], note.get("content") or "")
     return note
 
 

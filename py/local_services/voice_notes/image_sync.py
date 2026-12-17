@@ -183,11 +183,12 @@ def _commit_and_push(filenames, cfg):
 
 # ------------------------------------------------------------------ 对外入口
 def sync_content(content, cfg=None):
-    """扫描正文中的在线图片：下载到 image-cdn → 提交推送 → 返回改写为 jsDelivr 地址后的正文。
-    任何一步失败都不改对应 URL；无图片或全部失败时原样返回。"""
+    """扫描正文中的在线图片：下载到 image-cdn → 提交推送 → 返回改写后的正文与处理报告。
+    任何一步失败都不改对应 URL；报告字段：images/synced/failed/rewritten/error。"""
     content = content or ""
+    report = {"images": 0, "synced": 0, "failed": 0, "rewritten": 0, "error": ""}
     if "http" not in content:
-        return content
+        return content, report
     cfg = _cfg(cfg)
     prefix = cfg["cdn_prefix"]
     img_raws = []
@@ -196,42 +197,53 @@ def sync_content(content, cfg=None):
         if _is_img_url(u, prefix):
             img_raws.append((raw, u))
     if not img_raws:
-        return content
+        return content, report
 
-    url_to_name, replaced_urls = {}, 0
-    for u in dict.fromkeys(u for _raw, u in img_raws):
+    unique_urls = list(dict.fromkeys(u for _raw, u in img_raws))
+    report["images"] = len(unique_urls)
+    url_to_name = {}
+    for u in unique_urls:
         try:
             url_to_name[u] = _save_image(u, cfg)
         except Exception as e:
+            report["failed"] += 1
             print("[image-sync] 下载失败 %s：%s" % (u[:120], e))
+    report["synced"] = len(url_to_name)
     if not url_to_name:
-        return content
+        return content, report
     try:
         _commit_and_push(list(url_to_name.values()), cfg)
     except Exception as e:
+        report["error"] = str(e)
         print("[image-sync] 提交推送失败：%s" % e)
-        return content
+        return content, report
 
     new_content = content
     for raw, u in img_raws:
         name = url_to_name.get(u)
         if name and raw in new_content:
+            report["rewritten"] += new_content.count(raw)
             new_content = new_content.replace(raw, prefix + name)
-            replaced_urls += 1
     if new_content != content:
-        print("[image-sync] 图片 %d 张已同步，改写 %d 个 URL" % (len(url_to_name), replaced_urls))
-    return new_content
+        print("[image-sync] 图片 %d 张已同步，改写 %d 处 URL" % (len(url_to_name), report["rewritten"]))
+    return new_content, report
 
 
-def process_note(note):
-    """新增笔记后调用：同步图片并更新数据库里的 md 原文（不改 updated_at）。异常不外抛。"""
+def process_note(note, cfg=None):
+    """处理新增笔记：同步图片并更新数据库里的 md 原文（不改 updated_at）。
+    返回报告 dict（含 error 字段）；任何异常都不外抛。"""
+    content = (note or {}).get("content") or ""
     try:
-        content = (note or {}).get("content") or ""
-        new_content = sync_content(content)
-        if new_content != content and note.get("id"):
-            updated = db.update_note(note["id"], content=new_content, touch=False)
-            if updated:
-                return updated
+        new_content, report = sync_content(content, cfg)
     except Exception as e:
         print("[image-sync] 处理笔记失败：%s" % e)
-    return note
+        return {"images": 1, "synced": 0, "failed": 0, "rewritten": 0, "error": str(e)}
+    if new_content != content and note.get("id"):
+        try:
+            updated = db.update_note(note["id"], content=new_content, touch=False)
+        except Exception as e:
+            updated = None
+            report["error"] = "写入数据库失败：%s" % e
+        if not updated and not report["error"]:
+            report["error"] = "写入数据库失败"
+    return report

@@ -13,16 +13,16 @@ last_updated: 2026-12-17
 
 | 章 | 阶段 | 标题 | 文件 | 字数 | 状态 |
 |---|---|---|---|---|---|
-| 001 | 一 灾难前夕 | 我妈的公司 | `manuscript/volume-01/chapter-001.md` | 0 | 未开始 |
-| 002 | 一 灾难前夕 | 三百个人的饭局 | `manuscript/volume-01/chapter-002.md` | 0 | 未开始 |
-| 003 | 一 灾难前夕 | 月亮不对 | `manuscript/volume-01/chapter-003.md` | 0 | 未开始 |
-| 004 | 一 灾难前夕 | 四条腿先知道 | `manuscript/volume-01/chapter-004.md` | 0 | 未开始 |
-| 005 | 一 灾难前夕 | 不流血的伤口 | `manuscript/volume-01/chapter-005.md` | 0 | 未开始 |
-| 006 | 一 灾难前夕 | 我们不是去抢，是去拉 | `manuscript/volume-01/chapter-006.md` | 0 | 未开始 |
-| 007 | 一 灾难前夕 | 警戒线 | `manuscript/volume-01/chapter-007.md` | 0 | 未开始 |
-| 008 | 一 灾难前夕 | 电梯停了 | `manuscript/volume-01/chapter-008.md` | 0 | 未开始 |
-| 009 | 一 灾难前夕 | 四个人一起走 | `manuscript/volume-01/chapter-009.md` | 0 | 未开始 |
-| 010 | 一 灾难前夕 | 清晨六点十七分 | `manuscript/volume-01/chapter-010.md` | 0 | 未开始 |
+| 001 | 一 灾难前夕 | 我妈的公司 | `manuscript/volume-01/chapter-001.md` | 0 | 正文待写 |
+| 002 | 一 灾难前夕 | 三百个人的饭局 | `manuscript/volume-01/chapter-002.md` | 0 | 正文待写 |
+| 003 | 一 灾难前夕 | 月亮不对 | `manuscript/volume-01/chapter-003.md` | 0 | 正文待写 |
+| 004 | 一 灾难前夕 | 四条腿先知道 | `manuscript/volume-01/chapter-004.md` | 0 | 正文待写 |
+| 005 | 一 灾难前夕 | 不流血的伤口 | `manuscript/volume-01/chapter-005.md` | 0 | 正文待写 |
+| 006 | 一 灾难前夕 | 我们不是去抢，是去拉 | `manuscript/volume-01/chapter-006.md` | 0 | 正文待写 |
+| 007 | 一 灾难前夕 | 警戒线 | `manuscript/volume-01/chapter-007.md` | 0 | 正文待写 |
+| 008 | 一 灾难前夕 | 电梯停了 | `manuscript/volume-01/chapter-008.md` | 0 | 正文待写 |
+| 009 | 一 灾难前夕 | 四个人一起走 | `manuscript/volume-01/chapter-009.md` | 0 | 正文待写 |
+| 010 | 一 灾难前夕 | 清晨六点十七分 | `manuscript/volume-01/chapter-010.md` | 0 | 正文待写 |
 | 011 | 二 血脉觉醒 | 待定 | `manuscript/volume-01/chapter-011.md` | 0 | 未开始 |
 | 012 | 二 血脉觉醒 | 待定 | `manuscript/volume-01/chapter-012.md` | 0 | 未开始 |
 | 013 | 二 血脉觉醒 | 待定 | `manuscript/volume-01/chapter-013.md` | 0 | 未开始 |

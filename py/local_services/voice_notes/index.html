@@ -1399,6 +1399,22 @@
       }, { passive: true });
       backTop.onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
+      // ---------- 服务端事件：后台图片同步完成后提示 ----------
+      if (window.EventSource) {
+        var es = new EventSource('/api/events');
+        es.onmessage = function (ev) {
+          var d = null;
+          try { d = JSON.parse(ev.data); } catch (err) { return; }
+          if (!d || d.type !== 'image_sync') return;
+          var msg;
+          if (d.error) msg = '图片同步失败：' + d.error;
+          else if (d.failed && d.synced) msg = '图片同步：成功 ' + d.synced + ' 张，失败 ' + d.failed + ' 张（失败保留原链接）';
+          else if (d.failed) msg = '图片同步失败：' + d.failed + ' 张图片无法下载（保留原链接）';
+          else msg = '图片已同步到图床（' + d.synced + ' 张）';
+          toast(msg);
+        };
+      }
+
       // ---------- 启动 ----------
       refreshMeta().then(reload);
     })();
