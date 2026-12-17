@@ -25,6 +25,7 @@ from pydantic import BaseModel
 
 import db
 import ghsync
+import image_sync
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 PORT = 8010
@@ -114,6 +115,8 @@ def create_note(body: NoteBody):
                           created_at=body.created_at, source="local", tags=body.tags)
     if not note:
         raise HTTPException(status_code=500, detail="保存失败")
+    # 自动把正文里的在线图片同步到 image-cdn 仓库，并把 md 中 URL 改写为 jsDelivr 地址
+    note = image_sync.process_note(note)
     return note
 
 

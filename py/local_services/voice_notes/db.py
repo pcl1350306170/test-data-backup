@@ -28,6 +28,9 @@ DEFAULT_CONFIG = {
     "github": {"token": "", "repo": "pcl1350306170/pcl1350306170.github.io",
                "path": "application/voice_notes/data/notes.json", "branch": "main", "password": ""},
     "sync": {"pull_on_start": True, "daily_at": "00:00"},
+    "image_cdn": {"repo_dir": r"D:\CODE\image-cdn", "upload_dir": "Upload",
+                  "remote": "origin", "branch": "main",
+                  "cdn_prefix": "https://cdn.jsdelivr.net/gh/pcl1350306170/image-cdn@refs/heads/main/Upload/"},
 }
 
 DEFAULT_CATS = [
@@ -463,7 +466,7 @@ def create_note(content, category_id="", client_id="", created_at="", source="lo
     return get_note(nid)
 
 
-def update_note(note_id, content=None, category_id=None, tags=None):
+def update_note(note_id, content=None, category_id=None, tags=None, touch=True):
     conn = get_conn()
     try:
         with conn.cursor() as cur:
@@ -477,10 +480,12 @@ def update_note(note_id, content=None, category_id=None, tags=None):
             if category_id is not None:
                 sets.append("category_id=%s")
                 args.append(category_id)
-            sets.append("updated_at=%s")
-            args.append(now())
-            args.append(note_id)
-            cur.execute("UPDATE vn_notes SET %s WHERE id=%%s" % ",".join(sets), args)
+            if touch:
+                sets.append("updated_at=%s")
+                args.append(now())
+            if sets:
+                args.append(note_id)
+                cur.execute("UPDATE vn_notes SET %s WHERE id=%%s" % ",".join(sets), args)
     finally:
         conn.close()
     if tags is not None:

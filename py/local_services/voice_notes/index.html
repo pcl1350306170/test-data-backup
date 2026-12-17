@@ -277,6 +277,7 @@
       padding: 14px 16px;
       margin-bottom: 12px;
       box-shadow: var(--shadow);
+      contain: layout style;
     }
 
     .card .top {
@@ -378,6 +379,20 @@
     .card .content a {
       color: var(--accent);
       text-decoration: underline;
+    }
+
+    .card .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      vertical-align: middle;
+      margin: 4px 0;
+    }
+
+    .card .content a.md-img-link {
+      display: inline-block;
+      max-width: 100%;
+      text-decoration: none;
     }
 
     .card .content hr {
@@ -1036,6 +1051,7 @@
       function renderList() {
         listEl.innerHTML = '';
         emptyEl.style.display = state.notes.length ? 'none' : 'block';
+        var overflowChecks = [];
         state.notes.forEach(function (n) {
           var li = document.createElement('div'); li.className = 'card' + (n.pinned ? ' pinned-card' : '');
           var top = document.createElement('div'); top.className = 'top';
@@ -1049,16 +1065,24 @@
           if (n.copy_count) { var cp = document.createElement('span'); cp.textContent = '复制 ' + n.copy_count + ' 次'; top.appendChild(cp); }
           li.appendChild(top);
 
-          var body = document.createElement('div'); body.className = 'content clamp'; body.innerHTML = mdRender(n.content);
+          // 超长笔记折叠态只渲染开头一段，展开时才渲染全文，减少 DOM 与布局开销
+          var src = n.content || '';
+          var isLong = src.length > MD_PREVIEW_LEN;
+          var previewHtml = mdRender(isLong ? mdPreview(src) : src);
+          var fullHtml = isLong ? '' : previewHtml;
+          var body = document.createElement('div'); body.className = 'content clamp'; body.innerHTML = previewHtml;
           li.appendChild(body);
-          var mb = document.createElement('button'); mb.className = 'more'; mb.textContent = '展开全文'; mb.style.display = 'none';
-          mb.onclick = function (e) {
-            e.stopPropagation();
-            var open = !body.classList.contains('clamp');
-            body.classList.toggle('clamp', open); mb.textContent = open ? '展开全文' : '收起';
-          };
+          var mb = document.createElement('button'); mb.className = 'more'; mb.textContent = '展开全文'; if (isLong) mb.style.display = 'block';
+          function setOpen(open) {
+            if (open && !fullHtml) fullHtml = mdRender(src);
+            body.innerHTML = open ? fullHtml : previewHtml;
+            body.classList.toggle('clamp', !open);
+            mb.textContent = open ? '收起' : '展开全文';
+          }
+          mb.onclick = function () { setOpen(body.classList.contains('clamp')); };
+          body._collapse = function () { if (!body.classList.contains('clamp')) setOpen(false); };
           li.appendChild(mb);
-          setTimeout(function () { if (body.scrollHeight > body.clientHeight + 2) mb.style.display = 'block'; }, 0);
+          if (!isLong) overflowChecks.push([body, mb]);
 
           var ops = document.createElement('div'); ops.className = 'ops';
           var pinB = btn(n.pinned ? '取消置顶' : '置顶', function () {
@@ -1080,6 +1104,13 @@
           li.appendChild(ops);
           listEl.appendChild(li);
         });
+        // 批量检测溢出（读几何信息与写样式分两趟，一次布局搞定）
+        if (overflowChecks.length) {
+          requestAnimationFrame(function () {
+            var overflow = overflowChecks.map(function (p) { return p[0].scrollHeight > p[0].clientHeight + 2; });
+            overflowChecks.forEach(function (p, i) { if (overflow[i]) p[1].style.display = 'block'; });
+          });
+        }
       }
       function btn(text, fn) { var b = document.createElement('button'); b.textContent = text; b.onclick = fn; return b; }
 
@@ -1100,24 +1131,40 @@
 
       // ---------- markdown 渲染（仅用于展示，内部先全量转义，不会执行原文里的脚本） ----------
       // 支持：# 标题 / **加粗** / *斜体* / `行内代码` / ``` 代码块 / - * + 无序列表 / 1. 有序列表
-      //       > 引用 / --- 分隔线 / [文字](url) 链接 / a|b|c 表格；其余行按段落处理，单换行保留为折行
+      //       > 引用 / --- 分隔线 / [文字](url) 链接 / ![alt](url) 图片 / a|b|c 表格；其余行按段落处理，单换行保留为折行
       function mdEsc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
           return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
         });
       }
+      function mdUnescapeUrl(u) { return u.replace(/\\([&?#=+])/g, '$1'); }
       function mdInline(s) {
-        var code = [];
+        var stash = [];
+        function put(html) { stash.push(html); return '\x00' + (stash.length - 1) + '\x00'; }
+        var RE_IMG = new RegExp('!\\[([^\\]]*)\\]\\(([^\\s)]+)\\)', 'g');
         var RE_LINK = new RegExp('\\[([^\\]]+)\\]\\(([^\\s)]+)\\)', 'g');
         var RE_PROTO = new RegExp('^(https?:|mailto:|/)', 'i');
-        s = s.replace(/`([^`]+)`/g, function (m, t) { code.push(t); return '\x00' + (code.length - 1) + '\x00'; });
+        var RE_IMG_PROTO = new RegExp('^(https?:|//|/|\\.{1,2}/|data:image/)', 'i');
+        var RE_IMG_EXT = new RegExp('\\.(png|jpe?g|gif|webp|bmp|svg|avif)(\\?[^#]*)?(#.*)?$', 'i');
+        var RE_IMG_HOST = new RegExp('^(https?:)?//(images\\.openai\\.com|www\\.google\\.com/s2/favicons|[^/?#]+\\.googleusercontent\\.com|[^/?#]+\\.githubusercontent\\.com|i\\.imgur\\.com)(/|$|\\?)', 'i');
+        function isImgUrl(u) { return RE_IMG_EXT.test(u) || RE_IMG_HOST.test(u); }
+        s = s.replace(/`([^`]+)`/g, function (m, t) { return put('<code>' + t + '</code>'); });
+        s = s.replace(RE_IMG, function (m, alt, url) {
+          var u = mdUnescapeUrl(url);
+          if (!RE_IMG_PROTO.test(u)) return m;
+          return put('<img src="' + u + '" alt="' + alt + '" loading="lazy" decoding="async">');
+        });
         s = s.replace(RE_LINK, function (m, txt, url) {
-          var safe = RE_PROTO.test(url) ? url : '#';
+          var u = mdUnescapeUrl(url);
+          if (RE_IMG_PROTO.test(u) && isImgUrl(u)) {
+            return put('<a class="md-img-link" href="' + u + '" target="_blank" rel="noopener"><img src="' + u + '" alt="' + txt + '" loading="lazy" decoding="async"></a>');
+          }
+          var safe = RE_PROTO.test(u) ? u : '#';
           return '<a href="' + safe + '" target="_blank" rel="noopener">' + txt + '</a>';
         });
         s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
         s = s.replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g, '$1<em>$2</em>');
-        s = s.replace(/\x00(\d+)\x00/g, function (m, i) { return '<code>' + code[+i] + '</code>'; });
+        s = s.replace(/\x00(\d+)\x00/g, function (m, i) { return stash[+i]; });
         return s;
       }
       function mdRender(src) {
@@ -1166,6 +1213,14 @@
         }
         closeP(pbuf);
         return out.join('');
+      }
+      // 折叠态预览截取的字符上限（尽量截在换行处，避免把 markdown 语法切断在行中）
+      var MD_PREVIEW_LEN = 1200;
+      function mdPreview(src) {
+        var cut = src.slice(0, MD_PREVIEW_LEN);
+        var nl = cut.lastIndexOf(String.fromCharCode(10));
+        if (nl > MD_PREVIEW_LEN * 0.6) cut = cut.slice(0, nl);
+        return cut;
       }
 
       // ---------- 元信息（分类/标签/统计） ----------
@@ -1328,9 +1383,20 @@
         m.addEventListener('click', function (e) { if (e.target === m) m.classList.add('hidden'); });
       });
 
+      // ---------- 点击卡片外部自动收起展开的卡片 ----------
+      document.addEventListener('click', function (e) {
+        document.querySelectorAll('#list .card .content:not(.clamp)').forEach(function (c) {
+          var card = c.closest('.card');
+          if (card && !card.contains(e.target) && c._collapse) c._collapse();
+        });
+      });
+
       // ---------- 返回顶部 ----------
-      var backTop = $('backTop');
-      window.addEventListener('scroll', function () { backTop.classList.toggle('show', window.scrollY > 300); });
+      var backTop = $('backTop'), topTick = false;
+      window.addEventListener('scroll', function () {
+        if (topTick) return; topTick = true;
+        requestAnimationFrame(function () { topTick = false; backTop.classList.toggle('show', window.scrollY > 300); });
+      }, { passive: true });
       backTop.onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
       // ---------- 启动 ----------

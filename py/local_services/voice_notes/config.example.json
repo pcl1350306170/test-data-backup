@@ -17,5 +17,12 @@
   "sync": {
     "pull_on_start": true,
     "daily_at": "00:00"
+  },
+  "image_cdn": {
+    "repo_dir": "D:\\CODE\\image-cdn",
+    "upload_dir": "Upload",
+    "remote": "origin",
+    "branch": "main",
+    "cdn_prefix": "https://cdn.jsdelivr.net/gh/pcl1350306170/image-cdn@refs/heads/main/Upload/"
   }
 }
