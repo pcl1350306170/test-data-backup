@@ -122,10 +122,13 @@ SCHEMA = [
         remote_status VARCHAR(16) NOT NULL DEFAULT 'local',
         remote_updated_at DATETIME NULL,
         pulled_at DATETIME NULL,
+        pinned TINYINT NOT NULL DEFAULT 0,
+        pinned_at DATETIME NULL,
         UNIQUE KEY uk_client (client_id),
         KEY idx_cat (category_id),
         KEY idx_created (created_at),
-        KEY idx_remote (remote_status)
+        KEY idx_remote (remote_status),
+        KEY idx_pinned (pinned)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""",
     """CREATE TABLE IF NOT EXISTS vn_tags (
         id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -156,10 +159,20 @@ def init_db():
         with conn.cursor() as cur:
             for sql in SCHEMA:
                 cur.execute(sql)
+            _migrate_pin_columns(cur)
     finally:
         conn.close()
     imported = import_legacy()
     return imported
+
+
+def _migrate_pin_columns(cur):
+    """旧表无 pinned/pinned_at 字段时补上（幂等）。"""
+    cur.execute("SHOW COLUMNS FROM vn_notes LIKE 'pinned'")
+    if cur.fetchone():
+        return
+    cur.execute("ALTER TABLE vn_notes ADD COLUMN pinned TINYINT NOT NULL DEFAULT 0, "
+                "ADD COLUMN pinned_at DATETIME NULL, ADD KEY idx_pinned (pinned)")
 
 
 def import_legacy():
@@ -382,7 +395,7 @@ def list_notes(kw="", category_id=None, tag_ids=None, tag_match="any", remote_st
         args.append(parse_dt(end + " 23:59:59") if len(end) == 10 else parse_dt(end))
 
     sql = "SELECT * FROM vn_notes WHERE " + " AND ".join(where)
-    sql += " ORDER BY created_at %s, id %s" % ("DESC" if order != "asc" else "ASC", "DESC" if order != "asc" else "ASC")
+    sql += " ORDER BY pinned DESC, pinned_at DESC, created_at %s, id %s" % ("DESC" if order != "asc" else "ASC", "DESC" if order != "asc" else "ASC")
     conn = get_conn()
     try:
         with conn.cursor() as cur:
@@ -397,7 +410,7 @@ def list_notes(kw="", category_id=None, tag_ids=None, tag_match="any", remote_st
             rows = cur.fetchall()
         rows = _attach_tags(conn, rows)
         for r in rows:
-            for k in ("created_at", "updated_at", "last_copied_at", "remote_updated_at", "pulled_at"):
+            for k in ("created_at", "updated_at", "last_copied_at", "remote_updated_at", "pulled_at", "pinned_at"):
                 r[k] = _fmt(r.get(k))
     finally:
         conn.close()
@@ -414,7 +427,7 @@ def get_note(note_id):
                 return None
             _attach_tags(conn, [row])
             row["category_name"] = _cat_name(cur, row.get("category_id"))
-            for k in ("created_at", "updated_at", "last_copied_at", "remote_updated_at", "pulled_at"):
+            for k in ("created_at", "updated_at", "last_copied_at", "remote_updated_at", "pulled_at", "pinned_at"):
                 row[k] = _fmt(row.get(k))
             return row
     finally:
@@ -503,6 +516,23 @@ def record_copy(note_id):
     finally:
         conn.close()
     return True
+
+
+def set_pinned(note_id, pinned):
+    """置顶/取消置顶（不影响 updated_at，避免误显示为编辑时间）。"""
+    conn = get_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM vn_notes WHERE id=%s", (note_id,))
+            if not cur.fetchone():
+                return False
+            if pinned:
+                cur.execute("UPDATE vn_notes SET pinned=1, pinned_at=%s WHERE id=%s", (now(), note_id))
+            else:
+                cur.execute("UPDATE vn_notes SET pinned=0, pinned_at=NULL WHERE id=%s", (note_id,))
+            return True
+    finally:
+        conn.close()
 
 
 # ------------------------------------------------------------------ 统计 / 元信息

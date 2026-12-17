@@ -442,6 +442,24 @@
       color: var(--danger);
     }
 
+.ops button.pinned {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+.card.pinned-card {
+      border-left: 3px solid var(--accent);
+    }
+
+.pin-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
     .badge {
       font-size: 11px;
       padding: 2px 8px;
@@ -614,6 +632,34 @@
 
     .hidden {
       display: none !important;
+    }
+
+    #backTop {
+      position: fixed;
+      right: 18px;
+      bottom: 76px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      font-size: 18px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 25;
+    }
+
+    #backTop.show {
+      display: flex;
+    }
+
+    #backTop:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     #toast {
@@ -842,6 +888,7 @@
   </div>
 
   <div id="toast"></div>
+  <button id="backTop" title="返回顶部">↑</button>
 
 <script src="/static/lib/jquery.min.js"></script>
 <script src="/static/lib/layer/layer.js"></script>
@@ -990,8 +1037,9 @@
         listEl.innerHTML = '';
         emptyEl.style.display = state.notes.length ? 'none' : 'block';
         state.notes.forEach(function (n) {
-          var li = document.createElement('div'); li.className = 'card';
+          var li = document.createElement('div'); li.className = 'card' + (n.pinned ? ' pinned-card' : '');
           var top = document.createElement('div'); top.className = 'top';
+          if (n.pinned) { var pt = document.createElement('span'); pt.className = 'pin-tag'; pt.textContent = '📌 置顶'; top.appendChild(pt); }
           var tm = document.createElement('span'); tm.textContent = n.created_at || ''; top.appendChild(tm);
           var cn = catName(n.category_id), col = catColor(n.category_id);
           var cb = document.createElement('span'); cb.className = 'badge'; cb.textContent = cn;
@@ -1013,6 +1061,13 @@
           setTimeout(function () { if (body.scrollHeight > body.clientHeight + 2) mb.style.display = 'block'; }, 0);
 
           var ops = document.createElement('div'); ops.className = 'ops';
+          var pinB = btn(n.pinned ? '取消置顶' : '置顶', function () {
+            api('/api/notes/' + n.id + '/pin', { json: { pinned: !n.pinned }, method: 'PUT' })
+              .then(function () { toast(n.pinned ? '已取消置顶' : '已置顶'); reload(); })
+              .catch(function (e) { toast('操作失败：' + e.message); });
+          });
+          if (n.pinned) pinB.className = 'pinned';
+          ops.appendChild(pinB);
           ops.appendChild(btn('复制', function () { copy(n); }));
           ops.appendChild(btn('编辑', function () { openEdit(n); }));
           var del = btn('删除', function () {
@@ -1272,6 +1327,11 @@
       document.querySelectorAll('.mask').forEach(function (m) {
         m.addEventListener('click', function (e) { if (e.target === m) m.classList.add('hidden'); });
       });
+
+      // ---------- 返回顶部 ----------
+      var backTop = $('backTop');
+      window.addEventListener('scroll', function () { backTop.classList.toggle('show', window.scrollY > 300); });
+      backTop.onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
       // ---------- 启动 ----------
       refreshMeta().then(reload);

@@ -46,6 +46,10 @@ class NoteBody(BaseModel):
     tags: Optional[List[str]] = None
 
 
+class PinBody(BaseModel):
+    pinned: bool = True
+
+
 class NameBody(BaseModel):
     name: str = ""
 
@@ -151,6 +155,13 @@ def bind_tags(note_id: str, body: TagBindBody):
     if not db.get_note(note_id):
         raise HTTPException(status_code=404, detail="记录不存在")
     db.set_note_tags(note_id, body.tags or [])
+    return db.get_note(note_id)
+
+
+@app.put("/api/notes/{note_id}/pin")
+def pin_note(note_id: str, body: PinBody):
+    if not db.set_pinned(note_id, bool(body.pinned)):
+        raise HTTPException(status_code=404, detail="记录不存在")
     return db.get_note(note_id)
 
 
