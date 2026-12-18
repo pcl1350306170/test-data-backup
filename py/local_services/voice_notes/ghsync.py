@@ -3,6 +3,7 @@
 语音速记本 - GitHub 拉取（单向：仓库 → 本地 MySQL）
 - 支持两种远端格式：旧版明文 JSON、新版 AES-GCM 密文信封（与静态页同一套参数）
 - 合并策略「本地胜出」：已存在的记录永不覆盖正文/分类，只更新远端存在状态
+- 不拉取远端的分类：不在本地创建分类，新拉取的记录也不关联分类（category_id 置空）
 - 本地删除过的记录（墓标）不会被拉回来；远端删掉的本地照旧保留
 """
 import base64
@@ -86,7 +87,6 @@ def pull():
     payload = fetch_remote()
     if not isinstance(payload, dict):
         raise SyncError("远端数据格式异常（期望 JSON 对象）")
-    r_cats = payload.get("categories") or []
     r_notes = payload.get("notes") or []
 
     conn = db.get_conn()
@@ -94,27 +94,7 @@ def pull():
              "marked_remote_deleted": 0, "added_categories": 0, "remote_total": len(r_notes)}
     try:
         with conn.cursor() as cur:
-            # 1) 分类：按名称补建，建立 远端catId → 本地catId
-            cur.execute("SELECT id, name FROM vn_categories")
-            name_to_id = {r["name"]: r["id"] for r in cur.fetchall()}
-            remote_id_to_name = {}
-            for c in r_cats:
-                name = (c.get("name") or "").strip()
-                if not name:
-                    continue
-                remote_id_to_name[c.get("id", "")] = name
-                if name not in name_to_id:
-                    cid = db.new_id()
-                    cur.execute("INSERT IGNORE INTO vn_categories (id,name,created_at) VALUES (%s,%s,%s)",
-                                (cid, name, db.now()))
-                    name_to_id[name] = cid
-                    stats["added_categories"] += 1
-
-            def map_cat(remote_cat_id):
-                if not remote_cat_id:
-                    return ""
-                return name_to_id.get(remote_id_to_name.get(remote_cat_id, ""), "")
-
+            # 1) 不拉取远端分类（categories 字段直接忽略），新记录分类留空
             # 2) 本地已有 / 已墓标的 client_id
             cur.execute("SELECT client_id, id, remote_status FROM vn_notes")
             local_by_cid = {r["client_id"]: r for r in cur.fetchall()}
@@ -146,7 +126,7 @@ def pull():
                     "INSERT INTO vn_notes (id,client_id,content,category_id,created_at,updated_at,copy_count,"
                     "last_copied_at,source,remote_status,remote_updated_at,pulled_at) "
                     "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'github','synced',%s,%s)",
-                    (nid, cid, content, map_cat(rn.get("category_id")),
+                    (nid, cid, content, "",
                      db.parse_dt(rn.get("created_at")) or ts, db.parse_dt(rn.get("updated_at")),
                      int(rn.get("copy_count") or 0), db.parse_dt(rn.get("last_copied_at")),
                      db.parse_dt(rn.get("updated_at")), ts))

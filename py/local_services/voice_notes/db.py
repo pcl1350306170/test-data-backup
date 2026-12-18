@@ -265,6 +265,23 @@ def create_category(name):
         conn.close()
 
 
+def rename_category(cat_id, name):
+    """修改分类名，返回 (结果, 错误信息)。"""
+    conn = get_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM vn_categories WHERE id=%s", (cat_id,))
+            if not cur.fetchone():
+                return None, "分类不存在"
+            cur.execute("SELECT id FROM vn_categories WHERE name=%s AND id<>%s", (name, cat_id))
+            if cur.fetchone():
+                return None, "分类名已存在"
+            cur.execute("UPDATE vn_categories SET name=%s WHERE id=%s", (name, cat_id))
+            return {"id": cat_id, "name": name}, ""
+    finally:
+        conn.close()
+
+
 def delete_category(cat_id):
     conn = get_conn()
     try:

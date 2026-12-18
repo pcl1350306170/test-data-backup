@@ -252,6 +252,19 @@ def create_category(body: NameBody):
     return db.create_category(name)
 
 
+@app.put("/api/categories/{cat_id}")
+def rename_category(cat_id: str, body: NameBody):
+    name = (body.name or "").strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="分类名不能为空")
+    if len(name) > 20:
+        raise HTTPException(status_code=400, detail="分类名最长 20 字")
+    res, err = db.rename_category(cat_id, name)
+    if err:
+        raise HTTPException(status_code=404 if err == "分类不存在" else 400, detail=err)
+    return res
+
+
 @app.delete("/api/categories/{cat_id}")
 def delete_category(cat_id: str):
     if not db.delete_category(cat_id):

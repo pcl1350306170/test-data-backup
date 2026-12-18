@@ -176,6 +176,13 @@
       color: var(--accent);
     }
 
+    .item-ops {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .tags {
       display: flex;
       flex-wrap: wrap;
@@ -1301,13 +1308,25 @@
         state.cats.filter(function (c) { return c.id !== ''; }).forEach(function (c) {
           var d = document.createElement('div'); d.className = 'item';
           d.innerHTML = '<span></span>'; d.firstChild.textContent = c.name + '（' + (c.count || 0) + '）';
+          var ops = document.createElement('span'); ops.className = 'item-ops';
+          var ed = document.createElement('button'); ed.className = 'more'; ed.textContent = '编辑';
+          ed.onclick = function () {
+            layer.prompt({ title: '修改分类名称', value: c.name, maxlength: 20 }, function (val, idx) {
+              var name = (val || '').trim();
+              if (!name) { toast('分类名不能为空'); return; }
+              if (name === c.name) { layer.close(idx); return; }
+              api('/api/categories/' + c.id, { json: { name: name }, method: 'PUT' }).then(function () {
+                layer.close(idx); toast('已修改'); refreshMeta(); reload();
+              }).catch(function (err) { toast(err.message); });
+            });
+          };
           var x = document.createElement('button'); x.className = 'more'; x.textContent = '删除';
           x.onclick = function () {
             askConfirm('删除分类「' + c.name + '」？其中的记录会变为未分类。', function () {
               api('/api/categories/' + c.id, { method: 'DELETE' }).then(function () { refreshMeta(); reload(); }).catch(function (e) { toast(e.message); });
             });
           };
-          d.appendChild(x); cl.appendChild(d);
+          ops.appendChild(ed); ops.appendChild(x); d.appendChild(ops); cl.appendChild(d);
         });
         var tl = $('tagList'); tl.innerHTML = '';
         state.tags.forEach(function (t) {
@@ -1381,6 +1400,26 @@
       };
       document.querySelectorAll('.mask').forEach(function (m) {
         m.addEventListener('click', function (e) { if (e.target === m) m.classList.add('hidden'); });
+      });
+
+      // ---------- 键盘左右箭头翻页（翻页后自动回到顶部） ----------
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+        var t = e.target || {};
+        var tag = (t.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || t.isContentEditable) return;
+        // 弹层打开时不翻页
+        var masks = document.querySelectorAll('.mask');
+        for (var i = 0; i < masks.length; i++) {
+          if (!masks[i].classList.contains('hidden')) return;
+        }
+        if (document.querySelector('.layui-layer')) return;
+        var pages = Math.max(1, Math.ceil(state.total / state.limit));
+        var target = state.page + (e.key === 'ArrowRight' ? 1 : -1);
+        if (target < 1 || target > pages || target === state.page) return;
+        e.preventDefault();
+        goToPage(target);
       });
 
       // ---------- 点击卡片外部自动收起展开的卡片 ----------
