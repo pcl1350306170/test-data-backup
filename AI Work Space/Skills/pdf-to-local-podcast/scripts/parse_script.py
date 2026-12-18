@@ -98,6 +98,18 @@ def parse_script(md_path):
             "text": "".join(pending_text),
         })
 
+    # 台词块质量检查（仅警告，不阻断）：回声式追问 / 过短块
+    for b in blocks:
+        n = len(b["text"])
+        if n <= 6 and b["text"].rstrip().endswith(("？", "?")):
+            warnings.append(
+                "第%d块（%s）疑似回声式追问（%d字）：%s"
+                % (b["idx"], b["voice"], n, b["text"]))
+        elif n < 6:
+            warnings.append(
+                "第%d块（%s）仅 %d 字，低于 6 字硬下限：%s"
+                % (b["idx"], b["voice"], n, b["text"]))
+
     if not blocks:
         hint = ""
         if "---" not in lines:
