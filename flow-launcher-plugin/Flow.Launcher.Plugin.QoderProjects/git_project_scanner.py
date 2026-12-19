@@ -9,7 +9,7 @@ import shuangpin
 
 
 class GitProjectScanner:
-    """扫描配置的目录，识别其中的 Git 项目（含 .git 文件夹）"""
+    """扫描配置的目录，识别其中的 Git 项目（含 .git 文件夹）和 .code-workspace 工作区文件"""
 
     def __init__(self, cache_minutes: int = 5):
         self._cache_minutes = cache_minutes
@@ -26,11 +26,22 @@ class GitProjectScanner:
 
         try:
             for entry in os.scandir(root):
+                name = entry.name
+                if name.startswith("."):
+                    continue
+                # 工作区文件（如 A_WorkSpace\Qoder 下层平铺存放的 .code-workspace）
+                if entry.is_file(follow_symlinks=False):
+                    if name.endswith(".code-workspace"):
+                        items.append(ProjectItem(
+                            name=name[:-len(".code-workspace")],
+                            path=entry.path,
+                            last_opened=0,  # 扫描项目无打开时间
+                        ))
+                    continue
                 if not entry.is_dir(follow_symlinks=False):
                     continue
-                # 跳过隐藏目录和常见非项目目录
-                name = entry.name
-                if name.startswith(".") or name in ("node_modules", "__pycache__", ".venv", "venv"):
+                # 跳过常见非项目目录
+                if name in ("node_modules", "__pycache__", ".venv", "venv"):
                     continue
 
                 path = entry.path

@@ -1155,6 +1155,17 @@
             ],
             "script": "other\\MP3信息编辑.pyw",
             "description": "编辑MP3标题/作者/专辑/封面等信息（配合音频合并工具修正）"
+        },
+        {
+            "name": "创建工作区",
+            "keywords": [
+                "gzq",
+                "workspace",
+                "idjmgszoqu",
+                "工作区"
+            ],
+            "script": "other\\创建工作区.pyw",
+            "description": "可视化创建Qoder工作区文件（选目录一键生成.code-workspace）"
         }
     ]
 }

@@ -29,8 +29,8 @@ class ProjectItem:
 
     @property
     def exists(self) -> bool:
-        """项目路径是否仍存在"""
-        return os.path.isdir(self.path)
+        """项目路径是否仍存在（工作区是 .code-workspace 文件，目录项目是文件夹）"""
+        return os.path.isdir(self.path) or os.path.isfile(self.path)
 
     def to_dict(self) -> dict:
         """序列化为字典（用于写入 JSON）"""
