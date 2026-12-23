@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="Microsoft YaHei, Noto Sans SC, sans-serif">
+  <rect width="1000" height="560" fill="#0d1220"/>
+  <text x="32" y="42" fill="#e8eefc" font-size="22">月华界历法双轨与虚轮</text>
+  <text x="32" y="66" fill="#ff9d6b" font-size="14">【作者用】依据 D-047／D-048／D-043。数值为【暂定】，进卷二前须与天体几何对齐（Q-50／Q-51）。</text>
+
+  <g transform="translate(190,210)">
+    <circle r="118" fill="none" stroke="#3b4a6b" stroke-width="1.6"/>
+    <circle r="88" fill="#131d31" stroke="#2b3550"/>
+    <g stroke="#2f3d5c" stroke-width="1.4">
+      <line x1="0" y1="-118" x2="0" y2="-88"/><line x1="73" y1="-94" x2="54" y2="-70"/>
+      <line x1="112" y1="-36" x2="84" y2="-27"/><line x1="112" y1="36" x2="84" y2="27"/>
+      <line x1="73" y1="94" x2="54" y2="70"/><line x1="0" y1="118" x2="0" y2="88"/>
+      <line x1="-73" y1="94" x2="-54" y2="70"/><line x1="-112" y1="36" x2="-84" y2="27"/>
+      <line x1="-112" y1="-36" x2="-84" y2="-27"/><line x1="-73" y1="-94" x2="-54" y2="-70"/>
+    </g>
+    <circle cx="0" cy="-103" r="9" fill="#ffecb3"/>
+    <text x="-24" y="-132" fill="#ffd166" font-size="13">满照（最亮）</text>
+    <circle cx="89" cy="-52" r="8" fill="#c9d6f0" opacity="0.75"/>
+    <text x="102" y="-46" fill="#c9d6f0" font-size="12.5">将望</text>
+    <circle cx="0" cy="103" r="8" fill="#232a3b" stroke="#5a6a8c"/>
+    <text x="-30" y="130" fill="#8b9bb8" font-size="12.5">死晦（全暗）</text>
+    <text x="-52" y="-4" fill="#dbe6ff" font-size="16">一轮</text>
+    <text x="-78" y="20" fill="#8b9bb8" font-size="11.5">＝十更（官柝）</text>
+    <text x="-96" y="44" fill="#8b9bb8" font-size="11.5">≈24.5 小时【暂定】</text>
+  </g>
+  <text x="60" y="376" fill="#7fd0ff" font-size="15">民间轨：照夜圆缺</text>
+  <text x="60" y="398" fill="#a2b0c8" font-size="12.5">口语"三轮之前""昨夜死晦"；婚嫁出行看满照；</text>
+  <text x="60" y="416" fill="#a2b0c8" font-size="12.5">市集按"潮"（三十一轮）；不庆祝生日。</text>
+
+  <g transform="translate(560,196)">
+    <line x1="0" y1="0" x2="380" y2="0" stroke="#4a5b82" stroke-width="2"/>
+    <g fill="#ff9d6b">
+      <circle cx="0" cy="0" r="7"/><circle cx="380" cy="0" r="7"/>
+    </g>
+    <text x="-14" y="-16" fill="#ff9d6b" font-size="12.5">升后元年</text>
+    <text x="330" y="-16" fill="#ff9d6b" font-size="12.5">下一次大献</text>
+    <text x="-16" y="26" fill="#8b9bb8" font-size="11.5">（上次大献）</text>
+    <text x="322" y="26" fill="#8b9bb8" font-size="11.5">（十二年整）</text>
+    <g stroke="#3b4a6b"><line x1="63" y1="-6" x2="63" y2="6"/><line x1="127" y1="-6" x2="127" y2="6"/><line x1="190" y1="-6" x2="190" y2="6"/><line x1="253" y1="-6" x2="253" y2="6"/><line x1="317" y1="-6" x2="317" y2="6"/></g>
+    <g fill="#8b9bb8" font-size="10.5">
+      <text x="52" y="24">2</text><text x="116" y="24">4</text><text x="179" y="24">6</text><text x="242" y="24">8</text><text x="306" y="24">10</text>
+    </g>
+    <circle cx="349" cy="0" r="9" fill="none" stroke="#7fd0ff" stroke-width="2.4"/>
+    <text x="300" y="-40" fill="#7fd0ff" font-size="12.5">开篇＝升后十一年</text>
+    <text x="300" y="-24" fill="#a2b0c8" font-size="11">韩迟 16 岁／4 岁见过上次大献</text>
+
+    <line x1="0" y1="86" x2="380" y2="86" stroke="#4a5b82" stroke-width="2"/>
+    <rect x="146" y="78" width="26" height="16" fill="#0d1220" stroke="#ff6b6b" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <text x="118" y="116" fill="#ff6b6b" font-size="12">虚轮：正时退掉的一轮，官册无记</text>
+    <text x="118" y="134" fill="#a2b0c8" font-size="11">不是删档，是"从来没发生过"</text>
+    <g stroke="#ff6b6b" stroke-width="1.6" stroke-dasharray="5 4">
+      <line x1="58" y1="86" x2="58" y2="98"/><line x1="236" y1="86" x2="236" y2="98"/>
+    </g>
+    <text x="20" y="66" fill="#c9d6f0" font-size="12.5">三百六十轮为一雷岁，除不尽真实周期 → 每隔几年须"补时"</text>
+  </g>
+  <text x="560" y="152" fill="#7fd0ff" font-size="15">官府轨：升纪（文书／律令／卷宗）</text>
+
+  <text x="560" y="386" fill="#ff9d6b" font-size="13.5">对不上的地方就是剧情</text>
+  <text x="560" y="408" fill="#a2b0c8" font-size="12">· 民间"几轮之前"与官册"升后若干年"换算不唯一，差一到两轮属常态。</text>
+  <text x="560" y="427" fill="#a2b0c8" font-size="12">· 开篇事件：读数改动落在被退掉的虚轮里 → 日期对不上本身即线索。</text>
+  <text x="560" y="446" fill="#a2b0c8" font-size="12">· 卷二埋、卷四回收：主角发现自己的出生轮次在官册上有两种写法。</text>
+  <text x="560" y="465" fill="#a2b0c8" font-size="12">· 终局延伸：让世界记住他，包含把被退掉的轮次重新记回名册。</text>
+
+  <text x="32" y="522" fill="#5d6b85" font-size="11.5">用词分层：官册与正文只出现"升／侍月／满照"，"献"字属揭露前禁用词（见 管理/INFO_SPLIT.md）。正文禁用"日／星期／月份"等太阳历词。</text>
+</svg>
