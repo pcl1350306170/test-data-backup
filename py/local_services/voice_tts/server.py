@@ -100,7 +100,8 @@ async def update_config(data: dict):
 @app.get("/api/prompt_audios")
 async def list_prompt_audios():
     cfg = _get_cfg()
-    return {"audios": tts_engine.scan_prompt_audios(cfg.get("tts_dir", ""))}
+    return {"audios": tts_engine.scan_prompt_audios(
+        cfg.get("tts_dir", ""), cfg.get("default_prompt_text", ""))}
 
 
 @app.get("/api/prompt_audio/play")

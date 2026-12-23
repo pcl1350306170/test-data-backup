@@ -509,6 +509,7 @@ function lConfirm(msg) {
 // ── CosyVoice 音色面板 ────────────────────────────────
 let cvOptionsLoaded = false;
 let cvDefaultPromptText = '';
+let cvPromptTexts = {};
 let cvPreviewUrl = null;
 
 function fillSelect(sel, options, current, emptyLabel) {
@@ -533,6 +534,8 @@ async function loadCosyvoiceOptions() {
     try {
         const opt = await fetch('/api/cosyvoice/options').then(r => r.json());
         cvDefaultPromptText = opt.default_prompt_text || '';
+        cvPromptTexts = {};
+        (opt.prompts || []).forEach(p => { cvPromptTexts[p.path] = p.text || ''; });
         fillSelect($('cv-spk'), opt.spk_options || [], savedCfg.cosyvoice_spk || '英文女');
         fillSelect($('cv-style'), opt.style_options || [], savedCfg.cosyvoice_style || '');
         fillSelect($('cv-speed'), opt.speed_options || [], savedCfg.cosyvoice_speed || '1.0');
@@ -558,10 +561,13 @@ function collectCvParams() {
     };
 }
 
-// 选中参考音频时自动预填默认文本（与 GUI 行为一致）
+// 选中参考音频时直接覆盖为该音频对应的参考文本（来自 prompt_texts.json 字典）
 $('cv-prompt-audio').addEventListener('change', () => {
-    if ($('cv-prompt-audio').value && !$('cv-prompt-text').value.trim()) {
-        $('cv-prompt-text').value = cvDefaultPromptText;
+    const path = $('cv-prompt-audio').value;
+    if (path) {
+        $('cv-prompt-text').value = cvPromptTexts[path] || cvDefaultPromptText || '';
+    } else {
+        $('cv-prompt-text').value = '';
     }
 });
 

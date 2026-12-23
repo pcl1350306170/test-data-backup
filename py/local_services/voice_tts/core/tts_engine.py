@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """TTS 核心引擎：文本切段、Worker 调用、音频后处理（语速/淡出/格式转换）。"""
+import json
 import os
 import shutil
 import subprocess
@@ -259,12 +260,53 @@ def safe_name(s: str) -> str:
     return "".join("_" if c in bad else c for c in s).strip()
 
 
-def scan_prompt_audios(tts_dir: str) -> list:
-    """扫描参考音频目录，返回 [{name, path}, ...]"""
+def load_prompt_texts(tts_dir: str) -> dict:
+    """读取参考音频对应文本字典（tts_dir/prompt_texts.json），失败返回 {}。
+
+    字典键为音频文件名（或去后缀名），值为对应参考文本；
+    保留键 _default 作为未登记音频的兜底文本。
+    """
+    path = os.path.join(tts_dir or "", "prompt_texts.json")
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def prompt_text_for(audio_path: str, texts: dict, default_text: str = "") -> str:
+    """返回参考音频对应文本：按文件名/stem 查字典（忽略大小写），
+    未登记时用字典 _default 或 default_text 兜底。
+    """
+    name = os.path.basename(audio_path or "")
+    stem = os.path.splitext(name)[0]
+    low_name, low_stem = name.lower(), stem.lower()
+    stem_match = None
+    for key, val in texts.items():
+        if str(key).startswith("_") or not isinstance(val, str) or not val.strip():
+            continue
+        low = str(key).lower()
+        if low == low_name:
+            return val
+        if os.path.splitext(low)[0] == low_stem:
+            stem_match = val
+    if stem_match is not None:
+        return stem_match
+    fallback = texts.get("_default")
+    if isinstance(fallback, str) and fallback.strip():
+        return fallback
+    return default_text or ""
+
+
+def scan_prompt_audios(tts_dir: str, default_text: str = "") -> list:
+    """扫描参考音频目录，返回 [{name, path, text}, ...]"""
+    texts = load_prompt_texts(tts_dir)
     audios = []
     if tts_dir and os.path.isdir(tts_dir):
         for f in sorted(os.listdir(tts_dir)):
             fp = os.path.join(tts_dir, f)
             if os.path.isfile(fp) and Path(f).suffix.lower() in AUDIO_EXTS:
-                audios.append({"name": Path(f).stem, "path": fp})
+                audios.append({"name": Path(f).stem, "path": fp,
+                               "text": prompt_text_for(fp, texts, default_text)})
     return audios

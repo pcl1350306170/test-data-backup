@@ -76,10 +76,47 @@ STYLE_OPTIONS = ["", "开心", "温柔", "严肃", "活泼", "深情"]
 
 # 参考音频目录（Zero-Shot 音色复刻用）
 PROMPT_AUDIO_DIR = r"D:\CODE\Python\test-data-backup\AI Work Space\TTS"
-# 参考音频统一对应文本
+# 参考音频对应文本字典（与音频同目录的 prompt_texts.json，voice_tts/anki 服务共用同一份）
+PROMPT_TEXTS_PATH = Path(PROMPT_AUDIO_DIR) / "prompt_texts.json"
+# 参考音频默认对应文本（字典缺失或未登记 _default 时的兜底）
 DEFAULT_PROMPT_TEXT = "清晨的风轻轻吹过山头，世间万物慢慢苏醒过来。接下来，我们就来看一看这里发生的有趣故事。"
 # 支持的音频后缀
 _AUDIO_EXTS = {".wav", ".mp3", ".flac", ".ogg", ".m4a"}
+
+
+def _load_prompt_texts():
+    """读取参考音频对应文本字典（prompt_texts.json），失败返回 {}。"""
+    try:
+        with open(PROMPT_TEXTS_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _prompt_text_for(audio_path):
+    """返回参考音频对应文本：按文件名/stem 查字典（忽略大小写），
+    未登记时用字典 _default 或 DEFAULT_PROMPT_TEXT 兜底。
+    """
+    texts = _load_prompt_texts()
+    name = os.path.basename(str(audio_path or ""))
+    stem = os.path.splitext(name)[0]
+    low_name, low_stem = name.lower(), stem.lower()
+    stem_match = None
+    for key, val in texts.items():
+        if str(key).startswith("_") or not isinstance(val, str) or not val.strip():
+            continue
+        low = str(key).lower()
+        if low == low_name:
+            return val
+        if os.path.splitext(low)[0] == low_stem:
+            stem_match = val
+    if stem_match is not None:
+        return stem_match
+    fallback = texts.get("_default")
+    if isinstance(fallback, str) and fallback.strip():
+        return fallback
+    return DEFAULT_PROMPT_TEXT
 
 # 语速快捷选项
 SPEED_OPTIONS = ["0.8", "1.0", "1.2", "1.5"]
@@ -903,9 +940,8 @@ class App:
         else:
             _, full_path = self._prompt_audio_files[idx - 1]
             self.prompt_audio_var.set(full_path)
-            # 自动填充默认参考文本（若当前为空）
-            if not self.prompt_text_var.get().strip():
-                self.prompt_text_var.set(DEFAULT_PROMPT_TEXT)
+            # 自动填充该参考音频对应的文本（来自 prompt_texts.json 字典）
+            self.prompt_text_var.set(_prompt_text_for(full_path))
         self._update_spk_state()
 
     def _clear_prompt_audio(self):

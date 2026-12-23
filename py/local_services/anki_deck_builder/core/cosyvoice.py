@@ -72,15 +72,57 @@ def availability():
     return True, ""
 
 
+def load_prompt_texts(tts_dir):
+    """读取参考音频对应文本字典（tts_dir/prompt_texts.json），失败返回 {}。
+
+    字典键为音频文件名（或去后缀名），值为对应参考文本；
+    保留键 _default 作为未登记音频的兜底文本（与 voice_tts 共享同一份字典）。
+    """
+    path = Path(tts_dir or "") / "prompt_texts.json"
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def prompt_text_for(audio_path, texts, default_text=""):
+    """返回参考音频对应文本：按文件名/stem 查字典（忽略大小写），
+    未登记时用字典 _default 或 default_text 兜底。
+    """
+    name = os.path.basename(str(audio_path or ""))
+    stem = os.path.splitext(name)[0]
+    low_name, low_stem = name.lower(), stem.lower()
+    stem_match = None
+    for key, val in texts.items():
+        if str(key).startswith("_") or not isinstance(val, str) or not val.strip():
+            continue
+        low = str(key).lower()
+        if low == low_name:
+            return val
+        if os.path.splitext(low)[0] == low_stem:
+            stem_match = val
+    if stem_match is not None:
+        return stem_match
+    fallback = texts.get("_default")
+    if isinstance(fallback, str) and fallback.strip():
+        return fallback
+    return default_text or ""
+
+
 def scan_prompt_audios():
-    """扫描共享 tts_dir 下的参考音频，返回 [{name, path}]"""
+    """扫描共享 tts_dir 下的参考音频，返回 [{name, path, text}]"""
     env = load_shared_env()
     tts_dir = Path(env.get("tts_dir") or "")
+    texts = load_prompt_texts(str(tts_dir))
+    default_text = env.get("default_prompt_text") or DEFAULT_PROMPT_TEXT
     result = []
     if tts_dir.is_dir():
         for f in sorted(tts_dir.iterdir()):
             if f.is_file() and f.suffix.lower() in _AUDIO_EXTS:
-                result.append({"name": f.stem, "path": str(f)})
+                result.append({"name": f.stem, "path": str(f),
+                               "text": prompt_text_for(str(f), texts, default_text)})
     return result
 
 

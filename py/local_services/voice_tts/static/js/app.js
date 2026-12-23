@@ -128,9 +128,17 @@ var App = (function () {
   function loadPromptAudios() {
     fetch('/api/prompt_audios').then(function (r) { return r.json(); }).then(function (data) {
       var sel = $('promptAudioSelect');
-      sel.innerHTML = '<option value="">(不使用 Zero-Shot)</option>';
+      sel.innerHTML = '';
+      var noneOpt = document.createElement('option');
+      noneOpt.value = '';
+      noneOpt.textContent = '(不使用 Zero-Shot)';
+      sel.appendChild(noneOpt);
       (data.audios || []).forEach(function (a) {
-        sel.innerHTML += '<option value="' + a.path + '">' + a.name + '</option>';
+        var opt = document.createElement('option');
+        opt.value = a.path;
+        opt.textContent = a.name;
+        opt.dataset.text = a.text || '';
+        sel.appendChild(opt);
       });
       if (config.prompt_audio) {
         sel.value = config.prompt_audio;
@@ -146,9 +154,9 @@ var App = (function () {
       stopPromptPreview();
       if (this.value) {
         $('spkSelect').disabled = true;
-        if (!$('promptTextInput').value && config.default_prompt_text) {
-          $('promptTextInput').value = config.default_prompt_text;
-        }
+        // 直接覆盖为该音频对应的参考文本（来自 prompt_texts.json 字典）
+        var opt = this.options[this.selectedIndex];
+        $('promptTextInput').value = (opt && opt.dataset.text) || config.default_prompt_text || '';
       } else {
         $('spkSelect').disabled = false;
         $('promptTextInput').value = '';
