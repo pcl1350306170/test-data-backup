@@ -101,6 +101,14 @@ async function loadAll() {
         $('word-file-path').value = cfg.word_file_path || '';
         $('exclude-text').value = (cfg.exclude_words || []).join('\n');
         if (cfg.word_file_path) loadLibrary(true);
+        // 造句页：回填配置 + 检查本地模型
+        $('llm-categories').value = cfg.llm_categories || '职场, 家庭, 国际关系, 史诗战争';
+        $('llm-count').value = cfg.llm_count || '3';
+        $('llm-level').value = cfg.llm_level || '中级';
+        $('llm-save-path').value = cfg.llm_save_path || '';
+        lastSentenceJson = cfg.last_sentence_json || '';
+        $('btn-llm-to-generate').disabled = !lastSentenceJson;
+        loadLlmStatus();
         // 未完成的任务（暂停/停止/关机中断），并接管仍在运行的任务进度
         const jobs = await loadJobs();
         const running = jobs.find(j => j.status === 'running');
@@ -232,7 +240,7 @@ function watchTask(taskId) {
             haltRequested = d.halt_requested || '';
             setProgress(d.percent || 0,
                 `生成中 ${d.current || 0}/${d.total || '?'}`,
-                d.word);
+                d.word, d.kind);
             $('progress-file').textContent = (d.file_count || 1) > 1
                 ? `文件 ${(d.file_index || 0) + 1}/${d.file_count}：${d.file_name || ''}` +
                   `（本文件 ${d.file_current || 0}/${d.file_total || '?'}）`
@@ -269,11 +277,12 @@ function watchTask(taskId) {
     es.onerror = () => { es.close(); currentEs = null; };
 }
 
-function setProgress(percent, label, word) {
+function setProgress(percent, label, word, kind) {
     $('progress-fill').style.width = percent + '%';
     $('progress-percent').textContent = percent + '%';
     if (label) $('progress-label').textContent = label;
-    $('progress-word').textContent = word ? `当前单词：${word}` : '';
+    const kindLabel = kind === 'sentence' ? '句子' : '单词';
+    $('progress-word').textContent = word ? `当前${kindLabel}：${word}` : '';
 }
 
 function finishGenerate(status) {
@@ -726,6 +735,163 @@ $('btn-to-generate').addEventListener('click', () => {
 $('btn-clear-log').addEventListener('click', () => {
     $('split-log').textContent = '';
     splitLog('日志已清空');
+});
+
+// ── 本地大模型造句（Ollama）────────────────────────────
+let lastSentenceJson = '';
+let llmPolling = null;
+
+function parseCategories(text) {
+    const seen = new Set();
+    const out = [];
+    for (const raw of (text || '').split(/[,，、;；\n]+/)) {
+        const c = raw.trim();
+        if (c && !seen.has(c)) { seen.add(c); out.push(c); }
+    }
+    return out;
+}
+
+async function loadLlmStatus() {
+    const status = $('llm-status');
+    const sel = $('llm-model');
+    try {
+        const d = await fetch('/api/llm/status').then(r => r.json());
+        renderLlmPresets(d.preset_categories || []);
+        if (d.available && (d.models || []).length) {
+            fillSelect(sel, d.models, savedCfg.ollama_model || '');
+            status.textContent = `Ollama 在线（${d.host}），${d.models.length} 个模型可选`;
+        } else {
+            sel.innerHTML = '<option value="">（无可用模型）</option>';
+            status.textContent = d.available
+                ? '⚠ Ollama 在线但没有已安装的模型（请先 ollama pull <模型>）'
+                : `⚠ 本地模型不可用：${d.reason}`;
+        }
+    } catch (e) {
+        status.textContent = `⚠ 检查本地模型失败：${e.message}`;
+    }
+}
+
+function renderLlmPresets(presets) {
+    const row = $('llm-preset-row');
+    row.innerHTML = '';
+    (presets || []).forEach(name => {
+        const b = document.createElement('button');
+        b.className = 'secondary small';
+        b.textContent = '+' + name;
+        b.addEventListener('click', () => {
+            const cats = parseCategories($('llm-categories').value);
+            if (!cats.includes(name)) cats.push(name);
+            $('llm-categories').value = cats.join(', ');
+        });
+        row.appendChild(b);
+    });
+}
+
+$('btn-save-categories').addEventListener('click', async () => {
+    const cats = parseCategories($('llm-categories').value);
+    try {
+        const d = await postJson('/api/llm/config', { categories: cats });
+        $('llm-categories').value = d.categories.join(', ');
+        savedCfg.llm_categories = d.categories.join(', ');
+        showToast(`主题类别已保存（${d.categories.length} 个）`);
+    } catch (e) {
+        showToast('⚠ ' + e.message);
+    }
+});
+
+$('btn-llm-generate').addEventListener('click', async () => {
+    const btn = $('btn-llm-generate');
+    if (btn.disabled) return;
+    const categories = parseCategories($('llm-categories').value);
+    if (!categories.length) return showToast('⚠ 请至少填写一个主题类别');
+    const count = parseInt($('llm-count').value, 10);
+    if (!(count >= 1 && count <= 10)) return showToast('⚠ 每类句数需为 1~10');
+    const params = {
+        categories,
+        count,
+        level: $('llm-level').value,
+        model: $('llm-model').value,
+        save_path: $('llm-save-path').value.trim(),
+    };
+    btn.disabled = true;
+    hideError();
+    $('llm-preview-card').hidden = true;
+    $('llm-progress-card').hidden = false;
+    $('llm-progress-label').textContent = '正在启动…';
+    try {
+        const d = await postJson('/api/llm/generate', params);
+        $('llm-result-path').textContent = d.save_path || '';
+        pollLlmTask(d.task_id);
+    } catch (e) {
+        $('llm-progress-card').hidden = true;
+        btn.disabled = false;
+        showError(e.message);
+        showToast('⚠ ' + e.message);
+    }
+});
+
+function pollLlmTask(taskId) {
+    if (llmPolling) clearInterval(llmPolling);
+    const finish = (err) => {
+        clearInterval(llmPolling);
+        llmPolling = null;
+        $('btn-llm-generate').disabled = false;
+        $('llm-progress-card').hidden = true;
+        if (err) showError(err);
+    };
+    const tick = async () => {
+        try {
+            const res = await fetch(`/api/llm/task/${taskId}`);
+            const t = await res.json();
+            if (!res.ok) throw new Error(t.detail || '查询任务失败');
+            $('llm-progress-label').textContent = t.message || '生成中…';
+            if (t.status === 'done') {
+                finish();
+                lastSentenceJson = t.save_path || '';
+                $('llm-result-path').textContent = lastSentenceJson;
+                $('btn-llm-to-generate').disabled = !lastSentenceJson;
+                renderSentencePreview(t.sentences || []);
+                showToast(`造句完成！共 ${(t.sentences || []).length} 句`);
+            } else if (t.status === 'error') {
+                finish('造句失败：' + (t.error || '未知错误'));
+            }
+        } catch (e) {
+            finish('造句任务查询失败：' + e.message);
+        }
+    };
+    tick();
+    llmPolling = setInterval(tick, 1500);
+}
+
+function renderSentencePreview(sentences) {
+    const box = $('llm-preview');
+    box.innerHTML = '';
+    $('llm-preview-card').hidden = !sentences.length;
+    if (!sentences.length) return;
+    const table = document.createElement('table');
+    table.className = 'preview-table';
+    table.innerHTML = '<tr><th>类别</th><th>英文句子</th><th>中文翻译</th></tr>';
+    for (const s of sentences) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${escapeHtml(s.Category || '')}</td>` +
+            `<td class="en">${escapeHtml(s.Sentence || '')}` +
+            (s.Keywords ? `<div class="hint">关键词：${escapeHtml(s.Keywords)}</div>` : '') +
+            `</td><td>${escapeHtml(s.Translation || '')}</td>`;
+        table.appendChild(tr);
+    }
+    box.appendChild(table);
+    const note = document.createElement('div');
+    note.className = 'hint';
+    note.textContent = '句子已保存到上面的路径，点「填入生成页」即可制作带发音的句子卡组（自动识别为句子卡模板）。';
+    box.appendChild(note);
+}
+
+$('btn-llm-to-generate').addEventListener('click', () => {
+    if (!lastSentenceJson) return showToast('⚠ 还没有已生成的句子 JSON');
+    $('json-path').value = lastSentenceJson;
+    updateBatchHint();
+    switchTab('generate');
+    showToast('已填入生成页，可直接生成 APKG（句子卡模板自动生效）');
 });
 
 loadAll();

@@ -69,6 +69,35 @@ APKG_MODEL = genanki.Model(
     }'''
 )
 
+# 句子卡笔记类型（句子 JSON：Sentence/Translation/Keywords/Audio/AIHelp/imgExample）
+SENTENCE_MODEL_ID = 1607392320
+APKG_SENTENCE_MODEL = genanki.Model(
+    SENTENCE_MODEL_ID,
+    'Sentence with Audio',
+    fields=[
+        {'name': 'Sentence'},
+        {'name': 'Translation'},
+        {'name': 'Keywords'},
+        {'name': 'Audio'},
+        {'name': 'AIHelp'},
+        {'name': 'imgExample'},
+    ],
+    templates=[
+        {
+            'name': 'Card 1',
+            'qfmt': '{{Sentence}}<br><br>{{Audio}}',
+            'afmt': '{{Audio}}{{Sentence}}<br><br>{{Translation}}<br><br>{{Keywords}}<br><br>{{AIHelp}}<br>{{imgExample}}',
+        },
+    ],
+    css='''.card {
+        font-family: Arial, sans-serif;
+        font-size: 20px;
+        text-align: center;
+        color: #333;
+        background-color: #fff;
+    }'''
+)
+
 # TTS 引擎可用性（供前端展示）
 ENGINE_NAMES = ["edge", "cosyvoice", "gtts", "google_cloud", "qwen3"]
 
@@ -98,6 +127,14 @@ def simple_example_fallback(word, meaning):
 
 def clean_filename(text):
     return "".join(c if c.isalnum() else "_" for c in text)[:30]
+
+
+def detect_deck_kind(words_data):
+    """判断 JSON 走句子卡还是单词卡：有任一条目带 Sentence 字段即句子卡"""
+    for item in words_data:
+        if isinstance(item, dict) and (item.get("Sentence") or "").strip():
+            return "sentence"
+    return "word"
 
 
 # ==============================
@@ -283,6 +320,25 @@ def _usable(path):
         return False
 
 
+def _resolve_img_example(img_example, idx, media_dir, media_files):
+    """配图字段处理：本机图片复制进卡组媒体目录，否则（网址/路径不存在）原样嵌入"""
+    if not img_example:
+        return ""
+    img_path = Path(img_example)
+    if not img_path.exists():
+        return img_example
+    target_img = media_dir / f"{idx:04d}_{img_path.name}"
+    if not _usable(target_img):
+        try:
+            shutil.copy2(img_path, target_img)
+        except Exception as e:
+            logger.warning("复制配图失败 %s: %s", img_path, e)
+    if _usable(target_img):
+        media_files.append(str(target_img))
+        return f"<img src='{target_img.name}'>"
+    return img_example
+
+
 class JobAborted(Exception):
     """致命错误（如 worker 连续失败），整个任务需要停下"""
 
@@ -419,19 +475,59 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
                     total_all += file_total - int(state.get("words") or 0)
                     state["words"] = file_total
 
+                kind = detect_deck_kind(words_data)
                 deck = genanki.Deck(abs(hash(apkg_name)) % (10 ** 10), apkg_name)
                 media_files = []
                 fails = 0
 
                 for idx, item in enumerate(words_data):
-                    word = (item.get("Word") or "").strip()
                     extra = {
                         "file_index": fi,
                         "file_count": len(json_paths),
                         "file_name": Path(json_path).name,
                         "file_current": idx + 1,
                         "file_total": file_total,
+                        "kind": kind,
                     }
+                    if kind == "sentence":
+                        sentence = (item.get("Sentence") or "").strip()
+                        if not sentence:
+                            progress_callback(done_before + idx + 1, total_all, "", extra)
+                            continue
+                        translation = (item.get("Translation") or "").strip()
+                        keywords = (item.get("Keywords") or "").strip()
+                        ai_help = (item.get("AIHelp") or "").strip()
+                        img_example = (item.get("imgExample") or "").strip()
+
+                        audio_name = f"{idx:04d}_sentence.mp3"
+                        audio_file = media_dir / audio_name
+                        if not _usable(audio_file):
+                            halted = halt_check()
+                            if halted:
+                                break
+                            ok = synth(sentence, audio_file)
+                            fails = 0 if ok else fails + 1
+                            if tts_engine == "edge":
+                                time.sleep(0.5)
+                            if fails >= MAX_CONSECUTIVE_FAILS:
+                                raise JobAborted(
+                                    f"连续 {fails} 条音频合成失败，已中止（详见日志，稍后点「继续」即可接着跑）")
+
+                        audio_path = f"[sound:{audio_name}]" if _usable(audio_file) else ""
+                        if _usable(audio_file):
+                            media_files.append(str(audio_file))
+                        img_example_path = _resolve_img_example(
+                            img_example, idx, media_dir, media_files)
+                        deck.add_note(genanki.Note(
+                            model=APKG_SENTENCE_MODEL,
+                            fields=[sentence, translation, keywords, audio_path,
+                                    ai_help, img_example_path]
+                        ))
+                        progress_callback(done_before + idx + 1, total_all,
+                                          sentence[:40], extra)
+                        continue
+
+                    word = (item.get("Word") or "").strip()
                     if not word:
                         progress_callback(done_before + idx + 1, total_all, "", extra)
                         continue
@@ -487,23 +583,8 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
                         media_files.append(str(example_file))
 
                     # 配图
-                    img_example_path = ""
-                    if img_example:
-                        img_path = Path(img_example)
-                        if img_path.exists():
-                            target_img = media_dir / f"{idx:04d}_{img_path.name}"
-                            if not _usable(target_img):
-                                try:
-                                    shutil.copy2(img_path, target_img)
-                                except Exception as e:
-                                    logger.warning("复制配图失败 %s: %s", img_path, e)
-                            if _usable(target_img):
-                                media_files.append(str(target_img))
-                                img_example_path = f"<img src='{target_img.name}'>"
-                            else:
-                                img_example_path = img_example
-                        else:
-                            img_example_path = img_example
+                    img_example_path = _resolve_img_example(
+                        img_example, idx, media_dir, media_files)
 
                     deck.add_note(genanki.Note(
                         model=APKG_MODEL,

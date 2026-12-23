@@ -4,9 +4,12 @@ import asyncio
 import json
 import logging
 import os
+import re
 import subprocess
 import sys
 import threading
+import time
+import uuid
 from pathlib import Path
 from urllib.parse import quote
 
@@ -17,6 +20,7 @@ import uvicorn
 
 from core.builder import ENGINE_NAMES, engine_availability  # noqa: F401
 from core import cosyvoice
+from core import generator
 from core import splitter
 from core import tasks
 
@@ -29,6 +33,7 @@ CONFIG_PATH = DATA_DIR / "config.json"
 UPLOAD_DIR = DATA_DIR / "uploads"
 LOG_DIR = DATA_DIR / "logs"
 PREVIEW_DIR = DATA_DIR / "preview"
+SENTENCE_DIR = DATA_DIR / "sentences"
 
 # 试听合成互斥（同一时间只允许一个预览，且与生成任务互斥）
 _PREVIEW_LOCK = threading.Lock()
@@ -63,6 +68,14 @@ DEFAULT_CONFIG = {
     # 长句拆单词（迁移自 Anki长句拆单词.pyw）
     "word_file_path": "",
     "exclude_words": splitter.DEFAULT_EXCLUDE_WORDS,
+    # 本地大模型造句（Ollama）
+    "ollama_host": generator.DEFAULT_OLLAMA_HOST,
+    "ollama_model": "",
+    "llm_categories": "职场, 家庭, 国际关系, 史诗战争",
+    "llm_count": "3",
+    "llm_level": "中级",
+    "llm_save_path": "",
+    "last_sentence_json": "",
 }
 
 
@@ -519,6 +532,172 @@ async def cosyvoice_preview(params: dict):
         raise HTTPException(500, str(e))
     return FileResponse(mp3_path, media_type="audio/mpeg",
                         headers={"Cache-Control": "no-store"})
+
+
+# ── 本地大模型造句（Ollama）──────────────────────────
+
+# 造句任务状态（轻量轮询式；同一时间只允许一个造句任务）
+LLM_TASKS = {}
+
+
+def _parse_categories(raw_cats):
+    """主题类别文本/列表 → 去重保序列表（逗号/顿号/分号/换行分隔）"""
+    if isinstance(raw_cats, list):
+        raw_cats = ",".join(str(c) for c in raw_cats)
+    categories, seen = [], set()
+    for c in re.split(r"[,，、;；\n]+", raw_cats or ""):
+        c = c.strip()
+        if c and c not in seen:
+            seen.add(c)
+            categories.append(c)
+    return categories
+
+
+@app.post("/api/llm/config")
+async def llm_save_config(params: dict):
+    """保存造句主题类别（自由输入，下次打开自动回填）"""
+    categories = _parse_categories(params.get("categories"))
+    cfg = load_config()
+    cfg["llm_categories"] = ", ".join(categories)
+    save_config(cfg)
+    return {"ok": True, "categories": categories}
+
+
+@app.get("/api/llm/status")
+async def llm_status():
+    """本地模型可用性 + 已安装模型列表"""
+    host = load_config().get("ollama_host") or generator.DEFAULT_OLLAMA_HOST
+    ok, reason = await asyncio.to_thread(generator.check_available, host)
+    models = []
+    if ok:
+        try:
+            models = await asyncio.to_thread(generator.list_models, host)
+        except Exception as e:
+            ok, reason = False, f"读取模型列表失败：{e}"
+    return {"available": ok, "reason": reason, "host": host, "models": models,
+            "preset_categories": generator.PRESET_CATEGORIES,
+            "levels": generator.LEVELS}
+
+
+@app.post("/api/llm/generate")
+async def llm_generate(params: dict):
+    """启动造句任务：按主题类别调用本地模型生成英文句子，保存为句子 JSON"""
+    categories = _parse_categories(params.get("categories"))
+    if not categories:
+        raise HTTPException(400, "请至少填写一个主题类别")
+    if len(categories) > 8:
+        raise HTTPException(400, "一次最多 8 个主题类别")
+
+    try:
+        count = int(params.get("count") or 3)
+    except (TypeError, ValueError):
+        raise HTTPException(400, "每类句数必须是整数")
+    if not 1 <= count <= 10:
+        raise HTTPException(400, "每类句数范围 1 ~ 10")
+
+    level = (params.get("level") or "中级").strip()
+    if level not in generator.LEVELS:
+        raise HTTPException(400, f"未知难度：{level}")
+
+    cfg = load_config()
+    host = (cfg.get("ollama_host") or generator.DEFAULT_OLLAMA_HOST).strip()
+    model = (params.get("model") or cfg.get("ollama_model") or "").strip()
+
+    ok, reason = await asyncio.to_thread(generator.check_available, host)
+    if not ok:
+        raise HTTPException(400, reason)
+    try:
+        models = await asyncio.to_thread(generator.list_models, host)
+    except Exception as e:
+        raise HTTPException(400, f"读取模型列表失败：{e}")
+    if not models:
+        raise HTTPException(400, "Ollama 未安装任何模型，请先执行 ollama pull <模型>")
+    if not model:
+        model = models[0]
+    if model not in models:
+        raise HTTPException(400, f"模型 {model} 未安装（可用：{'、'.join(models[:5])}）")
+
+    raw_save = (params.get("save_path") or "").strip()
+    if raw_save:
+        target = Path(raw_save)
+        if target.suffix.lower() != ".json":
+            target = target.with_name(target.name + ".json")
+    else:
+        SENTENCE_DIR.mkdir(parents=True, exist_ok=True)
+        target = SENTENCE_DIR / f"sentences_{time.strftime('%Y%m%d_%H%M%S')}.json"
+
+    if any(t.get("status") == "running" for t in LLM_TASKS.values()):
+        raise HTTPException(409, "已有造句任务进行中，请等待完成")
+
+    cfg.update({
+        "ollama_model": model,
+        "llm_categories": ", ".join(categories),
+        "llm_count": str(count),
+        "llm_level": level,
+        "llm_save_path": raw_save,
+    })
+    save_config(cfg)
+
+    # 只保留最近 20 条任务记录
+    while len(LLM_TASKS) >= 20:
+        oldest = next(iter(LLM_TASKS))
+        if LLM_TASKS[oldest].get("status") == "running":
+            break
+        LLM_TASKS.pop(oldest, None)
+
+    task_id = uuid.uuid4().hex[:12]
+    LLM_TASKS[task_id] = {
+        "id": task_id,
+        "status": "running",
+        "message": "准备中…",
+        "done_categories": 0,
+        "total_categories": len(categories),
+        "current_category": "",
+        "sentences": [],
+        "save_path": str(target),
+        "error": None,
+    }
+    threading.Thread(
+        target=_run_llm_task,
+        args=(task_id, host, model, categories, count, level, target),
+        daemon=True,
+    ).start()
+    return {"ok": True, "task_id": task_id, "save_path": str(target)}
+
+
+def _run_llm_task(task_id, host, model, categories, count, level, target):
+    task = LLM_TASKS.get(task_id)
+    if not task:
+        return
+    all_sentences = []
+    try:
+        for ci, category in enumerate(categories):
+            task.update({"current_category": category,
+                         "message": f"正在生成「{category}」（{ci + 1}/{len(categories)}）…"})
+            sentences = generator.generate_category(host, model, category, count, level)
+            all_sentences.extend(sentences)
+            task["done_categories"] = ci + 1
+            task["sentences"] = list(all_sentences)
+        task["message"] = "正在保存 JSON…"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        generator.save_sentences(target, all_sentences)
+        cfg = load_config()
+        cfg["last_sentence_json"] = str(target)
+        save_config(cfg)
+        task.update({"status": "done", "sentences": all_sentences,
+                     "message": f"完成！共生成 {len(all_sentences)} 句"})
+        logger.info("句子 JSON 已保存：%s（%d 句）", target, len(all_sentences))
+    except Exception as e:
+        logger.exception("造句任务失败")
+        task.update({"status": "error", "error": str(e), "message": "生成失败"})
+
+
+@app.get("/api/llm/task/{task_id}")
+async def llm_task_state(task_id: str):
+    task = LLM_TASKS.get(task_id)
+    if not task:
+        raise HTTPException(404, "任务不存在")
+    return task
 
 
 # ── 启动入口 ─────────────────────────────────────────

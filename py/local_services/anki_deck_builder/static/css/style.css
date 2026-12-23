@@ -46,8 +46,18 @@ body {
 }
 
 .container {
-    max-width: 720px;
+    max-width: 1280px;
     margin: 0 auto;
+}
+
+/* 顶部标题 + 页签栏：滚动时固定在视口顶部（不随内容滚动） */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    margin: -20px -20px 0;
+    padding: 20px 20px 0;
 }
 
 .page-header {
@@ -85,6 +95,43 @@ h1 {
     border: 1px solid var(--border);
 }
 
+/* PC 左右两栏布局：左栏操作表单，右栏进度/结果/日志；窄屏自动回退单列 */
+.layout-2col {
+    display: grid;
+    grid-template-columns: 460px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.layout-col {
+    min-width: 0;
+}
+
+.layout-col > .card:last-child {
+    margin-bottom: 0;
+}
+
+/* 使用说明两列网格 */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.doc-grid > .card {
+    margin-bottom: 0;
+}
+
+/* 右栏占位提示：同列任意卡片可见时自动隐藏 */
+#progress-card:not([hidden]) ~ .placeholder,
+#error-card:not([hidden]) ~ .placeholder,
+#jobs-card:not([hidden]) ~ .placeholder,
+#llm-progress-card:not([hidden]) ~ .placeholder,
+#llm-preview-card:not([hidden]) ~ .placeholder {
+    display: none;
+}
+
 .form-item {
     margin-bottom: 16px;
 }
@@ -97,7 +144,8 @@ h1 {
 }
 
 input[type="text"],
-input[type="password"] {
+input[type="password"],
+input[type="number"] {
     width: 100%;
     padding: 9px 12px;
     border: 1px solid var(--border);
@@ -516,10 +564,55 @@ textarea:focus {
     flex-shrink: 0;
 }
 
+/* 造句预览表 */
+.preview-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 13px;
+}
+
+.preview-table th,
+.preview-table td {
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: left;
+    line-height: 1.5;
+    vertical-align: top;
+    word-break: break-word;
+}
+
+.preview-table th {
+    background: var(--input-bg);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.preview-table td.en {
+    font-weight: 500;
+}
+
+.preview-table td .hint {
+    margin-top: 2px;
+}
+
+/* 窄屏回退单列 */
+@media (max-width: 900px) {
+    .layout-2col,
+    .doc-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* 移动端适配 */
 @media (max-width: 600px) {
     body {
         padding: 12px;
+    }
+
+    .topbar {
+        margin: -12px -12px 0;
+        padding: 12px 12px 0;
     }
 
     h1 {

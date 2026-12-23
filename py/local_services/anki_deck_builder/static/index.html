@@ -10,6 +10,7 @@
 </head>
 <body>
     <div class="container">
+        <div class="topbar">
         <header class="page-header">
             <h1>🎴 Anki 单词牌组生成器</h1>
             <button id="theme-toggle" class="icon-btn" title="切换主题">🌙</button>
@@ -19,10 +20,14 @@
         <nav class="tabs">
             <button class="tab-btn active" data-tab="generate">🎴 卡组生成</button>
             <button class="tab-btn" data-tab="split">✂️ 长句拆单词</button>
+            <button class="tab-btn" data-tab="sentences">✍️ 造句</button>
             <button class="tab-btn" data-tab="help">📖 使用说明</button>
         </nav>
+        </div><!-- /topbar -->
 
         <div id="tab-generate" class="tab-page">
+        <div class="layout-2col">
+        <div class="layout-col">
         <div class="card">
             <div class="form-item">
                 <label>单词 JSON 文件（服务器本机路径，支持一次多个）</label>
@@ -96,7 +101,9 @@
 
             <button id="btn-generate" class="primary">生成 APKG</button>
         </div>
+        </div><!-- /layout-col: 左栏表单 -->
 
+        <div class="layout-col">
         <div class="card" id="progress-card" hidden>
             <div class="progress-head">
                 <span id="progress-label">准备中...</span>
@@ -129,9 +136,14 @@
             <div class="hint">暂停 / 停止 / 意外关机后的任务会保留在这里，已合成的音频不会重复合成，可随时继续或丢弃。</div>
             <div id="jobs-list"></div>
         </div>
+        <div class="card placeholder"><div class="hint" style="text-align:center; margin-top:0">填写左侧参数后点击「生成 APKG」，进度与结果会显示在这里</div></div>
+        </div><!-- /layout-col: 右栏进度与结果 -->
+        </div><!-- /layout-2col -->
         </div><!-- /tab-generate -->
 
         <div id="tab-split" class="tab-page" hidden>
+        <div class="layout-2col">
+        <div class="layout-col">
         <div class="card">
             <div class="form-item">
                 <label>词库 JSON 文件（服务器本机路径，与生成页同一格式）</label>
@@ -160,7 +172,9 @@
                 <button id="btn-to-generate" class="secondary">填入生成页</button>
             </div>
         </div>
+        </div><!-- /layout-col: 左栏输入 -->
 
+        <div class="layout-col">
         <div class="card">
             <div class="progress-head">
                 <span>操作日志</span>
@@ -168,15 +182,86 @@
             </div>
             <pre class="log-box" id="split-log"></pre>
         </div>
+        </div><!-- /layout-col: 右栏日志 -->
+        </div><!-- /layout-2col -->
         </div><!-- /tab-split -->
 
+        <div id="tab-sentences" class="tab-page" hidden>
+        <div class="layout-2col">
+        <div class="layout-col">
+        <div class="card">
+            <div class="form-item">
+                <label>主题类别（逗号 / 顿号分隔，可自由输入）</label>
+                <div class="row">
+                    <input type="text" id="llm-categories" placeholder="职场, 家庭, 国际关系, 史诗战争">
+                    <button id="btn-save-categories" class="secondary">保存</button>
+                </div>
+                <div class="row btn-row" id="llm-preset-row" style="margin-top:8px"></div>
+                <div class="hint">点击快捷标签可追加预设类别；类别可自由输入，点「保存」下次打开自动回填</div>
+            </div>
+
+            <div class="row">
+                <div class="form-item" style="flex:1">
+                    <label>每类句数（1~10）</label>
+                    <input type="number" id="llm-count" min="1" max="10" value="3">
+                </div>
+                <div class="form-item" style="flex:1">
+                    <label>难度</label>
+                    <select id="llm-level">
+                        <option value="初级">初级</option>
+                        <option value="中级">中级</option>
+                        <option value="高级">高级</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-item">
+                <label>本地模型（来自 Ollama）</label>
+                <select id="llm-model"></select>
+                <div class="hint" id="llm-status">正在检查本地模型…</div>
+            </div>
+
+            <div class="form-item">
+                <label>句子 JSON 保存路径（留空自动存到服务 data/sentences/）</label>
+                <input type="text" id="llm-save-path" placeholder="留空 = 自动按时间生成文件名；也可填本机任意 .json 路径">
+            </div>
+
+            <div class="row btn-row">
+                <button id="btn-llm-generate" class="primary">✍️ 开始造句</button>
+                <button id="btn-llm-to-generate" class="secondary" disabled>填入生成页</button>
+            </div>
+        </div>
+        </div><!-- /layout-col: 左栏表单 -->
+
+        <div class="layout-col">
+        <div class="card" id="llm-progress-card" hidden>
+            <div class="progress-head">
+                <span id="llm-progress-label">准备中...</span>
+            </div>
+            <div class="hint">本地模型纯 CPU 推理较慢，每个类别约需 1~3 分钟，请耐心等待；可以切换到其它页签。</div>
+        </div>
+
+        <div class="card" id="llm-preview-card" hidden>
+            <div class="progress-head">
+                <span>生成结果预览</span>
+            </div>
+            <div class="hint" id="llm-result-path" style="margin-bottom:8px; word-break:break-all"></div>
+            <div id="llm-preview"></div>
+        </div>
+        <div class="card placeholder"><div class="hint" style="text-align:center; margin-top:0">填写左侧参数后点击「开始造句」，进度与结果会显示在这里</div></div>
+        </div><!-- /layout-col: 右栏进度与预览 -->
+        </div><!-- /layout-2col -->
+        </div><!-- /tab-sentences -->
+
         <div id="tab-help" class="tab-page doc" hidden>
+        <div class="doc-grid">
         <div class="card">
             <h2>🔄 整体流程</h2>
             <p>本服务由两个桌面脚本合并而来，形成「攒词 → 出卡」流水线：</p>
             <ol>
                 <li><b>长句拆单词</b>：把阅读中遇到的英语句子粘进来，自动拆出新单词追加到词库 JSON（已认识的词自动跳过）；</li>
                 <li><b>补充释义</b>（可选）：用记事本/VSCode 打开词库 JSON，给新词填上 Meaning、Example 等字段；不填也能出卡，服务端会自动生成占位释义和例句；</li>
+                <li><b>造句</b>（可选，另一条线）：在「造句」页签让本地大模型按主题生成英文句子 JSON，同样可走「卡组生成」出句子卡；</li>
                 <li><b>卡组生成</b>：选中同一份词库 JSON，逐词合成发音音频，打包成 <code>.apkg</code>；</li>
                 <li><b>导入 Anki</b>：双击 <code>.apkg</code> 文件（或在 Anki 中「文件 → 导入」），即可开始背单词。</li>
             </ol>
@@ -288,6 +373,31 @@
         </div>
 
         <div class="card">
+            <h2>✍️ 本地大模型造句</h2>
+            <p>按主题类别调用本地 Ollama 大模型批量造英文句子（附中文翻译、关键词），保存为句子 JSON，再一键转成带发音的句子卡组。</p>
+            <h3>操作步骤</h3>
+            <ol>
+                <li>填写主题类别（如 职场 / 家庭 / 国际关系 / 史诗战争，可自定义，逗号分隔），设置每类句数和难度；</li>
+                <li>选择本地模型（来自 Ollama 已安装模型列表），点「开始造句」；</li>
+                <li>每个类别约 1~3 分钟（纯 CPU 推理），完成后在下方预览句子列表；</li>
+                <li>点「填入生成页」把句子 JSON 路径带到卡组生成页，选 TTS 引擎生成 APKG 即可。</li>
+            </ol>
+            <h3>句子 JSON 格式</h3>
+            <pre class="code-block">[
+  {
+    "Sentence": "The manager handled the client's complaint with remarkable patience.",
+    "Translation": "经理以非凡的耐心处理了客户的投诉。",
+    "Category": "职场",
+    "Keywords": "complaint, patience",
+    "AIHelp": "",
+    "imgExample": ""
+  }
+]</pre>
+            <p class="tip">卡组生成页按字段自动识别：含 <code>Sentence</code> 字段的 JSON 走句子卡模板（正面：句子 + 发音；背面：发音、句子、翻译、关键词），每条只合成 1 条句子音频（存为 <code>NNNN_sentence.mp3</code>）。</p>
+            <p class="warn">⚠ 需要本机安装并运行 Ollama（默认 http://127.0.0.1:11434）且至少安装一个模型（如 ollama pull qwen2.5）；模型不可用时页面会显示原因。保存路径填本机任意 .json 路径则覆盖写入该文件，留空自动存到服务的 data/sentences/ 目录。</p>
+        </div>
+
+        <div class="card">
             <h2>❓ 常见问题</h2>
             <ul>
                 <li><b>填写的路径是谁的？</b>服务跑在本机，所有路径都是<b>服务器本机</b>的绝对路径；手机/其它电脑访问时用「上传」按钮代替手填路径。</li>
@@ -298,6 +408,7 @@
                 <li><b>页面主题？</b>右上角 🌙/☀️ 切换浅色/夜间，选择会记住，首次跟随系统。</li>
             </ul>
         </div>
+        </div><!-- /doc-grid -->
         </div><!-- /tab-help -->
     </div>
     <script src="/static/lib/jquery.min.js"></script>
