@@ -588,6 +588,11 @@ textarea:focus {
     white-space: nowrap;
 }
 
+/* 例句预览保留换行（多例句用 \n 分隔） */
+.preview-table td {
+    white-space: pre-line;
+}
+
 .preview-table td.en {
     font-weight: 500;
 }

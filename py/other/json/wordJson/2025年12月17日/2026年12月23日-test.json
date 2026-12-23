@@ -1,0 +1,34 @@
+[
+    {
+    "Word": "tingle",
+    "Phonetic": "英 [ˈtɪŋɡl]，美 [ˈtɪŋɡl]",
+    "Meaning": "v. 感到刺痛；产生刺痛感；n. 刺痛感",
+    "Example": "When the programmer touched the statically charged keyboard, he felt a tingle in his fingers.",
+    "ExampleTranslator": "当程序员碰到带静电的键盘时，他的手指感到一阵刺痛。",
+    "AIHelp": "<div><strong>词根联想记忆法</strong>：tingle 发音类似“ ting 够”，可以联想当电流（ting 像电流声）足够强时，手指会有刺痛感。</div><div><strong>场景记忆</strong>：在调试硬件时不小心碰到带电元件产生的刺痛感，就是 tingle。</div>"
+  },
+  {
+    "Word": "tell",
+    "Phonetic": "英 [tel]，美 [tel]",
+    "Meaning": "v. 告诉；讲述；吩咐；辨别",
+    "Example": "The compiler can tell the difference between integer and string types in the code.",
+    "ExampleTranslator": "编译器能够辨别代码中整数类型和字符串类型的区别。",
+    "AIHelp": "<div><strong>对比近义词</strong>：tell 强调告知具体信息，say 侧重说话内容，speak 侧重说话动作。</div><div><strong>造句强化</strong>：The senior developer told the newbie how to fix the bug.（资深开发者告诉新手如何修复这个 bug。）</div><div><em>注：told 是 tell 的过去式和过去分词</em></div>"
+  },
+  {
+    "Word": "friend",
+    "Phonetic": "英 [frend]，美 [frend]",
+    "Meaning": "n. 朋友；友人；支持者",
+    "Example": "In the open - source community, developers often help each other like good friends.",
+    "ExampleTranslator": "在开源社区，开发者们经常像好朋友一样互相帮助。",
+    "AIHelp": "<div><strong>谐音记忆</strong>：“佛润的”，像佛一样滋润你的人，可能是朋友。</div><div><strong>场景记忆</strong>：在技术论坛上，一起解决问题的网友可能会成为好朋友（friend）。</div>"
+  },
+  {
+    "Word": "delipatory",
+    "Phonetic": "英 [dɪ'lɪpətərɪ]，美 [dɪ'lɪpətərɪ]",
+    "Meaning": "adj. 脱毛的；去毛的",
+    "Example": "The engineer joked that the laser device in the lab was like a high - tech delipatory tool for metal surfaces.",
+    "ExampleTranslator": "工程师开玩笑说实验室里的激光设备就像一个用于金属表面的高科技“脱毛”工具。",
+    "AIHelp": "<div><strong>词根联想</strong>：de - 表示“去除”，lip（有“唇，边缘”意，此处可联想毛发），-atory 表形容词，合起来就是“脱毛的”。</div><div><strong>造句强化</strong>：This new material has a delipatory effect on certain fibers.（这种新材料对特定纤维有“去毛”效果。）</div>"
+  }
+]

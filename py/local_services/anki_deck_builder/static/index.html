@@ -191,39 +191,40 @@
         <div class="layout-col">
         <div class="card">
             <div class="form-item">
-                <label>主题类别（逗号 / 顿号分隔，可自由输入）</label>
+                <label>单词 JSON 文件（服务器本机路径）</label>
                 <div class="row">
-                    <input type="text" id="llm-categories" placeholder="职场, 家庭, 国际关系, 史诗战争">
-                    <button id="btn-save-categories" class="secondary">保存</button>
+                    <input type="text" id="llm-json-path" placeholder="D:\...\words.json">
+                    <button id="btn-llm-upload" class="secondary">上传 JSON</button>
+                    <input type="file" id="llm-file-input" accept=".json" hidden>
                 </div>
-                <div class="row btn-row" id="llm-preset-row" style="margin-top:8px"></div>
-                <div class="hint">点击快捷标签可追加预设类别；类别可自由输入，点「保存」下次打开自动回填</div>
+                <div class="hint">逐词造例句并直接写回该文件：只修改 Example / ExampleTranslator，其余字段与 JSON 结构保持原样；首次修改前自动备份为 .bak</div>
             </div>
 
             <div class="row">
                 <div class="form-item" style="flex:1">
-                    <label>每类句数（1~10）</label>
-                    <input type="number" id="llm-count" min="1" max="10" value="3">
+                    <label>每词例句数（1~10）</label>
+                    <input type="number" id="llm-example-count" min="1" max="10" value="1">
                 </div>
                 <div class="form-item" style="flex:1">
-                    <label>难度</label>
-                    <select id="llm-level">
-                        <option value="初级">初级</option>
-                        <option value="中级">中级</option>
-                        <option value="高级">高级</option>
-                    </select>
+                    <label>每例句句子数（1~5）</label>
+                    <input type="number" id="llm-sentence-count" min="1" max="5" value="1">
                 </div>
+            </div>
+            <div class="hint" style="margin-bottom:14px">例：每词 2 个例句 × 每例句 3 句话 → Example 写成两段（每段 3 句），用换行分隔</div>
+
+            <div class="form-item">
+                <label>难度</label>
+                <select id="llm-level">
+                    <option value="初级">初级</option>
+                    <option value="中级">中级</option>
+                    <option value="高级">高级</option>
+                </select>
             </div>
 
             <div class="form-item">
                 <label>本地模型（来自 Ollama）</label>
                 <select id="llm-model"></select>
                 <div class="hint" id="llm-status">正在检查本地模型…</div>
-            </div>
-
-            <div class="form-item">
-                <label>句子 JSON 保存路径（留空自动存到服务 data/sentences/）</label>
-                <input type="text" id="llm-save-path" placeholder="留空 = 自动按时间生成文件名；也可填本机任意 .json 路径">
             </div>
 
             <div class="row btn-row">
@@ -238,7 +239,7 @@
             <div class="progress-head">
                 <span id="llm-progress-label">准备中...</span>
             </div>
-            <div class="hint">本地模型纯 CPU 推理较慢，每个类别约需 1~3 分钟，请耐心等待；可以切换到其它页签。</div>
+            <div class="hint">本地模型纯 CPU 推理较慢，每个单词约需 0.5~2 分钟，请耐心等待；每完成一个单词立即写回 JSON，中途关闭页面已生成的内容不会丢。</div>
         </div>
 
         <div class="card" id="llm-preview-card" hidden>
@@ -261,7 +262,7 @@
             <ol>
                 <li><b>长句拆单词</b>：把阅读中遇到的英语句子粘进来，自动拆出新单词追加到词库 JSON（已认识的词自动跳过）；</li>
                 <li><b>补充释义</b>（可选）：用记事本/VSCode 打开词库 JSON，给新词填上 Meaning、Example 等字段；不填也能出卡，服务端会自动生成占位释义和例句；</li>
-                <li><b>造句</b>（可选，另一条线）：在「造句」页签让本地大模型按主题生成英文句子 JSON，同样可走「卡组生成」出句子卡；</li>
+                <li><b>造句</b>（可选）：在「造句」页签让本地大模型给词库里的单词重造例句，只改写 JSON 里的 Example / ExampleTranslator，写回后可直接走「卡组生成」；</li>
                 <li><b>卡组生成</b>：选中同一份词库 JSON，逐词合成发音音频，打包成 <code>.apkg</code>；</li>
                 <li><b>导入 Anki</b>：双击 <code>.apkg</code> 文件（或在 Anki 中「文件 → 导入」），即可开始背单词。</li>
             </ol>
@@ -374,27 +375,24 @@
 
         <div class="card">
             <h2>✍️ 本地大模型造句</h2>
-            <p>按主题类别调用本地 Ollama 大模型批量造英文句子（附中文翻译、关键词），保存为句子 JSON，再一键转成带发音的句子卡组。</p>
+            <p>读取现有单词 JSON，逐词调用本地 Ollama 大模型重造例句，直接写回原文件——<b>只修改 <code>Example</code> 和 <code>ExampleTranslator</code></b>，其余字段与 JSON 结构（通用单词 JSON 格式）完全保持原样。</p>
             <h3>操作步骤</h3>
             <ol>
-                <li>填写主题类别（如 职场 / 家庭 / 国际关系 / 史诗战争，可自定义，逗号分隔），设置每类句数和难度；</li>
-                <li>选择本地模型（来自 Ollama 已安装模型列表），点「开始造句」；</li>
-                <li>每个类别约 1~3 分钟（纯 CPU 推理），完成后在下方预览句子列表；</li>
-                <li>点「填入生成页」把句子 JSON 路径带到卡组生成页，选 TTS 引擎生成 APKG 即可。</li>
+                <li>填写单词 JSON 路径（或点「上传 JSON」从浏览器选文件）；</li>
+                <li>设置「每词例句数」（1~10）和「每例句句子数」（1~5），选难度与本地模型，点「开始造句」；</li>
+                <li>逐个单词调用模型重造例句，每完成一个单词立即写回 JSON（首次修改前自动备份原文件为 <code>.bak</code>，已有备份不覆盖）；</li>
+                <li>完成后预览每个词的例句，点「填入生成页」把 JSON 路径带到卡组生成页，选 TTS 引擎生成 APKG 即可。</li>
             </ol>
-            <h3>句子 JSON 格式</h3>
-            <pre class="code-block">[
-  {
-    "Sentence": "The manager handled the client's complaint with remarkable patience.",
-    "Translation": "经理以非凡的耐心处理了客户的投诉。",
-    "Category": "职场",
-    "Keywords": "complaint, patience",
-    "AIHelp": "",
-    "imgExample": ""
-  }
-]</pre>
-            <p class="tip">卡组生成页按字段自动识别：含 <code>Sentence</code> 字段的 JSON 走句子卡模板（正面：句子 + 发音；背面：发音、句子、翻译、关键词），每条只合成 1 条句子音频（存为 <code>NNNN_sentence.mp3</code>）。</p>
-            <p class="warn">⚠ 需要本机安装并运行 Ollama（默认 http://127.0.0.1:11434）且至少安装一个模型（如 ollama pull qwen2.5）；模型不可用时页面会显示原因。保存路径填本机任意 .json 路径则覆盖写入该文件，留空自动存到服务的 data/sentences/ 目录。</p>
+            <h3>写入规则</h3>
+            <ul>
+                <li>多个例句写进同一个 <code>Example</code> 字符串，用换行符 <code>\n</code> 分隔（<code>ExampleTranslator</code> 同序分行对应）；每条例句内多句话自然用句号连接；</li>
+                <li>生成卡组时：卡面自动把换行转成 <code>&lt;br&gt;</code> 换行显示；例句音频把多条例句连成一段朗读；</li>
+                <li>某个单词失败会跳过继续下一个，连续失败 3 个则中止任务（已写完的单词保留）；离开页面不影响任务，重新打开后可刷新查看结果。</li>
+            </ul>
+            <h3>写入效果示例</h3>
+            <pre class="code-block">"Example": "When the programmer touched the statically charged keyboard, he felt a tingle in his fingers.\nA cold tingle ran down her spine.",
+"ExampleTranslator": "当程序员碰到带静电的键盘时，他的手指感到一阵刺痛。\n一股寒意顺着她的脊背窜下。"</pre>
+            <p class="warn">⚠ 需要本机安装并运行 Ollama（默认 http://127.0.0.1:11434）且至少安装一个模型（如 ollama pull qwen2.5）；模型不可用时页面会显示原因。纯 CPU 推理较慢，例句数 × 句子数越多耗时越长。</p>
         </div>
 
         <div class="card">

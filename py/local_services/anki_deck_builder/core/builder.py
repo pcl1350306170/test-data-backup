@@ -129,6 +129,16 @@ def clean_filename(text):
     return "".join(c if c.isalnum() else "_" for c in text)[:30]
 
 
+def example_display_text(text):
+    """例句写进卡面字段：多例句换行转 <br>（Anki 按 HTML 渲染）"""
+    return (text or "").replace("\r\n", "\n").replace("\n", "<br>")
+
+
+def example_speech_text(text):
+    """例句送 TTS：多例句换行转空格，连成一段读出来"""
+    return " ".join(line.strip() for line in (text or "").splitlines() if line.strip())
+
+
 def detect_deck_kind(words_data):
     """判断 JSON 走句子卡还是单词卡：有任一条目带 Sentence 字段即句子卡"""
     for item in words_data:
@@ -567,7 +577,7 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
                         halted = halt_check()
                         if halted:
                             break
-                        ok = synth(example, example_file)
+                        ok = synth(example_speech_text(example), example_file)
                         fails = 0 if ok else fails + 1
                         if tts_engine == "edge":
                             time.sleep(0.5)
@@ -589,7 +599,8 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
                     deck.add_note(genanki.Note(
                         model=APKG_MODEL,
                         fields=[
-                            word, phonetic, meaning, example, example_translator,
+                            word, phonetic, meaning, example_display_text(example),
+                            example_display_text(example_translator),
                             audio_path, example_audio_path, ai_help, img_example_path
                         ]
                     ))

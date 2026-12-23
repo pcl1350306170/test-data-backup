@@ -102,12 +102,12 @@ async function loadAll() {
         $('exclude-text').value = (cfg.exclude_words || []).join('\n');
         if (cfg.word_file_path) loadLibrary(true);
         // 造句页：回填配置 + 检查本地模型
-        $('llm-categories').value = cfg.llm_categories || '职场, 家庭, 国际关系, 史诗战争';
-        $('llm-count').value = cfg.llm_count || '3';
+        $('llm-json-path').value = cfg.llm_json_path || '';
+        $('llm-example-count').value = cfg.llm_example_count || '1';
+        $('llm-sentence-count').value = cfg.llm_sentence_count || '1';
         $('llm-level').value = cfg.llm_level || '中级';
-        $('llm-save-path').value = cfg.llm_save_path || '';
-        lastSentenceJson = cfg.last_sentence_json || '';
-        $('btn-llm-to-generate').disabled = !lastSentenceJson;
+        lastExampleJson = cfg.last_example_json || '';
+        $('btn-llm-to-generate').disabled = !lastExampleJson;
         loadLlmStatus();
         // 未完成的任务（暂停/停止/关机中断），并接管仍在运行的任务进度
         const jobs = await loadJobs();
@@ -737,26 +737,15 @@ $('btn-clear-log').addEventListener('click', () => {
     splitLog('日志已清空');
 });
 
-// ── 本地大模型造句（Ollama）────────────────────────────
-let lastSentenceJson = '';
+// ── 本地大模型造句（Ollama）：逐词重造单词 JSON 的 Example/ExampleTranslator ──
+let lastExampleJson = '';
 let llmPolling = null;
-
-function parseCategories(text) {
-    const seen = new Set();
-    const out = [];
-    for (const raw of (text || '').split(/[,，、;；\n]+/)) {
-        const c = raw.trim();
-        if (c && !seen.has(c)) { seen.add(c); out.push(c); }
-    }
-    return out;
-}
 
 async function loadLlmStatus() {
     const status = $('llm-status');
     const sel = $('llm-model');
     try {
         const d = await fetch('/api/llm/status').then(r => r.json());
-        renderLlmPresets(d.preset_categories || []);
         if (d.available && (d.models || []).length) {
             fillSelect(sel, d.models, savedCfg.ollama_model || '');
             status.textContent = `Ollama 在线（${d.host}），${d.models.length} 个模型可选`;
@@ -771,47 +760,40 @@ async function loadLlmStatus() {
     }
 }
 
-function renderLlmPresets(presets) {
-    const row = $('llm-preset-row');
-    row.innerHTML = '';
-    (presets || []).forEach(name => {
-        const b = document.createElement('button');
-        b.className = 'secondary small';
-        b.textContent = '+' + name;
-        b.addEventListener('click', () => {
-            const cats = parseCategories($('llm-categories').value);
-            if (!cats.includes(name)) cats.push(name);
-            $('llm-categories').value = cats.join(', ');
-        });
-        row.appendChild(b);
-    });
-}
-
-$('btn-save-categories').addEventListener('click', async () => {
-    const cats = parseCategories($('llm-categories').value);
+$('btn-llm-upload').addEventListener('click', () => $('llm-file-input').click());
+$('llm-file-input').addEventListener('change', async () => {
+    const file = $('llm-file-input').files[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('file', file);
     try {
-        const d = await postJson('/api/llm/config', { categories: cats });
-        $('llm-categories').value = d.categories.join(', ');
-        savedCfg.llm_categories = d.categories.join(', ');
-        showToast(`主题类别已保存（${d.categories.length} 个）`);
+        const res = await fetch('/api/upload', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || '上传失败');
+        $('llm-json-path').value = data.path;
+        showToast(`已上传 ${file.name}（${data.count} 条），造句将写回上传副本`);
     } catch (e) {
         showToast('⚠ ' + e.message);
+    } finally {
+        $('llm-file-input').value = '';
     }
 });
 
 $('btn-llm-generate').addEventListener('click', async () => {
     const btn = $('btn-llm-generate');
     if (btn.disabled) return;
-    const categories = parseCategories($('llm-categories').value);
-    if (!categories.length) return showToast('⚠ 请至少填写一个主题类别');
-    const count = parseInt($('llm-count').value, 10);
-    if (!(count >= 1 && count <= 10)) return showToast('⚠ 每类句数需为 1~10');
+    const jsonPath = $('llm-json-path').value.trim();
+    if (!jsonPath) return showToast('⚠ 请填写单词 JSON 文件路径');
+    const exampleCount = parseInt($('llm-example-count').value, 10);
+    if (!(exampleCount >= 1 && exampleCount <= 10)) return showToast('⚠ 每词例句数需为 1~10');
+    const sentenceCount = parseInt($('llm-sentence-count').value, 10);
+    if (!(sentenceCount >= 1 && sentenceCount <= 5)) return showToast('⚠ 每例句句子数需为 1~5');
     const params = {
-        categories,
-        count,
+        json_path: jsonPath,
+        example_count: exampleCount,
+        sentence_count: sentenceCount,
         level: $('llm-level').value,
         model: $('llm-model').value,
-        save_path: $('llm-save-path').value.trim(),
     };
     btn.disabled = true;
     hideError();
@@ -820,7 +802,7 @@ $('btn-llm-generate').addEventListener('click', async () => {
     $('llm-progress-label').textContent = '正在启动…';
     try {
         const d = await postJson('/api/llm/generate', params);
-        $('llm-result-path').textContent = d.save_path || '';
+        $('llm-result-path').textContent = d.json_path || '';
         pollLlmTask(d.task_id);
     } catch (e) {
         $('llm-progress-card').hidden = true;
@@ -847,11 +829,12 @@ function pollLlmTask(taskId) {
             $('llm-progress-label').textContent = t.message || '生成中…';
             if (t.status === 'done') {
                 finish();
-                lastSentenceJson = t.save_path || '';
-                $('llm-result-path').textContent = lastSentenceJson;
-                $('btn-llm-to-generate').disabled = !lastSentenceJson;
-                renderSentencePreview(t.sentences || []);
-                showToast(`造句完成！共 ${(t.sentences || []).length} 句`);
+                lastExampleJson = t.json_path || '';
+                $('llm-result-path').textContent = lastExampleJson +
+                    `（共 ${t.total_words || 0} 词，已重造 ${(t.results || []).length} 词）`;
+                $('btn-llm-to-generate').disabled = !lastExampleJson;
+                renderExamplePreview(t.results || []);
+                showToast(t.message || '造句完成');
             } else if (t.status === 'error') {
                 finish('造句失败：' + (t.error || '未知错误'));
             }
@@ -863,35 +846,34 @@ function pollLlmTask(taskId) {
     llmPolling = setInterval(tick, 1500);
 }
 
-function renderSentencePreview(sentences) {
+function renderExamplePreview(results) {
     const box = $('llm-preview');
     box.innerHTML = '';
-    $('llm-preview-card').hidden = !sentences.length;
-    if (!sentences.length) return;
+    $('llm-preview-card').hidden = !results.length;
+    if (!results.length) return;
     const table = document.createElement('table');
     table.className = 'preview-table';
-    table.innerHTML = '<tr><th>类别</th><th>英文句子</th><th>中文翻译</th></tr>';
-    for (const s of sentences) {
+    table.innerHTML = '<tr><th>单词</th><th>例句（Example）</th><th>例句翻译（ExampleTranslator）</th></tr>';
+    for (const r of results) {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${escapeHtml(s.Category || '')}</td>` +
-            `<td class="en">${escapeHtml(s.Sentence || '')}` +
-            (s.Keywords ? `<div class="hint">关键词：${escapeHtml(s.Keywords)}</div>` : '') +
-            `</td><td>${escapeHtml(s.Translation || '')}</td>`;
+        tr.innerHTML = `<td>${escapeHtml(r.Word || '')}</td>` +
+            `<td class="en">${escapeHtml(r.Example || '')}</td>` +
+            `<td>${escapeHtml(r.ExampleTranslator || '')}</td>`;
         table.appendChild(tr);
     }
     box.appendChild(table);
     const note = document.createElement('div');
     note.className = 'hint';
-    note.textContent = '句子已保存到上面的路径，点「填入生成页」即可制作带发音的句子卡组（自动识别为句子卡模板）。';
+    note.textContent = '已直接写回原 JSON（只改了 Example / ExampleTranslator），点「填入生成页」即可制作卡组。';
     box.appendChild(note);
 }
 
 $('btn-llm-to-generate').addEventListener('click', () => {
-    if (!lastSentenceJson) return showToast('⚠ 还没有已生成的句子 JSON');
-    $('json-path').value = lastSentenceJson;
+    if (!lastExampleJson) return showToast('⚠ 还没有已造句的 JSON');
+    $('json-path').value = lastExampleJson;
     updateBatchHint();
     switchTab('generate');
-    showToast('已填入生成页，可直接生成 APKG（句子卡模板自动生效）');
+    showToast('已填入生成页，可直接生成 APKG');
 });
 
 loadAll();

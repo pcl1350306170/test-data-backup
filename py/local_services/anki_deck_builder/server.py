@@ -4,11 +4,9 @@ import asyncio
 import json
 import logging
 import os
-import re
 import subprocess
 import sys
 import threading
-import time
 import uuid
 from pathlib import Path
 from urllib.parse import quote
@@ -33,7 +31,6 @@ CONFIG_PATH = DATA_DIR / "config.json"
 UPLOAD_DIR = DATA_DIR / "uploads"
 LOG_DIR = DATA_DIR / "logs"
 PREVIEW_DIR = DATA_DIR / "preview"
-SENTENCE_DIR = DATA_DIR / "sentences"
 
 # 试听合成互斥（同一时间只允许一个预览，且与生成任务互斥）
 _PREVIEW_LOCK = threading.Lock()
@@ -68,14 +65,14 @@ DEFAULT_CONFIG = {
     # 长句拆单词（迁移自 Anki长句拆单词.pyw）
     "word_file_path": "",
     "exclude_words": splitter.DEFAULT_EXCLUDE_WORDS,
-    # 本地大模型造句（Ollama）
+    # 本地大模型例句（Ollama）：读单词 JSON 逐词造例句，只改 Example/ExampleTranslator
     "ollama_host": generator.DEFAULT_OLLAMA_HOST,
     "ollama_model": "",
-    "llm_categories": "职场, 家庭, 国际关系, 史诗战争",
-    "llm_count": "3",
+    "llm_json_path": "",
+    "llm_example_count": "1",
+    "llm_sentence_count": "1",
     "llm_level": "中级",
-    "llm_save_path": "",
-    "last_sentence_json": "",
+    "last_example_json": "",
 }
 
 
@@ -534,33 +531,11 @@ async def cosyvoice_preview(params: dict):
                         headers={"Cache-Control": "no-store"})
 
 
-# ── 本地大模型造句（Ollama）──────────────────────────
+# ── 本地大模型例句（Ollama）──────────────────────────
 
 # 造句任务状态（轻量轮询式；同一时间只允许一个造句任务）
 LLM_TASKS = {}
-
-
-def _parse_categories(raw_cats):
-    """主题类别文本/列表 → 去重保序列表（逗号/顿号/分号/换行分隔）"""
-    if isinstance(raw_cats, list):
-        raw_cats = ",".join(str(c) for c in raw_cats)
-    categories, seen = [], set()
-    for c in re.split(r"[,，、;；\n]+", raw_cats or ""):
-        c = c.strip()
-        if c and c not in seen:
-            seen.add(c)
-            categories.append(c)
-    return categories
-
-
-@app.post("/api/llm/config")
-async def llm_save_config(params: dict):
-    """保存造句主题类别（自由输入，下次打开自动回填）"""
-    categories = _parse_categories(params.get("categories"))
-    cfg = load_config()
-    cfg["llm_categories"] = ", ".join(categories)
-    save_config(cfg)
-    return {"ok": True, "categories": categories}
+MAX_CONSECUTIVE_LLM_FAILS = 3
 
 
 @app.get("/api/llm/status")
@@ -575,25 +550,45 @@ async def llm_status():
         except Exception as e:
             ok, reason = False, f"读取模型列表失败：{e}"
     return {"available": ok, "reason": reason, "host": host, "models": models,
-            "preset_categories": generator.PRESET_CATEGORIES,
             "levels": generator.LEVELS}
 
 
 @app.post("/api/llm/generate")
 async def llm_generate(params: dict):
-    """启动造句任务：按主题类别调用本地模型生成英文句子，保存为句子 JSON"""
-    categories = _parse_categories(params.get("categories"))
-    if not categories:
-        raise HTTPException(400, "请至少填写一个主题类别")
-    if len(categories) > 8:
-        raise HTTPException(400, "一次最多 8 个主题类别")
+    """启动造句任务：读单词 JSON 逐词造例句，直接写回原文件（只改 Example/ExampleTranslator）"""
+    json_path = (params.get("json_path") or "").strip()
+    if not json_path:
+        raise HTTPException(400, "请填写单词 JSON 文件路径")
+    target = Path(json_path)
+    if not target.is_file():
+        raise HTTPException(400, f"单词 JSON 文件不存在：{json_path}")
+    try:
+        with open(target, "r", encoding="utf-8-sig") as f:
+            words = json.load(f)
+    except Exception as e:
+        raise HTTPException(400, f"JSON 解析失败：{e}")
+    if not isinstance(words, list) or not words:
+        raise HTTPException(400, "JSON 顶层必须是非空数组（单词列表）")
+    word_total = sum(1 for w in words
+                     if isinstance(w, dict) and (w.get("Word") or "").strip())
+    if not word_total:
+        raise HTTPException(400, "JSON 中没有带 Word 字段的词条")
 
     try:
-        count = int(params.get("count") or 3)
+        example_count = int(params.get("example_count") or 1)
     except (TypeError, ValueError):
-        raise HTTPException(400, "每类句数必须是整数")
-    if not 1 <= count <= 10:
-        raise HTTPException(400, "每类句数范围 1 ~ 10")
+        raise HTTPException(400, "每词例句数必须是整数")
+    lo, hi = generator.EXAMPLE_COUNT_RANGE
+    if not lo <= example_count <= hi:
+        raise HTTPException(400, f"每词例句数范围 {lo} ~ {hi}")
+
+    try:
+        sentence_count = int(params.get("sentence_count") or 1)
+    except (TypeError, ValueError):
+        raise HTTPException(400, "每例句句子数必须是整数")
+    lo, hi = generator.SENTENCE_COUNT_RANGE
+    if not lo <= sentence_count <= hi:
+        raise HTTPException(400, f"每例句句子数范围 {lo} ~ {hi}")
 
     level = (params.get("level") or "中级").strip()
     if level not in generator.LEVELS:
@@ -617,24 +612,15 @@ async def llm_generate(params: dict):
     if model not in models:
         raise HTTPException(400, f"模型 {model} 未安装（可用：{'、'.join(models[:5])}）")
 
-    raw_save = (params.get("save_path") or "").strip()
-    if raw_save:
-        target = Path(raw_save)
-        if target.suffix.lower() != ".json":
-            target = target.with_name(target.name + ".json")
-    else:
-        SENTENCE_DIR.mkdir(parents=True, exist_ok=True)
-        target = SENTENCE_DIR / f"sentences_{time.strftime('%Y%m%d_%H%M%S')}.json"
-
     if any(t.get("status") == "running" for t in LLM_TASKS.values()):
         raise HTTPException(409, "已有造句任务进行中，请等待完成")
 
     cfg.update({
         "ollama_model": model,
-        "llm_categories": ", ".join(categories),
-        "llm_count": str(count),
+        "llm_json_path": json_path,
+        "llm_example_count": str(example_count),
+        "llm_sentence_count": str(sentence_count),
         "llm_level": level,
-        "llm_save_path": raw_save,
     })
     save_config(cfg)
 
@@ -650,43 +636,82 @@ async def llm_generate(params: dict):
         "id": task_id,
         "status": "running",
         "message": "准备中…",
-        "done_categories": 0,
-        "total_categories": len(categories),
-        "current_category": "",
-        "sentences": [],
-        "save_path": str(target),
+        "json_path": str(target),
+        "total_words": word_total,
+        "done_words": 0,
+        "current_word": "",
+        "failed_words": [],
+        "results": [],
         "error": None,
     }
     threading.Thread(
         target=_run_llm_task,
-        args=(task_id, host, model, categories, count, level, target),
+        args=(task_id, host, model, target, example_count, sentence_count, level),
         daemon=True,
     ).start()
-    return {"ok": True, "task_id": task_id, "save_path": str(target)}
+    return {"ok": True, "task_id": task_id, "json_path": str(target),
+            "total_words": word_total}
 
 
-def _run_llm_task(task_id, host, model, categories, count, level, target):
+def _run_llm_task(task_id, host, model, target, example_count, sentence_count, level):
+    """逐词造例句：只改 Example / ExampleTranslator，每完成一词立即落盘"""
     task = LLM_TASKS.get(task_id)
     if not task:
         return
-    all_sentences = []
     try:
-        for ci, category in enumerate(categories):
-            task.update({"current_category": category,
-                         "message": f"正在生成「{category}」（{ci + 1}/{len(categories)}）…"})
-            sentences = generator.generate_category(host, model, category, count, level)
-            all_sentences.extend(sentences)
-            task["done_categories"] = ci + 1
-            task["sentences"] = list(all_sentences)
-        task["message"] = "正在保存 JSON…"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        generator.save_sentences(target, all_sentences)
+        with open(target, "r", encoding="utf-8-sig") as f:
+            words = json.load(f)
+        total = int(task.get("total_words") or 0)
+        indent = generator.detect_indent(target)
+        done = 0
+        consecutive_fails = 0
+        for item in words:
+            if not isinstance(item, dict):
+                continue
+            word = (item.get("Word") or "").strip()
+            if not word:
+                continue
+            task.update({"current_word": word,
+                         "message": f"正在为「{word}」造例句（{done + 1}/{total}）…"})
+            try:
+                pairs = generator.generate_word_examples(
+                    host, model, word,
+                    meaning=(item.get("Meaning") or "").strip(),
+                    phonetic=(item.get("Phonetic") or "").strip(),
+                    example_count=example_count,
+                    sentence_count=sentence_count,
+                    level=level,
+                )
+            except Exception as e:
+                logger.warning("替「%s」造例句失败：%s", word, e)
+                task["failed_words"].append(word)
+                consecutive_fails += 1
+                done += 1
+                task["done_words"] = done
+                if consecutive_fails >= MAX_CONSECUTIVE_LLM_FAILS:
+                    raise RuntimeError(
+                        f"连续 {consecutive_fails} 个单词造例句失败，已中止（最后一个失败：{e}）")
+                continue
+            consecutive_fails = 0
+            item["Example"] = pairs["Example"]
+            item["ExampleTranslator"] = pairs["ExampleTranslator"]
+            generator.save_words_json(target, words, indent=indent)
+            task["results"].append({
+                "Word": word,
+                "Example": pairs["Example"],
+                "ExampleTranslator": pairs["ExampleTranslator"],
+            })
+            done += 1
+            task["done_words"] = done
+        failed = task.get("failed_words") or []
         cfg = load_config()
-        cfg["last_sentence_json"] = str(target)
+        cfg["last_example_json"] = str(target)
         save_config(cfg)
-        task.update({"status": "done", "sentences": all_sentences,
-                     "message": f"完成！共生成 {len(all_sentences)} 句"})
-        logger.info("句子 JSON 已保存：%s（%d 句）", target, len(all_sentences))
+        msg = f"完成！共为 {done - len(failed)} 个单词重造例句"
+        if failed:
+            msg += f"（{len(failed)} 个失败：{'、'.join(failed[:5])}）"
+        task.update({"status": "done", "message": msg})
+        logger.info("单词例句已写回：%s（%d 词，失败 %d 词）", target, done, len(failed))
     except Exception as e:
         logger.exception("造句任务失败")
         task.update({"status": "error", "error": str(e), "message": "生成失败"})

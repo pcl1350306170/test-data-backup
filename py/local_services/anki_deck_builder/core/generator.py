@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-"""本地大模型造句引擎（Ollama）
+"""本地大模型例句引擎（Ollama）
 
-按主题类别调用 Ollama /api/chat 批量生成英文句子（含中文翻译、关键词），
-产出句子 JSON：条目以 Sentence 为主字段，卡组生成时自动识别走句子卡模板。
+读取通用单词 JSON，逐词调用本地大模型造英文例句（含中文翻译），
+只回写每个词条的 Example / ExampleTranslator 字段，其余字段与 JSON 结构保持原样。
+每个单词可造多个例句（用 \n 分隔），每个例句可由多句话组成。
 """
 import json
 import os
@@ -13,7 +14,9 @@ import httpx
 
 DEFAULT_OLLAMA_HOST = "http://127.0.0.1:11434"
 LEVELS = ["初级", "中级", "高级"]
-PRESET_CATEGORIES = ["职场", "家庭", "国际关系", "史诗战争"]
+# 每词例句数 / 每例句句子数 取值范围
+EXAMPLE_COUNT_RANGE = (1, 10)
+SENTENCE_COUNT_RANGE = (1, 5)
 
 # 单次请求超时：连接 10s，读取 600s（纯 CPU 推理较慢）
 _TIMEOUT = httpx.Timeout(600, connect=10)
@@ -41,17 +44,22 @@ def list_models(host, timeout=5):
     return [m.get("name") for m in data.get("models") or [] if m.get("name")]
 
 
-def build_prompt(category, count, level):
-    """拼一个类别的造句提示词：只要求输出 JSON 数组"""
+def build_prompt(word, meaning, phonetic, example_count, sentence_count, level):
+    """拼一个单词的造句提示词：只要求输出 JSON 数组"""
+    ctx = []
+    if phonetic:
+        ctx.append(f"音标：{phonetic}")
+    if meaning:
+        ctx.append(f"释义：{meaning}")
+    ctx_text = ("\n" + "\n".join(ctx)) if ctx else ""
     return (
-        f"请生成 {count} 个关于「{category}」主题的英文句子，难度：{level}。\n"
+        f"请为英语单词 \"{word}\" 造 {example_count} 个英文例句，难度：{level}。{ctx_text}\n"
         "要求：\n"
-        "1. 每个句子是完整、地道、对英语学习者实用的英文句子（12~25 个单词），场景与主题紧密相关；\n"
-        "2. 每个句子给出对应的中文翻译；\n"
-        "3. 提取句中 1~3 个值得学习的关键词或短语，用英文逗号分隔；\n"
-        "4. 只输出 JSON 数组本身，不要任何解释文字或 Markdown 代码块标记，格式严格如下：\n"
-        '[{"Sentence": "英文句子", "Translation": "中文翻译", "Keywords": "word1, word2"}]\n'
-        f"共输出 {count} 个对象。"
+        f"1. 每个例句都必须用上该单词（可变形），且每个例句由 {sentence_count} 句话组成，语境自然连贯、对英语学习者实用；\n"
+        "2. 每个例句给出对应的完整中文翻译；\n"
+        "3. 只输出 JSON 数组本身，不要任何解释文字或 Markdown 代码块标记，格式严格如下：\n"
+        '[{"Example": "英文例句", "ExampleTranslator": "中文翻译"}]\n'
+        f"共输出 {example_count} 个对象。"
     )
 
 
@@ -89,45 +97,50 @@ def _loads_array(text):
     raise ValueError("模型回复中未找到合法的 JSON 数组")
 
 
-def normalize_sentences(items, category=""):
-    """规整条目：Sentence 必填、按小写去重、补默认字段"""
+def normalize_examples(items, example_count=None):
+    """规整模型返回的例句条目：Example 必填、按小写去重、补空翻译"""
     result = []
     seen = set()
-    for item in items:
+    for item in items or []:
         if not isinstance(item, dict):
             continue
-        sentence = str(item.get("Sentence") or item.get("sentence") or "").strip()
-        if not sentence:
+        example = str(item.get("Example") or item.get("example") or "").strip()
+        if not example:
             continue
-        key = sentence.lower()
+        key = example.lower()
         if key in seen:
             continue
         seen.add(key)
-        translation = str(item.get("Translation") or item.get("translation") or "").strip()
-        keywords = item.get("Keywords")
-        if keywords is None:
-            keywords = item.get("keywords") or ""
-        if isinstance(keywords, list):
-            keywords = ", ".join(str(k).strip() for k in keywords if str(k).strip())
+        translator = item.get("ExampleTranslator")
+        if translator is None:
+            translator = item.get("exampleTranslator")
+        if translator is None:
+            translator = item.get("Translation") or item.get("translation") or ""
         result.append({
-            "Sentence": sentence,
-            "Translation": translation,
-            "Category": category,
-            "Keywords": str(keywords).strip(),
-            "AIHelp": "",
-            "imgExample": "",
+            "Example": example,
+            "ExampleTranslator": str(translator).strip(),
         })
+    if example_count:
+        result = result[:example_count]
     return result
 
 
-def generate_category(host, model, category, count, level, timeout=_TIMEOUT):
-    """调用 Ollama 为一个类别造句，返回规整后的句子列表（失败自动重试一次）"""
+def generate_word_examples(host, model, word, meaning="", phonetic="",
+                           example_count=1, sentence_count=1, level="中级",
+                           timeout=_TIMEOUT):
+    """调用 Ollama 为一个单词造例句（失败自动重试一次）
+
+    返回 {"Example": "例句1\\n例句2", "ExampleTranslator": "翻译1\\n翻译2"}，
+    多例句用 \n 分隔，行序一一对应。
+    """
     host = (host or DEFAULT_OLLAMA_HOST).rstrip("/")
+    prompt = build_prompt(word, meaning, phonetic, example_count, sentence_count, level)
     payload = {
         "model": model,
-        "messages": [{"role": "user", "content": build_prompt(category, count, level)}],
+        "messages": [{"role": "user", "content": prompt}],
         "stream": False,
-        "options": {"temperature": 0.8, "num_predict": max(1024, count * 200)},
+        "options": {"temperature": 0.8,
+                    "num_predict": max(512, example_count * sentence_count * 160)},
     }
     last_err = None
     for _ in range(2):
@@ -136,20 +149,56 @@ def generate_category(host, model, category, count, level, timeout=_TIMEOUT):
                 r = client.post(host + "/api/chat", json=payload)
                 r.raise_for_status()
                 content = (r.json().get("message") or {}).get("content") or ""
-            sentences = normalize_sentences(_loads_array(content), category)
-            if sentences:
-                return sentences
+            pairs = normalize_examples(_loads_array(content), example_count)
+            if pairs:
+                return {
+                    "Example": "\n".join(p["Example"] for p in pairs),
+                    "ExampleTranslator": "\n".join(p["ExampleTranslator"] for p in pairs),
+                }
             last_err = "模型返回内容为空"
         except Exception as e:
             last_err = str(e)
-    raise RuntimeError(f"类别「{category}」造句失败：{last_err}")
+    raise RuntimeError(f"「{word}」造例句失败：{last_err}")
 
 
-def save_sentences(path, sentences):
-    """utf-8 写句子 JSON（先写临时文件再替换，避免留下半截文件）"""
+def backup_file(path):
+    """首次修改前把原 JSON 备份为 .bak（已有备份则不覆盖，保留最初版本）"""
     path = Path(path)
+    bak = path.with_name(path.name + ".bak")
+    if not bak.exists():
+        bak.write_bytes(path.read_bytes())
+    return bak
+
+
+def detect_indent(path, default=4):
+    """从原 JSON 文件第二个非空行推断缩进宽度，写回时保持原文件风格"""
+    try:
+        text = Path(path).read_text(encoding="utf-8-sig")
+        for line in text.splitlines()[1:]:
+            stripped = line.lstrip(" ")
+            if stripped and stripped != line:
+                return len(line) - len(stripped)
+    except Exception:
+        pass
+    return default
+
+
+def _has_bom(path):
+    try:
+        with open(path, "rb") as f:
+            return f.read(3) == b"\xef\xbb\xbf"
+    except OSError:
+        return False
+
+
+def save_words_json(path, words, create_backup=True, indent=4):
+    """原子写回单词 JSON（写前备份原文件；保持原文件缩进与 BOM 风格）"""
+    path = Path(path)
+    encoding = "utf-8-sig" if (path.exists() and _has_bom(path)) else "utf-8"
+    if create_backup and path.exists():
+        backup_file(path)
     tmp = path.with_name(path.name + ".tmp")
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(sentences, f, ensure_ascii=False, indent=2)
+    with open(tmp, "w", encoding=encoding) as f:
+        json.dump(words, f, ensure_ascii=False, indent=indent)
     os.replace(tmp, path)
     return path
