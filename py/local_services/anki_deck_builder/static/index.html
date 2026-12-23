@@ -200,6 +200,16 @@
                 <div class="hint">逐词造例句并直接写回该文件：只修改 Example / ExampleTranslator，其余字段与 JSON 结构保持原样；首次修改前自动备份为 .bak</div>
             </div>
 
+            <div class="form-item">
+                <label>主题 / 题材（逗号 / 顿号分隔，可自由输入，留空不限场景）</label>
+                <div class="row">
+                    <input type="text" id="llm-categories" placeholder="留空 = 不限场景；例：职场, 家庭, 国际关系, 史诗战争">
+                    <button id="btn-save-categories" class="secondary">保存</button>
+                </div>
+                <div class="row btn-row" id="llm-preset-row" style="margin-top:8px"></div>
+                <div class="hint">例句围绕所填主题场景造，多个主题时尽量分散覆盖；点「保存」下次打开自动回填</div>
+            </div>
+
             <div class="row">
                 <div class="form-item" style="flex:1">
                     <label>每词例句数（1~10）</label>
@@ -375,16 +385,18 @@
 
         <div class="card">
             <h2>✍️ 本地大模型造句</h2>
-            <p>读取现有单词 JSON，逐词调用本地 Ollama 大模型重造例句，直接写回原文件——<b>只修改 <code>Example</code> 和 <code>ExampleTranslator</code></b>，其余字段与 JSON 结构（通用单词 JSON 格式）完全保持原样。</p>
+            <p>读取现有单词 JSON，逐词调用本地 Ollama 大模型重造例句，直接写回原文件——<b>只修改 <code>Example</code> 和 <code>ExampleTranslator</code></b>，其余字段与 JSON 结构（通用单词 JSON 格式）完全保持原样。可指定<b>主题 / 题材</b>（如 职场、家庭、国际关系、史诗战争，可自由输入并保存），例句会围绕主题场景生成；留空则不限场景。</p>
             <h3>操作步骤</h3>
             <ol>
                 <li>填写单词 JSON 路径（或点「上传 JSON」从浏览器选文件）；</li>
+                <li>（可选）填写「主题 / 题材」：逗号分隔可多个，留空 = 不限场景；可点「保存」持久化，下次打开自动回填；</li>
                 <li>设置「每词例句数」（1~10）和「每例句句子数」（1~5），选难度与本地模型，点「开始造句」；</li>
                 <li>逐个单词调用模型重造例句，每完成一个单词立即写回 JSON（首次修改前自动备份原文件为 <code>.bak</code>，已有备份不覆盖）；</li>
                 <li>完成后预览每个词的例句，点「填入生成页」把 JSON 路径带到卡组生成页，选 TTS 引擎生成 APKG 即可。</li>
             </ol>
             <h3>写入规则</h3>
             <ul>
+                <li>主题 / 题材仅作为场景提示传给模型（如填「职场」则例句围绕职场场景）；多个主题时各例句尽量分散覆盖不同主题；主题不会写入 JSON，格式保持通用单词 JSON 不变；</li>
                 <li>多个例句写进同一个 <code>Example</code> 字符串，用换行符 <code>\n</code> 分隔（<code>ExampleTranslator</code> 同序分行对应）；每条例句内多句话自然用句号连接；</li>
                 <li>生成卡组时：卡面自动把换行转成 <code>&lt;br&gt;</code> 换行显示；例句音频把多条例句连成一段朗读；</li>
                 <li>某个单词失败会跳过继续下一个，连续失败 3 个则中止任务（已写完的单词保留）；离开页面不影响任务，重新打开后可刷新查看结果。</li>

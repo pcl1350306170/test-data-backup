@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -72,6 +73,7 @@ DEFAULT_CONFIG = {
     "llm_example_count": "1",
     "llm_sentence_count": "1",
     "llm_level": "中级",
+    "llm_categories": "职场, 家庭, 国际关系, 史诗战争",
     "last_example_json": "",
 }
 
@@ -538,6 +540,29 @@ LLM_TASKS = {}
 MAX_CONSECUTIVE_LLM_FAILS = 3
 
 
+def _parse_categories(raw_cats):
+    """主题文本/列表 → 去重保序列表（逗号/顿号/分号/换行分隔）"""
+    if isinstance(raw_cats, list):
+        raw_cats = ",".join(str(c) for c in raw_cats)
+    categories, seen = [], set()
+    for c in re.split(r"[,，、;；\n]+", raw_cats or ""):
+        c = c.strip()
+        if c and c not in seen:
+            seen.add(c)
+            categories.append(c)
+    return categories
+
+
+@app.post("/api/llm/config")
+async def llm_save_config(params: dict):
+    """保存造句主题（自由输入，下次打开自动回填）"""
+    categories = _parse_categories(params.get("categories"))
+    cfg = load_config()
+    cfg["llm_categories"] = ", ".join(categories)
+    save_config(cfg)
+    return {"ok": True, "categories": categories}
+
+
 @app.get("/api/llm/status")
 async def llm_status():
     """本地模型可用性 + 已安装模型列表"""
@@ -550,6 +575,7 @@ async def llm_status():
         except Exception as e:
             ok, reason = False, f"读取模型列表失败：{e}"
     return {"available": ok, "reason": reason, "host": host, "models": models,
+            "preset_categories": generator.PRESET_CATEGORIES,
             "levels": generator.LEVELS}
 
 
@@ -573,6 +599,10 @@ async def llm_generate(params: dict):
                      if isinstance(w, dict) and (w.get("Word") or "").strip())
     if not word_total:
         raise HTTPException(400, "JSON 中没有带 Word 字段的词条")
+
+    categories = _parse_categories(params.get("categories"))
+    if len(categories) > 8:
+        raise HTTPException(400, "主题最多 8 个")
 
     try:
         example_count = int(params.get("example_count") or 1)
@@ -621,6 +651,7 @@ async def llm_generate(params: dict):
         "llm_example_count": str(example_count),
         "llm_sentence_count": str(sentence_count),
         "llm_level": level,
+        "llm_categories": ", ".join(categories),
     })
     save_config(cfg)
 
@@ -646,14 +677,16 @@ async def llm_generate(params: dict):
     }
     threading.Thread(
         target=_run_llm_task,
-        args=(task_id, host, model, target, example_count, sentence_count, level),
+        args=(task_id, host, model, target, example_count, sentence_count, level,
+              ", ".join(categories)),
         daemon=True,
     ).start()
     return {"ok": True, "task_id": task_id, "json_path": str(target),
             "total_words": word_total}
 
 
-def _run_llm_task(task_id, host, model, target, example_count, sentence_count, level):
+def _run_llm_task(task_id, host, model, target, example_count, sentence_count,
+                  level, themes=""):
     """逐词造例句：只改 Example / ExampleTranslator，每完成一词立即落盘"""
     task = LLM_TASKS.get(task_id)
     if not task:
@@ -681,6 +714,7 @@ def _run_llm_task(task_id, host, model, target, example_count, sentence_count, l
                     example_count=example_count,
                     sentence_count=sentence_count,
                     level=level,
+                    themes=themes,
                 )
             except Exception as e:
                 logger.warning("替「%s」造例句失败：%s", word, e)

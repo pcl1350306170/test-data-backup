@@ -14,6 +14,7 @@ import httpx
 
 DEFAULT_OLLAMA_HOST = "http://127.0.0.1:11434"
 LEVELS = ["初级", "中级", "高级"]
+PRESET_CATEGORIES = ["职场", "家庭", "国际关系", "史诗战争"]
 # 每词例句数 / 每例句句子数 取值范围
 EXAMPLE_COUNT_RANGE = (1, 10)
 SENTENCE_COUNT_RANGE = (1, 5)
@@ -44,16 +45,25 @@ def list_models(host, timeout=5):
     return [m.get("name") for m in data.get("models") or [] if m.get("name")]
 
 
-def build_prompt(word, meaning, phonetic, example_count, sentence_count, level):
-    """拼一个单词的造句提示词：只要求输出 JSON 数组"""
+def build_prompt(word, meaning, phonetic, example_count, sentence_count, level, themes=""):
+    """拼一个单词的造句提示词：只要求输出 JSON 数组
+
+    themes 为场景/题材提示（逗号分隔，可为空 = 不限场景）。
+    """
     ctx = []
     if phonetic:
         ctx.append(f"音标：{phonetic}")
     if meaning:
         ctx.append(f"释义：{meaning}")
     ctx_text = ("\n" + "\n".join(ctx)) if ctx else ""
+    themes = (themes or "").strip()
+    theme_text = (
+        f"场景/题材：{themes}（每个例句都应围绕这些主题场景造；主题有多个时，各例句尽量分散覆盖不同主题）\n"
+        if themes else ""
+    )
     return (
         f"请为英语单词 \"{word}\" 造 {example_count} 个英文例句，难度：{level}。{ctx_text}\n"
+        f"{theme_text}"
         "要求：\n"
         f"1. 每个例句都必须用上该单词（可变形），且每个例句由 {sentence_count} 句话组成，语境自然连贯、对英语学习者实用；\n"
         "2. 每个例句给出对应的完整中文翻译；\n"
@@ -127,14 +137,15 @@ def normalize_examples(items, example_count=None):
 
 def generate_word_examples(host, model, word, meaning="", phonetic="",
                            example_count=1, sentence_count=1, level="中级",
-                           timeout=_TIMEOUT):
+                           themes="", timeout=_TIMEOUT):
     """调用 Ollama 为一个单词造例句（失败自动重试一次）
 
     返回 {"Example": "例句1\\n例句2", "ExampleTranslator": "翻译1\\n翻译2"}，
-    多例句用 \n 分隔，行序一一对应。
+    多例句用 \n 分隔，行序一一对应；themes 为场景/题材提示（可空）。
     """
     host = (host or DEFAULT_OLLAMA_HOST).rstrip("/")
-    prompt = build_prompt(word, meaning, phonetic, example_count, sentence_count, level)
+    prompt = build_prompt(word, meaning, phonetic, example_count, sentence_count,
+                          level, themes)
     payload = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],

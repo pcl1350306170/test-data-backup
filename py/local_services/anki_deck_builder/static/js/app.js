@@ -103,6 +103,7 @@ async function loadAll() {
         if (cfg.word_file_path) loadLibrary(true);
         // 造句页：回填配置 + 检查本地模型
         $('llm-json-path').value = cfg.llm_json_path || '';
+        $('llm-categories').value = cfg.llm_categories || '职场, 家庭, 国际关系, 史诗战争';
         $('llm-example-count').value = cfg.llm_example_count || '1';
         $('llm-sentence-count').value = cfg.llm_sentence_count || '1';
         $('llm-level').value = cfg.llm_level || '中级';
@@ -741,11 +742,22 @@ $('btn-clear-log').addEventListener('click', () => {
 let lastExampleJson = '';
 let llmPolling = null;
 
+function parseCategories(text) {
+    const seen = new Set();
+    const out = [];
+    for (const raw of (text || '').split(/[,，、;；\n]+/)) {
+        const c = raw.trim();
+        if (c && !seen.has(c)) { seen.add(c); out.push(c); }
+    }
+    return out;
+}
+
 async function loadLlmStatus() {
     const status = $('llm-status');
     const sel = $('llm-model');
     try {
         const d = await fetch('/api/llm/status').then(r => r.json());
+        renderLlmPresets(d.preset_categories || []);
         if (d.available && (d.models || []).length) {
             fillSelect(sel, d.models, savedCfg.ollama_model || '');
             status.textContent = `Ollama 在线（${d.host}），${d.models.length} 个模型可选`;
@@ -759,6 +771,34 @@ async function loadLlmStatus() {
         status.textContent = `⚠ 检查本地模型失败：${e.message}`;
     }
 }
+
+function renderLlmPresets(presets) {
+    const row = $('llm-preset-row');
+    row.innerHTML = '';
+    (presets || []).forEach(name => {
+        const b = document.createElement('button');
+        b.className = 'secondary small';
+        b.textContent = '+' + name;
+        b.addEventListener('click', () => {
+            const cats = parseCategories($('llm-categories').value);
+            if (!cats.includes(name)) cats.push(name);
+            $('llm-categories').value = cats.join(', ');
+        });
+        row.appendChild(b);
+    });
+}
+
+$('btn-save-categories').addEventListener('click', async () => {
+    const cats = parseCategories($('llm-categories').value);
+    try {
+        const d = await postJson('/api/llm/config', { categories: cats });
+        $('llm-categories').value = d.categories.join(', ');
+        savedCfg.llm_categories = d.categories.join(', ');
+        showToast(`主题已保存（${d.categories.length} 个）`);
+    } catch (e) {
+        showToast('⚠ ' + e.message);
+    }
+});
 
 $('btn-llm-upload').addEventListener('click', () => $('llm-file-input').click());
 $('llm-file-input').addEventListener('change', async () => {
@@ -790,6 +830,7 @@ $('btn-llm-generate').addEventListener('click', async () => {
     if (!(sentenceCount >= 1 && sentenceCount <= 5)) return showToast('⚠ 每例句句子数需为 1~5');
     const params = {
         json_path: jsonPath,
+        categories: parseCategories($('llm-categories').value),
         example_count: exampleCount,
         sentence_count: sentenceCount,
         level: $('llm-level').value,
