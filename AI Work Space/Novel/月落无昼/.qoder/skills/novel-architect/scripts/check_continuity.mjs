@@ -83,13 +83,14 @@ function walk(d) {
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
     const full = path.join(d, e.name);
     if (e.isDirectory()) acc.push(...walk(full));
-    else if (/^第\d+章/.test(e.name) && e.name.endsWith('.md')) acc.push(full);
+    else if (/^(第\d+章|习作)/.test(e.name) && e.name.endsWith('.md')) acc.push(full);
   }
   return acc;
 }
 const files = walk(P('正文'));
-say(`\n## 正文文件\n${files.length} 个章节文件`);
-for (const f of files) {
+const chapterFiles = files.filter(f => /^第\d+章/.test(path.basename(f)));
+say(`\n## 正文文件\n${chapterFiles.length} 个章节文件${files.length - chapterFiles.length ? `（另有 ${files.length - chapterFiles.length} 篇习作，只做泄露检查）` : ''}`);
+for (const f of chapterFiles) {
   const n = cjk(read(f));
   const rel = path.relative(ROOT, f).replace(/\\/g, '/');
   if (n < LO * 0.6) issues.major.push(`${rel} 仅 ${n} 字，远低于 ${LO} 字下限`);

@@ -15,7 +15,7 @@ const log = [];
 
 const cjk = t => (t.match(/[一-鿿]/g) || []).length;
 const vols = fs.existsSync(P('正文'))
-  ? fs.readdirSync(P('正文'), { withFileTypes: true }).filter(e => e.isDirectory() && (!VOL || e.name === VOL)).map(e => e.name)
+  ? fs.readdirSync(P('正文'), { withFileTypes: true }).filter(e => e.isDirectory() && /^第.+卷$/.test(e.name) && (!VOL || e.name === VOL)).map(e => e.name)
   : [];
 if (!vols.length) { console.log(`未找到正文章节目录（正文/${VOL || ''}）。无需生成。`); process.exit(0); }
 
