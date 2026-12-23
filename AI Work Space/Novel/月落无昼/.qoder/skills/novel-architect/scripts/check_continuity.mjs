@@ -82,7 +82,7 @@ function walk(d) {
   const acc = [];
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
     const full = path.join(d, e.name);
-    if (e.isDirectory()) acc.push(...walk(full));
+    if (e.isDirectory()) { if (e.name === '章纲') continue; acc.push(...walk(full)); }
     else if (/^(第\d+章|习作)/.test(e.name) && e.name.endsWith('.md')) acc.push(full);
   }
   return acc;

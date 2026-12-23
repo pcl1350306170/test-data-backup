@@ -215,4 +215,4 @@ node .qoder/skills/novel-architect/scripts/check_continuity.mjs
 node .qoder/skills/novel-architect/scripts/gen_index.mjs [--volume 第一卷] [--dry-run]
 ```
 
-`正文/习作/` 下的样片不进索引、不计字数，但会参加禁用词泄露检查。两脚本均无需依赖，输出致命／重大／一般三级清单。写正文流程：写完一章 → 跑 `gen_index.mjs` → 跑 `check_continuity.mjs` → 按 `reviewer-agent.md` 派审校子代理 → 处理结论 → 更新档案。
+`正文/习作/` 下的样片不进索引、不计字数，但会参加禁用词泄露检查；`正文/第N卷/章纲/` 属作者用材料，两项检查都不参与（章纲里可以写"顶数"这类内层说法）。两脚本均无需依赖，输出致命／重大／一般三级清单。写正文流程：写完一章 → 跑 `gen_index.mjs` → 跑 `check_continuity.mjs` → 按 `reviewer-agent.md` 派审校子代理 → 处理结论 → 更新档案。
