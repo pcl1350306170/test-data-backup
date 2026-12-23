@@ -90,6 +90,7 @@ class TaskEngine:
         self.completed = 0
         self.logs: list = []
         self.files: list = []
+        self.output_times: dict = {}   # 成品相对路径 → 合成完成时间
         self.error = ""
         self.text = ""
         self.segments: list = []
@@ -178,6 +179,7 @@ class TaskEngine:
             "total": len(segments),
             "completed_segments": [],
             "output_files": [],
+            "output_times": {},
             "created_at": created_at,
             "error": "",
         }
@@ -351,6 +353,7 @@ class TaskEngine:
         self.completed_segments = set(initial_completed or task.get("completed_segments") or [])
         self.completed = len(self.completed_segments)
         self.files = list(task.get("output_files") or [])
+        self.output_times = dict(task.get("output_times") or {})
         self.logs = []
         self.error = ""
         self.created_at = task.get("created_at", "")
@@ -376,6 +379,7 @@ class TaskEngine:
             "total": self.total,
             "completed_segments": sorted(self.completed_segments),
             "output_files": self.files,
+            "output_times": self.output_times,
             "error": error or self.error,
         })
         task.setdefault("created_at", self.created_at or time.strftime("%Y-%m-%d %H:%M:%S"))
@@ -549,7 +553,9 @@ class TaskEngine:
                 self.completed = idx
                 if produced_name not in self.files:
                     self.files.append(produced_name)
-                self._log(f"[{idx}/{self.total}] 完成: {produced_name}")
+                done_at = time.strftime("%Y-%m-%d %H:%M:%S")
+                self.output_times[produced_name] = done_at
+                self._log(f"[{idx}/{self.total}] 完成: {produced_name} ({done_at})")
                 self._persist_snapshot()
                 self._emit({"type": "progress", "current": idx, "total": self.total,
                             "percent": round(idx / self.total * 100, 1),
@@ -592,6 +598,7 @@ class TaskEngine:
             self._log(f"已清理中间文件目录 _temp/{self.task_id}")
         self._remove_empty_final_dir()
         self.files = []
+        self.output_times = {}
         self.completed_segments = set()
         self._persist_snapshot(status="cancelled")
         self._emit({"type": "cancelled", "queue_size": len(self._queue)})

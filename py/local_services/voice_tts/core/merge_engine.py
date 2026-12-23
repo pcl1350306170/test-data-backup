@@ -480,6 +480,7 @@ class MergeEngine:
             self._log("开始合并：%d 组，格式=%s，来源=%s" % (total, ext.upper(), self.source_name))
             self._log("输出目录：%s" % out_dir)
 
+            skipped = 0
             for i, batch in enumerate(batches):
                 if self._stop_event.is_set():
                     self.status = "cancelled"
@@ -489,6 +490,26 @@ class MergeEngine:
                     return
 
                 part = i + 1
+                # 输出文件名 = 标题+序号（与元数据标题一致），先算文件名以便跳过已存在的组
+                md = build_metadata(meta, part, total, start_num)
+                title = (md.get("title") or "").strip()
+                base = _sanitize_filename(title) if title else ""
+                if not base:
+                    base = "%s_%02d" % (self.source_name or "合并音频", part)
+                filename = "%s.%s" % (base, ext)
+                out_path = os.path.join(out_dir, filename)
+
+                # 已存在则跳过该组：停止后重新开始只补缺失的组，不重复生成
+                if os.path.isfile(out_path):
+                    skipped += 1
+                    self.current = part
+                    self.files.append(filename)
+                    self._log("[%d/%d] 跳过（已存在）: %s" % (part, total, filename))
+                    self._emit({"type": "progress", "current": part, "total": total,
+                                "percent": round(part / total * 100, 1),
+                                "file": filename, "skipped": True})
+                    continue
+
                 self._log("[%d/%d] 拼接 %d 个文件：%s → %s" % (
                     part, total, len(batch),
                     os.path.basename(batch[0]), os.path.basename(batch[-1])))
@@ -501,18 +522,6 @@ class MergeEngine:
                     self._log("[%d/%d] 合并失败: %s" % (part, total, e))
                     self._emit({"type": "group_error", "index": part, "error": str(e)})
                     continue
-
-                # 输出文件名 = 标题+序号（与元数据标题一致）
-                md = build_metadata(meta, part, total, start_num)
-                title = (md.get("title") or "").strip()
-                base = _sanitize_filename(title) if title else ""
-                if not base:
-                    base = "%s_%02d" % (self.source_name or "合并音频", part)
-                filename = "%s.%s" % (base, ext)
-                out_path = os.path.join(out_dir, filename)
-                if os.path.exists(out_path):
-                    filename = "%s_%s.%s" % (base, time.strftime("%H%M%S"), ext)
-                    out_path = os.path.join(out_dir, filename)
 
                 # 随机封面/背景图：每组独立抽样，允许重复
                 group_cover = random.choice(cover_pool) if cover_pool else (cover or None)
@@ -549,7 +558,11 @@ class MergeEngine:
                 self._emit({"type": "cancelled"})
             else:
                 self.status = "done"
-                self._log("合并完成，共输出 %d 个文件" % len(self.files))
+                if skipped:
+                    self._log("合并完成：新生成 %d 组，跳过已存在 %d 组（共 %d 个文件）" % (
+                        len(self.files) - skipped, skipped, len(self.files)))
+                else:
+                    self._log("合并完成，共输出 %d 个文件" % len(self.files))
                 self._log("输出目录：%s" % out_dir)
                 self._emit({"type": "complete", "files": self.files, "total": total,
                             "out_dir": out_dir})

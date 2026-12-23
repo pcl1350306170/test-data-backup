@@ -265,9 +265,10 @@ var App = (function () {
         var base = f.base || f.name;
         var dirTag = f.dir ? '<span class="fdir">' + escHtml(f.dir) + '</span>' : '';
         var id = escHtml(f.name);   // name = 相对路径（含任务子目录），作为唯一标识
+        var timeStr = f.done_at ? ('完成 ' + escHtml(f.done_at)) : escHtml(f.modified || '');
         html += '<div class="audio-item">';
         html += '<span class="fname" title="' + id + '">' + escHtml(base) + dirTag + '</span>';
-        html += '<span class="fmeta">' + sizeStr + ' · ' + f.modified + '</span>';
+        html += '<span class="fmeta">' + sizeStr + ' · ' + timeStr + '</span>';
         html += '<span class="ops">';
         html += '<button onclick="App.playAudio(\'' + id + '\')">▶ 播放</button>';
         html += '<a href="/api/audio/download?file=' + encodeURIComponent(f.name) + '">⬇ 下载</a>';

@@ -276,7 +276,7 @@ async def merge_start(data: dict):
         confirm=confirm)
     if need_confirm:
         return {"ok": False, "need_confirm": True,
-                "message": "输出目录已存在，是否继续使用？"}
+                "message": "输出目录已存在：同名的已完成成品将自动跳过，仅补合缺失的组，是否继续？"}
     if not ok:
         raise HTTPException(409, err)
     return {"ok": True, "total": merge_engine.total}
@@ -390,10 +390,39 @@ async def test_generate(data: dict):
 
 # ── 音频文件 API ──────────────────────────────────────
 
+_DONE_TIMES_CACHE = {"sig": None, "map": {}}
+
+
+def _load_done_times() -> dict:
+    """汇总各任务的成品完成时间：{相对 output_dir 的路径 → 完成时间}。
+
+    只有带 output_times 记录的新成品才有值，旧成品无记录（返回空）。
+    以 tasks.json 的 mtime+size 为签名缓存，避免每次列目录都解析大 JSON。
+    """
+    path = task_store.TASKS_PATH
+    try:
+        st = os.stat(path)
+        sig = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return {}
+    if _DONE_TIMES_CACHE["sig"] == sig:
+        return _DONE_TIMES_CACHE["map"]
+    done = {}
+    try:
+        for t in task_store.load_all():
+            for name, ts in (t.get("output_times") or {}).items():
+                done[name] = ts
+    except Exception:
+        pass
+    _DONE_TIMES_CACHE.update(sig=sig, map=done)
+    return done
+
+
 @app.get("/api/audio/list")
 async def list_audio(limit: int = 200):
     cfg = _get_cfg()
     output_dir = cfg.get("output_dir", "")
+    done_times = _load_done_times()
     files = []
     if os.path.isdir(output_dir):
         for root, dirs, fnames in os.walk(output_dir):
@@ -415,6 +444,7 @@ async def list_audio(limit: int = 200):
                     "dir": "" if rel_dir == "." else rel_dir,
                     "size": stat.st_size,
                     "modified": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(stat.st_mtime)),
+                    "done_at": done_times.get(rel, ""),   # 合成完成时间（旧成品无记录为空）
                 })
         files.sort(key=lambda x: x["name"], reverse=True)
     total = len(files)
