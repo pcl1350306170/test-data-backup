@@ -112,6 +112,11 @@
             <div class="progress-bar"><div id="progress-fill"></div></div>
             <div class="hint" id="progress-file"></div>
             <div class="hint" id="progress-word"></div>
+            <div class="progress-head" style="margin-top:10px">
+                <span>生成日志</span>
+                <button id="btn-clear-gen-log" class="secondary small">清空</button>
+            </div>
+            <pre class="log-box" id="gen-log"></pre>
             <div class="row btn-row task-controls" id="task-controls" hidden>
                 <button id="btn-pause" class="secondary">⏸ 暂停</button>
                 <button id="btn-stop" class="secondary">⏹ 停止</button>
@@ -338,7 +343,7 @@
             <ol>
                 <li>填写单词 JSON 路径（或上传，或从拆词页「填入生成页」）；<b>多个文件每行一个路径</b>，即可一次批量生成多个卡组；</li>
                 <li>填 APKG 名称（即 Anki 里的牌组名，支持中文）与导出目录；<b>批量模式下名称自动取自文件名</b>，无需填写；</li>
-                <li>选 TTS 引擎，点「生成 APKG」，进度条实时显示当前文件与当前单词；</li>
+                <li>选 TTS 引擎，点「生成 APKG」，进度条实时显示当前文件与当前单词；进度卡下方「生成日志」逐词滚动显示步骤（开始处理 → 合成单词音频 → 合成例句音频 → 写入卡片 → 打包导出），同样明细写入 <code>data/logs/anki_deck_builder.log</code>，刷新页面可回放本任务日志；</li>
                 <li>完成后可逐项「⬇ 下载文件名」（浏览器/手机适用）或「打开导出目录」（仅服务器本机）。</li>
             </ol>
             <p class="tip">批量任务整批共用一个 CosyVoice worker（模型只加载一次）；单个文件失败不会中断其它文件，失败文件会标红并可在任务列表里重试。</p>

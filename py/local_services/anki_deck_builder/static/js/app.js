@@ -208,6 +208,7 @@ $('btn-generate').addEventListener('click', async () => {
     $('btn-generate').disabled = true;
     $('progress-card').hidden = false;
     $('result-area').hidden = true;
+    $('gen-log').textContent = '';
     setProgress(0, '正在启动...');
 
     try {
@@ -273,10 +274,29 @@ function watchTask(taskId) {
             finishGenerate('error');
             showError('生成失败：' + (d.error || '未知错误'));
             es.close();
+        } else if (d.type === 'logs') {
+            // 订阅/重连时的全量日志回放：替换面板内容（避免重复追加）
+            const box = $('gen-log');
+            const lines = d.lines || [];
+            box.textContent = lines.length ? lines.join('\n') + '\n' : '';
+            box.scrollTop = box.scrollHeight;
+        } else if (d.type === 'log') {
+            appendGenLog(d.message);
         }
     };
     es.onerror = () => { es.close(); currentEs = null; };
 }
+
+function appendGenLog(line) {
+    const box = $('gen-log');
+    if (!box) return;
+    box.textContent += line + '\n';
+    box.scrollTop = box.scrollHeight;
+}
+
+$('btn-clear-gen-log').addEventListener('click', () => {
+    $('gen-log').textContent = '';
+});
 
 function setProgress(percent, label, word, kind) {
     $('progress-fill').style.width = percent + '%';

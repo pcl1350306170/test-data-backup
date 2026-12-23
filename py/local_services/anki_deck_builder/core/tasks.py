@@ -97,6 +97,24 @@ def make_progress_callback(task_id):
     return cb
 
 
+# 任务已产生的步骤日志最多保留条数（供 SSE 回放，防止长任务内存膨胀）
+MAX_TASK_LOGS = 300
+
+
+def make_log_callback(task_id):
+    """构造步骤日志回调：带时间戳缓存到任务（供回放）+ 实时推送前端日志面板"""
+    def cb(message):
+        line = f"[{time.strftime('%H:%M:%S')}] {message}"
+        task = TASKS.get(task_id)
+        if task is not None:
+            logs = task.setdefault("logs", [])
+            logs.append(line)
+            if len(logs) > MAX_TASK_LOGS:
+                del logs[:len(logs) - MAX_TASK_LOGS]
+        _emit(task_id, {"type": "log", "message": line})
+    return cb
+
+
 def busy():
     """是否有生成任务进行中（全引擎互斥，避免 CosyVoice 与其它任务抓 GPU/内存）"""
     return any(t["status"] == "running" for t in TASKS.values())
@@ -127,6 +145,7 @@ def _view(manifest, job_dir, status=None):
         "file_total": 0,
         "error": manifest.get("error"),
         "halt_requested": None,
+        "logs": [],
         "created_at": manifest.get("created_at", ""),
         "updated_at": manifest.get("updated_at", ""),
         "job_dir": str(job_dir),
@@ -189,6 +208,7 @@ def _worker(task_id):
         result = builder.run_job(
             job_dir, manifest, make_progress_callback(task_id),
             lambda: (CONTROLS.get(task_id) or {}).get("halt"),
+            log_callback=make_log_callback(task_id),
         )
         # 续跑时 worker 用的是重新读盘的 manifest，这里把文件状态回填给前端
         try:

@@ -305,6 +305,8 @@ async def task_progress(task_id: str):
             task = tasks.TASKS[task_id]
             # 订阅时先回放当前状态，避免错过事件
             yield f"data: {json.dumps({'type': 'state', **{k: task.get(k) for k in state_keys}}, ensure_ascii=False)}\n\n"
+            # 回放本任务已产生的步骤日志（刷新/重新接管页面后可补看）
+            yield f"data: {json.dumps({'type': 'logs', 'lines': task.get('logs') or []}, ensure_ascii=False)}\n\n"
             if task["status"] != "running":
                 return
             while True:

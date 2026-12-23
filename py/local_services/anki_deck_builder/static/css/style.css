@@ -387,6 +387,13 @@ textarea:focus {
     margin: 0;
 }
 
+/* 生成日志面板（卡组生成页）：复用 .log-box，高度稍紧凑 */
+#gen-log {
+    min-height: 80px;
+    max-height: 220px;
+    margin-top: 4px;
+}
+
 .btn-row {
     align-items: center;
 }

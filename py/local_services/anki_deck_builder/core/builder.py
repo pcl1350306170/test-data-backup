@@ -396,7 +396,7 @@ def ensure_files_meta(manifest, json_paths, apkg_names):
     return files
 
 
-def run_job(job_dir, manifest, progress_callback, halt_check):
+def run_job(job_dir, manifest, progress_callback, halt_check, log_callback=None):
     """执行/续跑一个生成任务（可含多个 JSON）
 
     返回 {"status": "done|paused|stopped", "apkg_paths": [...], "apkg_path": 最后一个}
@@ -405,6 +405,7 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
     - 音频落在 job_dir/media/fNN/，文件存在且非空即视为完成，天然断点续跑
     - halt_check() 在每条音频合成前调用，返回 "paused"/"stopped" 则立即收尾
     - progress_callback(current, total, word, extra)，current/total 为整批词数口径
+    - log_callback(msg)：逐词逐步的中文步骤日志（同时写入日志文件），可为 None
     """
     job_dir = Path(job_dir)
     params = manifest["params"]
@@ -423,6 +424,17 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
     export_path = Path(export_dir)
     export_path.mkdir(parents=True, exist_ok=True)
     progress_callback(0, total_all, "", None)  # 先把总数推给前端
+
+    def emit_log(msg):
+        """步骤日志：写入日志文件（data/logs）并推送给前端日志面板"""
+        logger.info(msg)
+        if log_callback:
+            try:
+                log_callback(msg)
+            except Exception:
+                pass
+
+    emit_log(f"任务开始：{len(json_paths)} 个文件，共 {total_all} 个词条，TTS 引擎：{tts_engine}")
 
     try:
         # CosyVoice：整批共用一个批量会话，模型只加载一次
@@ -462,6 +474,7 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
         for fi, (json_path, apkg_name) in enumerate(zip(json_paths, apkg_names)):
             state = files[fi]
             if state.get("status") == "done":
+                emit_log(f"跳过已完成文件：{Path(json_path).name}")
                 done_before += int(state.get("words") or 0)
                 continue
 
@@ -474,6 +487,8 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
 
             media_dir = job_media_dir(job_dir) / f"f{fi:02d}"
             media_dir.mkdir(parents=True, exist_ok=True)
+            emit_log(f"开始处理文件 {fi + 1}/{len(json_paths)}：{Path(json_path).name}"
+                     f"（{state.get('words') or 0} 个词条，引擎：{tts_engine}）")
             state.update({"status": "running", "error": None})
             save_manifest(job_dir, manifest)
 
@@ -486,6 +501,8 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
                     state["words"] = file_total
 
                 kind = detect_deck_kind(words_data)
+                emit_log(f"{Path(json_path).name}：{file_total} 个词条，"
+                         f"识别为{'句子卡' if kind == 'sentence' else '单词卡'}")
                 deck = genanki.Deck(abs(hash(apkg_name)) % (10 ** 10), apkg_name)
                 media_files = []
                 fails = 0
@@ -504,6 +521,8 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
                         if not sentence:
                             progress_callback(done_before + idx + 1, total_all, "", extra)
                             continue
+                        tag = f"[{idx + 1}/{file_total}] {sentence[:30]}"
+                        emit_log(f"{tag}：开始处理")
                         translation = (item.get("Translation") or "").strip()
                         keywords = (item.get("Keywords") or "").strip()
                         ai_help = (item.get("AIHelp") or "").strip()
@@ -515,19 +534,24 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
                             halted = halt_check()
                             if halted:
                                 break
+                            emit_log(f"{tag}：合成句子音频…")
                             ok = synth(sentence, audio_file)
+                            emit_log(f"{tag}：句子音频{'完成' if ok else '合成失败'}")
                             fails = 0 if ok else fails + 1
                             if tts_engine == "edge":
                                 time.sleep(0.5)
                             if fails >= MAX_CONSECUTIVE_FAILS:
                                 raise JobAborted(
                                     f"连续 {fails} 条音频合成失败，已中止（详见日志，稍后点「继续」即可接着跑）")
+                        else:
+                            emit_log(f"{tag}：句子音频已存在，跳过")
 
                         audio_path = f"[sound:{audio_name}]" if _usable(audio_file) else ""
                         if _usable(audio_file):
                             media_files.append(str(audio_file))
                         img_example_path = _resolve_img_example(
                             img_example, idx, media_dir, media_files)
+                        emit_log(f"{tag}：写入卡片")
                         deck.add_note(genanki.Note(
                             model=APKG_SENTENCE_MODEL,
                             fields=[sentence, translation, keywords, audio_path,
@@ -541,6 +565,8 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
                     if not word:
                         progress_callback(done_before + idx + 1, total_all, "", extra)
                         continue
+                    tag = f"[{idx + 1}/{file_total}] {word}"
+                    emit_log(f"{tag}：开始处理")
                     phonetic = item.get("Phonetic", "").strip()
                     meaning = item.get("Meaning", "").strip()
                     example = item.get("Example", "").strip()
@@ -564,26 +590,34 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
                         halted = halt_check()
                         if halted:
                             break
+                        emit_log(f"{tag}：合成单词音频…")
                         ok = synth(word, audio_file)
+                        emit_log(f"{tag}：单词音频{'完成' if ok else '合成失败'}")
                         fails = 0 if ok else fails + 1
                         if tts_engine == "edge":
                             time.sleep(0.5)
                         if fails >= MAX_CONSECUTIVE_FAILS:
                             raise JobAborted(
                                 f"连续 {fails} 条音频合成失败，已中止（详见日志，稍后点「继续」即可接着跑）")
+                    else:
+                        emit_log(f"{tag}：单词音频已存在，跳过")
 
                     # 例句音频
                     if not _usable(example_file):
                         halted = halt_check()
                         if halted:
                             break
+                        emit_log(f"{tag}：合成例句音频…")
                         ok = synth(example_speech_text(example), example_file)
+                        emit_log(f"{tag}：例句音频{'完成' if ok else '合成失败'}")
                         fails = 0 if ok else fails + 1
                         if tts_engine == "edge":
                             time.sleep(0.5)
                         if fails >= MAX_CONSECUTIVE_FAILS:
                             raise JobAborted(
                                 f"连续 {fails} 条音频合成失败，已中止（详见日志，稍后点「继续」即可接着跑）")
+                    else:
+                        emit_log(f"{tag}：例句音频已存在，跳过")
 
                     audio_path = f"[sound:{word_name}]" if _usable(audio_file) else ""
                     example_audio_path = f"[sound:{example_name}]" if _usable(example_file) else ""
@@ -596,6 +630,7 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
                     img_example_path = _resolve_img_example(
                         img_example, idx, media_dir, media_files)
 
+                    emit_log(f"{tag}：写入卡片")
                     deck.add_note(genanki.Note(
                         model=APKG_MODEL,
                         fields=[
@@ -607,12 +642,15 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
                     progress_callback(done_before + idx + 1, total_all, word, extra)
 
                 if halted:
+                    emit_log("已按请求中断：已合成的音频全部保留，可点「继续」接着跑")
                     state.update({"status": "pending", "done_words": 0})
                     save_manifest(job_dir, manifest)
                 else:
                     apkg_path = export_path / f"{apkg_name}.apkg"
+                    emit_log(f"正在打包导出 APKG：{apkg_path.name}…")
                     genanki.Package(deck, media_files=media_files).write_to_file(apkg_path)
                     logger.info("APKG generated: %s", apkg_path)
+                    emit_log(f"卡组已导出：{apkg_path}")
                     state.update({"status": "done", "apkg_path": str(apkg_path),
                                   "done_words": file_total})
                     apkg_paths[fi] = str(apkg_path)
@@ -624,6 +662,7 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
                 raise
             except Exception as e:
                 logger.exception("生成 %s 失败", apkg_name)
+                emit_log(f"文件 {Path(json_path).name} 处理失败：{e}")
                 state.update({"status": "error", "error": str(e)})
                 done_before += int(state.get("words") or 0)
                 save_manifest(job_dir, manifest)
@@ -656,12 +695,14 @@ def run_job(job_dir, manifest, progress_callback, halt_check):
 
     except JobAborted as e:
         logger.error("任务 %s 中止：%s", manifest.get("id"), e)
+        emit_log(f"任务中止：{e}")
         manifest["status"] = "error"
         manifest["error"] = str(e)
         save_manifest(job_dir, manifest)
         raise
     except Exception as e:
         logger.exception("APKG generation failed")
+        emit_log(f"任务出错：{e}")
         manifest["status"] = "error"
         manifest["error"] = str(e)
         save_manifest(job_dir, manifest)
