@@ -37,7 +37,7 @@
                     <input type="file" id="file-input" accept=".json" multiple hidden>
                     <span class="hint" id="batch-hint"></span>
                 </div>
-                <div class="hint">JSON 为单词对象数组，字段：Word / Phonetic / Meaning / Example / ExampleTranslator / AIHelp / imgExample</div>
+                <div class="hint">JSON 为单词对象数组，字段：Word / Phonetic / Meaning / Example / ExampleTranslator / AIHelp / imgExample；可直接粘贴资源管理器「复制为路径」的带引号路径</div>
             </div>
 
             <div class="form-item" id="apkg-name-item">
@@ -196,13 +196,14 @@
         <div class="layout-col">
         <div class="card">
             <div class="form-item">
-                <label>单词 JSON 文件（服务器本机路径）</label>
-                <div class="row">
-                    <input type="text" id="llm-json-path" placeholder="D:\...\words.json">
+                <label>单词 JSON 文件（服务器本机路径，支持一次多个，每行一个）</label>
+                <textarea id="llm-json-path" rows="3" placeholder="D:\...\words-1.json&#10;每行一个路径，按顺序逐个文件造句"></textarea>
+                <div class="row btn-row" style="margin-top:8px">
                     <button id="btn-llm-upload" class="secondary">上传 JSON</button>
-                    <input type="file" id="llm-file-input" accept=".json" hidden>
+                    <input type="file" id="llm-file-input" accept=".json" multiple hidden>
+                    <span class="hint" id="llm-batch-hint"></span>
                 </div>
-                <div class="hint">逐词造例句并直接写回该文件：只修改 Example / ExampleTranslator，其余字段与 JSON 结构保持原样；首次修改前自动备份为 .bak</div>
+                <div class="hint">逐词造例句并直接写回原文件：只修改 Example / ExampleTranslator，其余字段与 JSON 结构保持原样；首次修改前自动备份为 .bak；多个文件按顺序逐个处理</div>
             </div>
 
             <div class="form-item">
@@ -393,11 +394,11 @@
             <p>读取现有单词 JSON，逐词调用本地 Ollama 大模型重造例句，直接写回原文件——<b>只修改 <code>Example</code> 和 <code>ExampleTranslator</code></b>，其余字段与 JSON 结构（通用单词 JSON 格式）完全保持原样。可指定<b>主题 / 题材</b>（如 职场、家庭、国际关系、史诗战争，可自由输入并保存），例句会围绕主题场景生成；留空则不限场景。</p>
             <h3>操作步骤</h3>
             <ol>
-                <li>填写单词 JSON 路径（或点「上传 JSON」从浏览器选文件）；</li>
+                <li>填写单词 JSON 路径（支持一次多个，每行一个；或点「上传 JSON」多选文件，按顺序逐个文件造句）；</li>
                 <li>（可选）填写「主题 / 题材」：逗号分隔可多个，留空 = 不限场景；可点「保存」持久化，下次打开自动回填；</li>
                 <li>设置「每词例句数」（1~10）和「每例句句子数」（1~5），选难度与本地模型，点「开始造句」；</li>
                 <li>逐个单词调用模型重造例句，每完成一个单词立即写回 JSON（首次修改前自动备份原文件为 <code>.bak</code>，已有备份不覆盖）；</li>
-                <li>完成后预览每个词的例句，点「填入生成页」把 JSON 路径带到卡组生成页，选 TTS 引擎生成 APKG 即可。</li>
+                <li>完成后预览每个词的例句，点「填入生成页」把 JSON 路径（多个文件会一次全部填入）带到卡组生成页，即可批量生成 APKG。</li>
             </ol>
             <h3>写入规则</h3>
             <ul>

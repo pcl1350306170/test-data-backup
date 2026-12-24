@@ -107,8 +107,11 @@ async function loadAll() {
         $('llm-example-count').value = cfg.llm_example_count || '1';
         $('llm-sentence-count').value = cfg.llm_sentence_count || '1';
         $('llm-level').value = cfg.llm_level || '中级';
-        lastExampleJson = cfg.last_example_json || '';
-        $('btn-llm-to-generate').disabled = !lastExampleJson;
+        lastExampleJsons = (cfg.last_example_json_list && cfg.last_example_json_list.length)
+            ? cfg.last_example_json_list
+            : (cfg.last_example_json ? [cfg.last_example_json] : []);
+        $('btn-llm-to-generate').disabled = !lastExampleJsons.length;
+        updateLlmBatchHint();
         loadLlmStatus();
         // 未完成的任务（暂停/停止/关机中断），并接管仍在运行的任务进度
         const jobs = await loadJobs();
@@ -119,18 +122,25 @@ async function loadAll() {
     }
 }
 
-// ── 批量输入：每行一个 JSON 路径 ────────────────
-function collectJsonPaths() {
-    const lines = $('json-path').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+// ── 批量输入：每行一个 JSON 路径（自动去掉「复制为路径」自带的引号）────
+function parseJsonPathLines(text) {
     const seen = new Set();
     const out = [];
-    for (const p of lines) {
+    for (const raw of (text || '').split(/\r?\n/)) {
+        let p = raw.trim();
+        if (!p) continue;
+        p = p.replace(/^["']+|["']+$/g, '').trim();
+        if (!p) continue;
         const key = p.toLowerCase();
         if (seen.has(key)) continue;
         seen.add(key);
         out.push(p);
     }
     return out;
+}
+
+function collectJsonPaths() {
+    return parseJsonPathLines($('json-path').value);
 }
 
 function updateBatchHint() {
@@ -759,8 +769,15 @@ $('btn-clear-log').addEventListener('click', () => {
 });
 
 // ── 本地大模型造句（Ollama）：逐词重造单词 JSON 的 Example/ExampleTranslator ──
-let lastExampleJson = '';
+let lastExampleJsons = [];
 let llmPolling = null;
+
+function updateLlmBatchHint() {
+    const n = parseJsonPathLines($('llm-json-path').value).length;
+    $('llm-batch-hint').textContent = n ? `已识别 ${n} 个文件` : '';
+}
+
+$('llm-json-path').addEventListener('input', updateLlmBatchHint);
 
 function parseCategories(text) {
     const seen = new Set();
@@ -822,16 +839,24 @@ $('btn-save-categories').addEventListener('click', async () => {
 
 $('btn-llm-upload').addEventListener('click', () => $('llm-file-input').click());
 $('llm-file-input').addEventListener('change', async () => {
-    const file = $('llm-file-input').files[0];
-    if (!file) return;
-    const fd = new FormData();
-    fd.append('file', file);
+    const files = Array.from($('llm-file-input').files || []);
+    if (!files.length) return;
+    const added = [];
     try {
-        const res = await fetch('/api/upload', { method: 'POST', body: fd });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || '上传失败');
-        $('llm-json-path').value = data.path;
-        showToast(`已上传 ${file.name}（${data.count} 条），造句将写回上传副本`);
+        for (const file of files) {
+            const fd = new FormData();
+            fd.append('file', file);
+            const res = await fetch('/api/upload', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (!res.ok) throw new Error(`${file.name}：${data.detail || '上传失败'}`);
+            added.push(data.path);
+        }
+        const existing = parseJsonPathLines($('llm-json-path').value);
+        const keys = new Set(existing.map(p => p.toLowerCase()));
+        const merged = existing.concat(added.filter(p => !keys.has(p.toLowerCase())));
+        $('llm-json-path').value = merged.join('\n');
+        updateLlmBatchHint();
+        showToast(`已上传 ${files.length} 个文件，造句将写回上传副本`);
     } catch (e) {
         showToast('⚠ ' + e.message);
     } finally {
@@ -842,14 +867,14 @@ $('llm-file-input').addEventListener('change', async () => {
 $('btn-llm-generate').addEventListener('click', async () => {
     const btn = $('btn-llm-generate');
     if (btn.disabled) return;
-    const jsonPath = $('llm-json-path').value.trim();
-    if (!jsonPath) return showToast('⚠ 请填写单词 JSON 文件路径');
+    const jsonPaths = parseJsonPathLines($('llm-json-path').value);
+    if (!jsonPaths.length) return showToast('⚠ 请填写单词 JSON 文件路径');
     const exampleCount = parseInt($('llm-example-count').value, 10);
     if (!(exampleCount >= 1 && exampleCount <= 10)) return showToast('⚠ 每词例句数需为 1~10');
     const sentenceCount = parseInt($('llm-sentence-count').value, 10);
     if (!(sentenceCount >= 1 && sentenceCount <= 5)) return showToast('⚠ 每例句句子数需为 1~5');
     const params = {
-        json_path: jsonPath,
+        json_paths: jsonPaths,
         categories: parseCategories($('llm-categories').value),
         example_count: exampleCount,
         sentence_count: sentenceCount,
@@ -863,7 +888,10 @@ $('btn-llm-generate').addEventListener('click', async () => {
     $('llm-progress-label').textContent = '正在启动…';
     try {
         const d = await postJson('/api/llm/generate', params);
-        $('llm-result-path').textContent = d.json_path || '';
+        const paths = d.json_paths || (d.json_path ? [d.json_path] : []);
+        $('llm-result-path').textContent = paths.length > 1
+            ? `共 ${paths.length} 个文件：` + paths.join('；')
+            : (paths[0] || '');
         pollLlmTask(d.task_id);
     } catch (e) {
         $('llm-progress-card').hidden = true;
@@ -890,10 +918,14 @@ function pollLlmTask(taskId) {
             $('llm-progress-label').textContent = t.message || '生成中…';
             if (t.status === 'done') {
                 finish();
-                lastExampleJson = t.json_path || '';
-                $('llm-result-path').textContent = lastExampleJson +
-                    `（共 ${t.total_words || 0} 词，已重造 ${(t.results || []).length} 词）`;
-                $('btn-llm-to-generate').disabled = !lastExampleJson;
+                lastExampleJsons = (t.json_paths && t.json_paths.length)
+                    ? t.json_paths
+                    : (t.json_path ? [t.json_path] : []);
+                const totalInfo = `共 ${t.total_words || 0} 词，已重造 ${(t.results || []).length} 词`;
+                $('llm-result-path').textContent = lastExampleJsons.length > 1
+                    ? `${lastExampleJsons.length} 个文件（${totalInfo}）：` + lastExampleJsons.join('；')
+                    : (lastExampleJsons[0] || '') + `（${totalInfo}）`;
+                $('btn-llm-to-generate').disabled = !lastExampleJsons.length;
                 renderExamplePreview(t.results || []);
                 showToast(t.message || '造句完成');
             } else if (t.status === 'error') {
@@ -912,12 +944,15 @@ function renderExamplePreview(results) {
     box.innerHTML = '';
     $('llm-preview-card').hidden = !results.length;
     if (!results.length) return;
+    const hasFile = results.some(r => r.File);
     const table = document.createElement('table');
     table.className = 'preview-table';
-    table.innerHTML = '<tr><th>单词</th><th>例句（Example）</th><th>例句翻译（ExampleTranslator）</th></tr>';
+    table.innerHTML = '<tr>' + (hasFile ? '<th>文件</th>' : '') +
+        '<th>单词</th><th>例句（Example）</th><th>例句翻译（ExampleTranslator）</th></tr>';
     for (const r of results) {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${escapeHtml(r.Word || '')}</td>` +
+        tr.innerHTML = (hasFile ? `<td>${escapeHtml(r.File || '')}</td>` : '') +
+            `<td>${escapeHtml(r.Word || '')}</td>` +
             `<td class="en">${escapeHtml(r.Example || '')}</td>` +
             `<td>${escapeHtml(r.ExampleTranslator || '')}</td>`;
         table.appendChild(tr);
@@ -930,11 +965,13 @@ function renderExamplePreview(results) {
 }
 
 $('btn-llm-to-generate').addEventListener('click', () => {
-    if (!lastExampleJson) return showToast('⚠ 还没有已造句的 JSON');
-    $('json-path').value = lastExampleJson;
+    if (!lastExampleJsons.length) return showToast('⚠ 还没有已造句的 JSON');
+    $('json-path').value = lastExampleJsons.join('\n');
     updateBatchHint();
     switchTab('generate');
-    showToast('已填入生成页，可直接生成 APKG');
+    showToast(lastExampleJsons.length > 1
+        ? `已填入生成页（${lastExampleJsons.length} 个文件），可直接批量生成 APKG`
+        : '已填入生成页，可直接生成 APKG');
 });
 
 loadAll();
