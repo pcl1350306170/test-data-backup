@@ -26,131 +26,139 @@
   <main id="content">
     <!-- ═══ 合成页 ═══ -->
     <section id="tab-synthesize" class="tab-content active">
-      <!-- 任务名 -->
-      <div class="panel">
-        <div class="panel-title">任务名（可选，用于任务列表识别）</div>
-        <input type="text" id="taskNameInput" placeholder="留空则使用文本前20字自动生成">
-      </div>
+      <div class="cols">
+        <div class="col">
+          <!-- 任务名 -->
+          <div class="panel">
+            <div class="panel-title">任务名（可选，用于任务列表识别）</div>
+            <input type="text" id="taskNameInput" placeholder="留空则使用文本前20字自动生成">
+          </div>
 
-      <!-- 文本输入 -->
-      <div class="panel">
-        <div class="panel-title">文本内容</div>
-        <textarea id="textInput" placeholder="在此粘贴或输入要合成的文本…" spellcheck="false"></textarea>
-        <div class="text-toolbar">
-          <span class="hint" id="charCount">0 字符</span>
-          <div class="btn-group">
-            <button class="btn btn-sm" onclick="App.clearText()">清空</button>
-            <label class="btn btn-sm" style="margin:0;cursor:pointer;">
-              导入TXT<input type="file" accept=".txt" style="display:none" onchange="App.importTxt(event)">
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <!-- 合成参数 -->
-      <div class="panel">
-        <div class="panel-title">合成参数</div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>音色</label>
-            <select id="spkSelect"></select>
-          </div>
-          <div class="form-group">
-            <label>情感风格</label>
-            <select id="styleSelect"></select>
-          </div>
-          <div class="form-group">
-            <label>语速</label>
-            <select id="speedSelect"></select>
-          </div>
-          <div class="form-group">
-            <label>输出格式</label>
-            <select id="formatSelect">
-              <option value="wav">WAV</option>
-              <option value="mp3">MP3</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>切段字数</label>
-            <input type="number" id="segLenInput" value="500" min="50" max="2000">
-          </div>
-          <div class="form-group">
-            <label>文件名前缀</label>
-            <input type="text" id="prefixInput" placeholder="留空则用音色名">
-          </div>
-          <div class="form-group form-group-inline">
-            <label><input type="checkbox" id="fadeCheck" checked> 结尾淡出</label>
-          </div>
-          <div class="form-group" style="max-width:90px">
-            <label>淡出(ms)</label>
-            <input type="number" id="fadeMsInput" value="0" min="0" max="5000">
-          </div>
-          <div class="form-group" style="max-width:100px">
-            <label>补静音(ms)</label>
-            <input type="number" id="tailMsInput" value="900" min="0" max="5000">
-          </div>
-        </div>
-      </div>
-
-      <!-- 参考音频 -->
-      <div class="panel">
-        <div class="panel-title">参考音频（Zero-Shot 音色复刻，可选）</div>
-        <div class="form-row">
-          <div class="form-group flex-2">
-            <label>选择参考音色</label>
-            <select id="promptAudioSelect"><option value="">(不使用)</option></select>
-            <div class="prompt-preview-row">
-              <button id="btnPromptPreview" class="btn btn-sm" type="button" disabled onclick="App.previewPromptAudio()">▶ 试听</button>
+          <!-- 文本输入 -->
+          <div class="panel">
+            <div class="panel-title">文本内容</div>
+            <textarea id="textInput" placeholder="在此粘贴或输入要合成的文本…" spellcheck="false"></textarea>
+            <div class="text-toolbar">
+              <span class="hint" id="charCount">0 字符</span>
+              <div class="btn-group">
+                <button class="btn btn-sm" onclick="App.clearText()">清空</button>
+                <label class="btn btn-sm" style="margin:0;cursor:pointer;">
+                  导入TXT<input type="file" accept=".txt" style="display:none" onchange="App.importTxt(event)">
+                </label>
+              </div>
             </div>
           </div>
-          <div class="form-group flex-3">
-            <label>音频对应文本</label>
-            <input type="text" id="promptTextInput" placeholder="选择参考音频后自动填充">
+        </div>
+
+        <div class="col">
+          <!-- 合成参数 -->
+          <div class="panel">
+            <div class="panel-title">合成参数</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>音色</label>
+                <select id="spkSelect"></select>
+              </div>
+              <div class="form-group">
+                <label>情感风格</label>
+                <select id="styleSelect"></select>
+              </div>
+              <div class="form-group">
+                <label>语速</label>
+                <select id="speedSelect"></select>
+              </div>
+              <div class="form-group">
+                <label>输出格式</label>
+                <select id="formatSelect">
+                  <option value="wav">WAV</option>
+                  <option value="mp3">MP3</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>切段字数</label>
+                <input type="number" id="segLenInput" value="500" min="50" max="2000">
+              </div>
+              <div class="form-group">
+                <label>文件名前缀</label>
+                <input type="text" id="prefixInput" placeholder="留空则用音色名">
+              </div>
+              <div class="form-group form-group-inline">
+                <label><input type="checkbox" id="fadeCheck" checked> 结尾淡出</label>
+              </div>
+              <div class="form-group" style="max-width:90px">
+                <label>淡出(ms)</label>
+                <input type="number" id="fadeMsInput" value="0" min="0" max="5000">
+              </div>
+              <div class="form-group" style="max-width:100px">
+                <label>补静音(ms)</label>
+                <input type="number" id="tailMsInput" value="900" min="0" max="5000">
+              </div>
+            </div>
+          </div>
+
+          <!-- 参考音频 -->
+          <div class="panel">
+            <div class="panel-title">参考音频（Zero-Shot 音色复刻，可选）</div>
+            <div class="form-row">
+              <div class="form-group flex-2">
+                <label>选择参考音色</label>
+                <select id="promptAudioSelect"><option value="">(不使用)</option></select>
+                <div class="prompt-preview-row">
+                  <button id="btnPromptPreview" class="btn btn-sm" type="button" disabled onclick="App.previewPromptAudio()">▶ 试听</button>
+                </div>
+              </div>
+              <div class="form-group flex-3">
+                <label>音频对应文本</label>
+                <input type="text" id="promptTextInput" placeholder="选择参考音频后自动填充">
+              </div>
+            </div>
+            <p class="hint">选择参考音频后将使用 Zero-Shot 模式复刻该音色，上方"音色"选项将被忽略。</p>
+            <audio id="promptPreviewAudio" style="display:none"></audio>
           </div>
         </div>
-        <p class="hint">选择参考音频后将使用 Zero-Shot 模式复刻该音色，上方"音色"选项将被忽略。</p>
-        <audio id="promptPreviewAudio" style="display:none"></audio>
-      </div>
 
-      <!-- 操作按钮 -->
-      <div class="task-actions">
-        <button id="btnStart" class="btn btn-success btn-lg" onclick="Task.start()">🚀 开始生成</button>
-        <button id="btnPause" class="btn btn-warning" style="display:none" onclick="Task.pause()">⏸ 暂停</button>
-        <button id="btnResume" class="btn btn-success" style="display:none" onclick="Task.resume()">▶ 继续</button>
-        <button id="btnStop" class="btn btn-danger" style="display:none" onclick="Task.stop()">⏹ 停止</button>
-        <button id="btnTest" class="btn" onclick="Task.test()">🧪 测试</button>
-      </div>
+        <div class="col">
+          <!-- 操作按钮 -->
+          <div class="task-actions">
+            <button id="btnStart" class="btn btn-success btn-lg" onclick="Task.start()">🚀 开始生成</button>
+            <button id="btnPause" class="btn btn-warning" style="display:none" onclick="Task.pause()">⏸ 暂停</button>
+            <button id="btnResume" class="btn btn-success" style="display:none" onclick="Task.resume()">▶ 继续</button>
+            <button id="btnStop" class="btn btn-danger" style="display:none" onclick="Task.stop()">⏹ 停止</button>
+            <button id="btnTest" class="btn" onclick="Task.test()">🧪 测试</button>
+          </div>
 
-      <!-- 当前任务信息条 -->
-      <div id="activeTaskBar" class="active-task-bar" style="display:none">
-        <span class="atb-label">当前任务：</span>
-        <span class="atb-name" id="atbName"></span>
-        <span class="atb-status" id="atbStatus"></span>
-      </div>
+          <!-- 当前任务信息条 -->
+          <div id="activeTaskBar" class="active-task-bar" style="display:none">
+            <span class="atb-label">当前任务：</span>
+            <span class="atb-name" id="atbName"></span>
+            <span class="atb-status" id="atbStatus"></span>
+          </div>
 
-      <!-- 进度 -->
-      <div id="progressSection" class="progress-section" style="display:none">
-        <div class="progress-bar-wrap">
-          <div id="progressBar" class="progress-bar" style="width:0%"></div>
+          <!-- 进度 -->
+          <div id="progressSection" class="progress-section" style="display:none">
+            <div class="progress-bar-wrap">
+              <div id="progressBar" class="progress-bar" style="width:0%"></div>
+            </div>
+            <div class="progress-info">
+              <span id="progressText">0/0</span>
+              <span id="progressPercent">0%</span>
+            </div>
+          </div>
+
+          <!-- 日志 -->
+          <div id="logSection" class="panel" style="display:none">
+            <div class="panel-title">生成日志</div>
+            <div id="logBox" class="log-box"></div>
+          </div>
+
+          <!-- 任务队列 -->
+          <div class="panel">
+            <div class="panel-title">任务队列</div>
+            <div id="queueList"></div>
+          </div>
         </div>
-        <div class="progress-info">
-          <span id="progressText">0/0</span>
-          <span id="progressPercent">0%</span>
-        </div>
-      </div>
-
-      <!-- 日志 -->
-      <div id="logSection" class="panel" style="display:none">
-        <div class="panel-title">生成日志</div>
-        <div id="logBox" class="log-box"></div>
-      </div>
-
-      <!-- 任务队列 -->
-      <div class="panel">
-        <div class="panel-title">任务队列</div>
-        <div id="queueList"></div>
       </div>
     </section>
 
@@ -166,134 +174,142 @@
 
     <!-- ═══ 合并页 ═══ -->
     <section id="tab-merge" class="tab-content">
-      <div class="panel">
-        <div class="panel-title">源文件</div>
-        <div class="form-row">
-          <div class="form-group flex-2">
-            <label>从任务快速选择</label>
-            <select id="mergeTaskSelect"><option value="">（手动勾选下方文件）</option></select>
+      <div class="cols">
+        <div class="col">
+          <div class="panel">
+            <div class="panel-title">源文件</div>
+            <div class="form-row">
+              <div class="form-group flex-2">
+                <label>从任务快速选择</label>
+                <select id="mergeTaskSelect"><option value="">（手动勾选下方文件）</option></select>
+              </div>
+              <div class="form-group" style="align-self:flex-end;flex:0 0 auto">
+                <div class="btn-group">
+                  <button class="btn btn-sm" onclick="Merge.selectAll(true)">全选</button>
+                  <button class="btn btn-sm" onclick="Merge.selectAll(false)">清空</button>
+                  <button class="btn btn-sm" onclick="Merge.refresh()">🔄 刷新列表</button>
+                </div>
+              </div>
+            </div>
+            <div id="mergeFileList" class="file-check-list"></div>
+            <span class="hint" id="mergeFileCount">已选 0 个文件</span>
           </div>
-          <div class="form-group" style="align-self:flex-end">
-            <div class="btn-group">
-              <button class="btn btn-sm" onclick="Merge.selectAll(true)">全选</button>
-              <button class="btn btn-sm" onclick="Merge.selectAll(false)">清空</button>
-              <button class="btn btn-sm" onclick="Merge.refresh()">🔄 刷新列表</button>
+        </div>
+
+        <div class="col">
+          <div class="panel">
+            <div class="panel-title">合并选项</div>
+            <div class="form-row">
+              <div class="form-group" style="max-width:130px">
+                <label>目标时长(分钟)</label>
+                <input type="number" id="mergeDuration" value="20" min="1" max="999">
+              </div>
+              <div class="form-group" style="max-width:110px">
+                <label>输出格式</label>
+                <select id="mergeFormat"><option value="mp3">MP3</option><option value="wav">WAV</option></select>
+              </div>
+              <div class="form-group flex-2">
+                <label>来源名（用于输出文件名）</label>
+                <input type="text" id="mergeSourceName" placeholder="默认：任务名或"合并音频"">
+              </div>
+              <div class="form-group" style="align-self:flex-end">
+                <button class="btn" onclick="Merge.preview()">🔍 预览分组</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label>输出根目录（将在此下创建标题子目录）</label>
+                <input type="text" id="mergeOutputDir" placeholder="D:\FILES\music\AI音频\MP3">
+              </div>
+              <div class="form-group" style="align-self:flex-end">
+                <button class="btn" onclick="Merge.openRootDir()">📂 打开根目录</button>
+              </div>
+            </div>
+            <div id="mergePreview" class="merge-preview" style="display:none"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">背景音乐（可选）</div>
+            <div class="form-row">
+              <div class="form-group flex-2">
+                <label>从 BGM 目录选择</label>
+                <select id="mergeBgmSelect"><option value="">(不叠加)</option></select>
+              </div>
+              <div class="form-group flex-3">
+                <label>或自定义路径（服务器绝对路径）</label>
+                <input type="text" id="mergeBgmPath" placeholder="留空则用上方下拉选择">
+              </div>
+              <div class="form-group" style="max-width:180px">
+                <label>音量 <span id="mergeBgmVolLabel">30</span>%</label>
+                <input type="range" id="mergeBgmVolume" min="0" max="100" value="30">
+              </div>
             </div>
           </div>
-        </div>
-        <div id="mergeFileList" class="file-check-list"></div>
-        <span class="hint" id="mergeFileCount">已选 0 个文件</span>
-      </div>
 
-      <div class="panel">
-        <div class="panel-title">合并选项</div>
-        <div class="form-row">
-          <div class="form-group" style="max-width:130px">
-            <label>目标时长(分钟)</label>
-            <input type="number" id="mergeDuration" value="20" min="1" max="999">
-          </div>
-          <div class="form-group" style="max-width:110px">
-            <label>输出格式</label>
-            <select id="mergeFormat"><option value="mp3">MP3</option><option value="wav">WAV</option></select>
-          </div>
-          <div class="form-group flex-2">
-            <label>来源名（用于输出文件名）</label>
-            <input type="text" id="mergeSourceName" placeholder="默认：任务名或"合并音频"">
-          </div>
-          <div class="form-group" style="align-self:flex-end">
-            <button class="btn" onclick="Merge.preview()">🔍 预览分组</button>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group flex-1">
-            <label>输出根目录（将在此下创建标题子目录）</label>
-            <input type="text" id="mergeOutputDir" placeholder="D:\FILES\music\AI音频\MP3">
-          </div>
-          <div class="form-group" style="align-self:flex-end">
-            <button class="btn" onclick="Merge.openRootDir()">📂 打开根目录</button>
-          </div>
-        </div>
-        <div id="mergePreview" class="merge-preview" style="display:none"></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-title">背景音乐（可选）</div>
-        <div class="form-row">
-          <div class="form-group flex-2">
-            <label>从 BGM 目录选择</label>
-            <select id="mergeBgmSelect"><option value="">(不叠加)</option></select>
-          </div>
-          <div class="form-group flex-3">
-            <label>或自定义路径（服务器绝对路径）</label>
-            <input type="text" id="mergeBgmPath" placeholder="留空则用上方下拉选择">
-          </div>
-          <div class="form-group" style="max-width:180px">
-            <label>音量 <span id="mergeBgmVolLabel">30</span>%</label>
-            <input type="range" id="mergeBgmVolume" min="0" max="100" value="30">
-          </div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-title">元数据 / 封面（仅 MP3 生效）</div>
-        <div class="form-row">
-          <div class="form-group flex-2"><label>标题</label><input type="text" id="metaTitle"></div>
-          <div class="form-group" style="max-width:100px"><label>起始序号</label><input type="text" id="mergeStartNum" value="1" placeholder="如 001"></div>
-          <div class="form-group"><label>作者</label><input type="text" id="metaArtist"></div>
-          <div class="form-group"><label>专辑</label><input type="text" id="metaAlbum"></div>
-          <div class="form-group" style="max-width:110px"><label>日期</label><input type="text" id="metaDate" placeholder="默认今年"></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group flex-2">
-            <label>封面</label>
-            <div class="img-pick-row">
-              <input type="text" id="mergeCoverPath" placeholder="图片路径" readonly>
-              <button id="btnCoverPick" class="btn btn-sm" onclick="Merge.openImagePicker('cover')">📂 选择图片</button>
-              <button id="btnCoverClear" class="btn btn-sm" onclick="Merge.clearImage('cover')">✕</button>
-              <label class="chk-inline" title="每组输出独立随机取图，允许重复"><input type="checkbox" id="mergeCoverRandom" onchange="Merge.onRandomToggle('cover')">🎲 随机</label>
+          <div class="panel">
+            <div class="panel-title">元数据 / 封面（仅 MP3 生效）</div>
+            <div class="form-row">
+              <div class="form-group flex-2"><label>标题</label><input type="text" id="metaTitle"></div>
+              <div class="form-group" style="max-width:100px"><label>起始序号</label><input type="text" id="mergeStartNum" value="1" placeholder="如 001"></div>
+              <div class="form-group"><label>作者</label><input type="text" id="metaArtist"></div>
+              <div class="form-group"><label>专辑</label><input type="text" id="metaAlbum"></div>
+              <div class="form-group" style="max-width:110px"><label>日期</label><input type="text" id="metaDate" placeholder="默认今年"></div>
             </div>
-            <div class="img-preview-wrap" id="coverPreviewWrap"></div>
-          </div>
-          <div class="form-group flex-2">
-            <label>播放背景图</label>
-            <div class="img-pick-row">
-              <input type="text" id="mergeBgImagePath" placeholder="图片路径" readonly>
-              <button id="btnBgimgPick" class="btn btn-sm" onclick="Merge.openImagePicker('bgimg')">📂 选择图片</button>
-              <button id="btnBgimgClear" class="btn btn-sm" onclick="Merge.clearImage('bgimg')">✕</button>
-              <label class="chk-inline" title="每组输出独立随机取图，允许重复"><input type="checkbox" id="mergeBgRandom" onchange="Merge.onRandomToggle('bgimg')">🎲 随机</label>
+            <div class="form-row">
+              <div class="form-group flex-2">
+                <label>封面</label>
+                <div class="img-pick-row">
+                  <input type="text" id="mergeCoverPath" placeholder="图片路径" readonly>
+                  <button id="btnCoverPick" class="btn btn-sm" onclick="Merge.openImagePicker('cover')">📂 选择图片</button>
+                  <button id="btnCoverClear" class="btn btn-sm" onclick="Merge.clearImage('cover')">✕</button>
+                  <label class="chk-inline" title="每组输出独立随机取图，允许重复"><input type="checkbox" id="mergeCoverRandom" onchange="Merge.onRandomToggle('cover')">🎲 随机</label>
+                </div>
+                <div class="img-preview-wrap" id="coverPreviewWrap"></div>
+              </div>
+              <div class="form-group flex-2">
+                <label>播放背景图</label>
+                <div class="img-pick-row">
+                  <input type="text" id="mergeBgImagePath" placeholder="图片路径" readonly>
+                  <button id="btnBgimgPick" class="btn btn-sm" onclick="Merge.openImagePicker('bgimg')">📂 选择图片</button>
+                  <button id="btnBgimgClear" class="btn btn-sm" onclick="Merge.clearImage('bgimg')">✕</button>
+                  <label class="chk-inline" title="每组输出独立随机取图，允许重复"><input type="checkbox" id="mergeBgRandom" onchange="Merge.onRandomToggle('bgimg')">🎲 随机</label>
+                </div>
+                <div class="img-preview-wrap" id="bgimgPreviewWrap"></div>
+              </div>
             </div>
-            <div class="img-preview-wrap" id="bgimgPreviewWrap"></div>
+            <div class="form-group"><label>备注</label><input type="text" id="metaComment"></div>
           </div>
         </div>
-        <div class="form-group"><label>备注</label><input type="text" id="metaComment"></div>
-      </div>
 
-      <div class="task-actions">
-        <button id="btnMergeTest" class="btn" onclick="Merge.start(true)">🧪 测试(第1组)</button>
-        <button id="btnMergeStart" class="btn btn-success btn-lg" onclick="Merge.start(false)">🔗 开始合并</button>
-        <button id="btnMergeStop" class="btn btn-danger" style="display:none" onclick="Merge.stop()">⏹ 停止</button>
-      </div>
+        <div class="col">
+          <div class="task-actions">
+            <button id="btnMergeTest" class="btn" onclick="Merge.start(true)">🧪 测试(第1组)</button>
+            <button id="btnMergeStart" class="btn btn-success btn-lg" onclick="Merge.start(false)">🔗 开始合并</button>
+            <button id="btnMergeStop" class="btn btn-danger" style="display:none" onclick="Merge.stop()">⏹ 停止</button>
+          </div>
 
-      <div id="mergeProgressSection" class="progress-section" style="display:none">
-        <div class="progress-bar-wrap">
-          <div id="mergeProgressBar" class="progress-bar" style="width:0%"></div>
+          <div id="mergeProgressSection" class="progress-section" style="display:none">
+            <div class="progress-bar-wrap">
+              <div id="mergeProgressBar" class="progress-bar" style="width:0%"></div>
+            </div>
+            <div class="progress-info">
+              <span id="mergeProgressText">0/0</span>
+              <span id="mergeProgressPercent">0%</span>
+            </div>
+          </div>
+
+          <div id="mergeResultBar" class="merge-result-bar" style="display:none">
+            <span class="mrb-label">✅ 输出目录：</span>
+            <span id="mergeResultDir" class="mrb-path"></span>
+            <span id="mergeResultCount" class="mrb-count"></span>
+            <button class="btn btn-sm" onclick="Merge.openResultDir()">📂 打开目录</button>
+          </div>
+
+          <div id="mergeLogSection" class="panel" style="display:none">
+            <div class="panel-title">合并日志</div>
+            <div id="mergeLogBox" class="log-box"></div>
+          </div>
         </div>
-        <div class="progress-info">
-          <span id="mergeProgressText">0/0</span>
-          <span id="mergeProgressPercent">0%</span>
-        </div>
-      </div>
-
-      <div id="mergeResultBar" class="merge-result-bar" style="display:none">
-        <span class="mrb-label">✅ 输出目录：</span>
-        <span id="mergeResultDir" class="mrb-path"></span>
-        <span id="mergeResultCount" class="mrb-count"></span>
-        <button class="btn btn-sm" onclick="Merge.openResultDir()">📂 打开目录</button>
-      </div>
-
-      <div id="mergeLogSection" class="panel" style="display:none">
-        <div class="panel-title">合并日志</div>
-        <div id="mergeLogBox" class="log-box"></div>
       </div>
 
       <!-- 图片选择弹窗 -->
