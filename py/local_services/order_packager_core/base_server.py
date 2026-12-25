@@ -106,7 +106,10 @@ def create_app(profile, service_dir):
                                       profile.roots(cfg))
         except browse.PathDenied as e:
             raise HTTPException(400, str(e))
-        return profile.prefill(cfg, data or {})
+        try:    # 门诊 profile 带 store（基础包历史候选）；病房签名不含，退一步调
+            return profile.prefill(cfg, data or {}, store=store)
+        except TypeError:
+            return profile.prefill(cfg, data or {})
 
     @app.get("/api/browse")
     def browse_dir(path: str = Query(...), exts: str = Query("")):

@@ -13,6 +13,8 @@ var App = (function () {
   var histSel = -1;
   var lastPackage = '';
   var busy = false;
+  var baseSource = null;    // 基础包回退候选（历史/通用版），确认取用后清空
+  var basePendingCb = null; // 弹窗确认后要续做的事（如自动开始打包）
   var kind = '模板';
   var picker = {target: '', kind: 'dir', path: '', from: 'svn'};
   var enterHits = [];
@@ -376,7 +378,129 @@ var App = (function () {
   function prefill(params, done) {
     req('POST', '/api/prefill', params).then(function (res) {
       if (!res.ok) { toast(detailOf(res).message || '回填失败'); return; }
-      done(res.data || {});
+      var d = res.data || {};
+      // 订单目录没基础包时后端会带候选（历史/通用版），开始打包前先弹窗确认
+      if (d.base_zip_path) baseSource = null;              // 真找到了包，候选作废
+      if (d.base_source && !val('baseZip')) baseSource = d.base_source;
+      done(d);
+    });
+  }
+
+  // ── 基础包回退获取：订单目录没包时从历史最近提交 / 通用版 SVN 取，弹窗确认后才用 ──
+  function srcText(s) {
+    // s: history 候选 → 本地 zip；common 候选 → 待下载的 SVN 地址
+    return s.zip_path || s.svn_url || '';
+  }
+
+  function fetchBaseSource(then) {
+    if (!val('orderInfo')) { toast('先填订单信息（或点选 SVN 目录），才能按医院名找历史包'); return; }
+    req('POST', '/api/base/source', {
+      project_kind: kind, order_info: val('orderInfo'), version: currentVersion()
+    }).then(function (res) {
+      if (!res.ok) { toast(detailOf(res).message || '基础包查询失败'); return; }
+      baseSource = res.data || {};
+      if (then) then(baseSource);
+    });
+  }
+
+  function openBaseModal(then) {
+    basePendingCb = then || null;
+    var s = baseSource || {};
+    var opts = [];
+    if (s.history && s.history.zip_path) opts.push({key: 'history', text: s.history.zip_path, meta: s.history});
+    if (s.common && s.common.svn_url) opts.push({key: 'common', text: s.common.svn_url, meta: s.common});
+    $('baseSourcePath').textContent = '订单「' + (s.hospital || val('orderInfo') || '') + '」・' +
+      (s.kind || kind) + '・基础包前缀 ' + (s.zip_prefix || kindRule().zip_prefix);
+    var errText = '';
+    if (s.has === 'none') {
+      errText = ['订单目录和历史订单都没有可用基础包' +
+                 (s.common && s.common.error ? '；' + s.common.error : '，通用版也没找到')];
+    }
+    setBaseErr(errText);
+    $('baseOptions').innerHTML = opts.length ? opts.map(function (o, i) {
+      var m = o.meta, line;
+      if (o.key === 'history') {
+        line = '历史订单最近提交：' + esc(m.zip_name) +
+               '<div class="sub">来自 ' + esc(m.order_info || '') + '・' + esc(m.timestamp || '') +
+               '・本地 ' + esc(m.zip_path) + '</div>';
+      } else {
+        line = '通用版 SVN 下载：' + esc(m.name) +
+               '<div class="sub">版本目录 ' + esc(m.version) +
+               (m.version_exact ? '' : '（≠本次版本，取的最新迭代）') +
+               '・下载到临时缓存，打包结束自动删除</div>';
+      }
+      return '<label class="base-opt' + (i === 0 ? ' on' : '') + '"><input type="radio" name="baseOpt" value="' +
+        o.key + '"' + (i === 0 ? ' checked' : '') + '><div>' + line + '</div></label>';
+    }).join('') : '<div class="hint" style="padding:6px 2px">没有可用候选，请手动选择基础压缩包</div>';
+    Array.prototype.forEach.call($('baseOptions').querySelectorAll('.base-opt'), function (el) {
+      el.addEventListener('click', function () {
+        Array.prototype.forEach.call($('baseOptions').querySelectorAll('.base-opt'),
+          function (x) { x.classList.remove('on'); });
+        el.classList.add('on');
+        el.querySelector('input').checked = true;
+      });
+    });
+    $('baseOkBtn').disabled = !opts.length;
+    $('baseModal').classList.remove('hidden');
+  }
+
+  function setBaseErr(list) {
+    $('baseErrors').innerHTML = (list || []).map(function (e) {
+      return '<div>• ' + esc(e) + '</div>';
+    }).join('');
+  }
+
+  function baseConfirm() {
+    var s = baseSource || {};
+    var sel = $('baseOptions').querySelector('input[name="baseOpt"]:checked');
+    if (!sel) { toast('没有可取用的候选'); return; }
+    $('baseOkBtn').disabled = true;
+    var apply = function (zipPath, text) {
+      $('baseZip').value = zipPath;
+      baseSource = null;
+      $('baseModal').classList.add('hidden');
+      setNotice(text);
+      var cb = basePendingCb; basePendingCb = null;
+      if (cb) cb();
+    };
+    if (sel.value === 'history') {
+      apply(s.history.zip_path, '✅ 基础包已取用（历史最近提交）：' + s.history.zip_name);
+      return;
+    }
+    // 通用版：确认后才 svn export 到缓存目录
+    req('POST', '/api/base/acquire', {svn_url: s.common.svn_url, name: s.common.name}).then(function (res) {
+      $('baseOkBtn').disabled = false;
+      if (!res.ok) { setBaseErr([detailOf(res).message || '下载失败']); return; }
+      var d = res.data;
+      if (d.zip_name.indexOf(kindRule().zip_prefix) === 0) {
+        var m = /-V(\d+\.\d+\.\d+)\./.exec(d.zip_name || '');
+        if (m) setVersion(m[1]);
+      }
+      apply(d.zip_path, '✅ 已从通用版取用基础包：' + d.zip_name + '（' + d.size_str + '，打包结束自动清理缓存）');
+    });
+  }
+
+  function baseCancel() {
+    $('baseModal').classList.add('hidden');
+    basePendingCb = null;
+  }
+
+  // 开始打包前：没填基础包时按当前订单重新查候选（避免用陈旧的），有候选先弹窗确认，确认后才继续
+  function startPackChecked() {
+    if (val('baseZip') || !val('orderInfo')) { startPack(); return; }
+    req('POST', '/api/base/source', {
+      project_kind: kind, order_info: val('orderInfo'), version: currentVersion()
+    }).then(function (res) {
+      if (!res.ok) { startPack(); return; }   // 查询失败交给后端校验再提示
+      baseSource = res.data || {};
+      if (baseSource.has === 'none') {
+        setErrors(['订单目录、历史订单、通用版都找不到「' + kind + '」基础包' +
+                   (baseSource.common && baseSource.common.error ? '：' + baseSource.common.error : '')]);
+        toast('没有可用基础包，请先获取或手动选择');
+        baseSource = null;
+        return;
+      }
+      openBaseModal(startPack);   // 确认取用后 baseZip 已填，回调里再 startPack
     });
   }
 
@@ -463,7 +587,10 @@ var App = (function () {
       if (!li) return;
       $(picker.target).value = li.getAttribute('data-file');
       closeModal();
-      if (picker.target === 'baseZip') checkBaseZip(li.getAttribute('data-file'));
+      if (picker.target === 'baseZip') {
+        checkBaseZip(li.getAttribute('data-file'));
+        baseSource = null;   // 手动选了包，回退候选作废
+      }
       // 升级页的包选择：选完直接进待升级列表（前端 ZIP / 服务端 WAR）
       if (picker.target === 'upZipManual' && window.Up) Up.addZip(li.getAttribute('data-file'));
       if (picker.target === 'svWarManual' && window.Sv) Sv.addZip(li.getAttribute('data-file'));
@@ -997,7 +1124,7 @@ var App = (function () {
         enterHits = [];
         if (activeTab === 'upgrade') { if (window.Up) Up.start(); }
         else if (activeTab === 'server') { if (window.Sv) Sv.start(); }
-        else startPack();
+        else startPackChecked();
       }
     });
   }
@@ -1032,9 +1159,14 @@ var App = (function () {
       if (btn) setKind(btn.getAttribute('data-kind'));
     });
     $('btnSaveDirs').addEventListener('click', saveDirs);
-    $('btnStart').addEventListener('click', startPack);
+    $('btnStart').addEventListener('click', startPackChecked);
     $('btnStop').addEventListener('click', stopPack);
     $('btnCommit').addEventListener('click', commitSvn);
+    $('btnBaseFetch').addEventListener('click', function () {
+      fetchBaseSource(function () { basePendingCb = null; openBaseModal(); });
+    });
+    $('baseOkBtn').addEventListener('click', baseConfirm);
+    $('baseCancelBtn').addEventListener('click', baseCancel);
     $('btnClearLog').addEventListener('click', clearLog);
     $('btnRefreshFiles').addEventListener('click', function () { refreshFiles(); });
     $('btnRefreshNode').addEventListener('click', loadNodeVersions);

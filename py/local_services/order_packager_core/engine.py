@@ -282,6 +282,13 @@ class PackEngine:
                 self.log("   " + line)
             self._emit({"type": "error", "error": self.error})
         finally:
+            # 基础包若是临时缓存下载的（门诊通用版回退），用完即删
+            try:
+                if getattr(self.profile, "cleanup_base_cache", None) and \
+                        self.profile.cleanup_base_cache(params):
+                    self.log("🧹 已清理临时缓存的基础包")
+            except Exception as e:
+                self.log("⚠️ 清理基础包缓存失败：%s" % e)
             self.elapsed = round(time.time() - start_ts, 1)
             self.finished_at = time.strftime("%Y-%m-%d %H:%M:%S")
             self._proc = None

@@ -248,7 +248,7 @@ class MenzProfile(Profile):
 
     # ── 自动回填 ──────────────────────────────────────
 
-    def prefill(self, cfg, params):
+    def prefill(self, cfg, params, store=None):
         """页面点选 SVN 目录 / Git 项目后的回填信息（等价于桌面版的双击自动填充）。"""
         out = {}
         kind = self._kind_name(cfg, params)
@@ -277,6 +277,15 @@ class MenzProfile(Profile):
                 out["notice"] = ("该 SVN 目录下未找到 %s****%s 格式的「%s」基础压缩包，"
                                  "请确认类型选对或手动选择"
                                  % (rule["zip_prefix"], BASE_ZIP_SUFFIX, kind))
+                # 订单目录没包：顺手给出历史/通用版候选，页面弹窗确认后取用
+                try:
+                    from .. import base_pkg
+                    out["base_source"] = base_pkg.locate_source(
+                        cfg, store, {"project_kind": kind,
+                                    "order_info": out["order_info"],
+                                    "version": out.get("project_version", "")})
+                except Exception:
+                    pass
 
         project_dir = (params or {}).get("project_dir", "")
         if project_dir and _is_dir(project_dir):
@@ -314,20 +323,25 @@ class MenzProfile(Profile):
             return errors
         rule = kind_rule(kind)
 
+        order_info = p.get("order_info", "")
         if not p.get("output_dir"):
             errors.append("请先选择输出目录（SVN 前端目录）")
         if not p.get("base_zip_path"):
-            errors.append("请先选择「%s」的基础压缩包（%s****%s）"
-                          % (kind, rule["zip_prefix"], BASE_ZIP_SUFFIX))
+            # 有订单信息时不再拦截：开始打包会自动回退（历史最近提交 → 通用版）
+            if not order_info:
+                errors.append("请先填写订单信息，或选择基础压缩包（%s****%s）"
+                              % (rule["zip_prefix"], BASE_ZIP_SUFFIX))
         elif not _is_file(p["base_zip_path"]):
-            errors.append("基础压缩包不存在：%s" % p["base_zip_path"])
+            if not order_info:
+                errors.append("基础压缩包不存在：%s（也可填订单信息自动回退取包）"
+                              % p["base_zip_path"])
         else:
             zip_name = Path(p["base_zip_path"]).name
             if not zip_name.startswith(rule["zip_prefix"]):
                 errors.append("基础压缩包 %s 是「%s」的包，与所选类型「%s」不配（应以 %s 开头）"
                               % (zip_name, kind_of_zip_name(zip_name) or "其他",
                                  kind, rule["zip_prefix"]))
-        if not p.get("order_info"):
+        if not order_info:
             errors.append("请填写订单信息（前 9 位订单号 + 医院名）")
         if not p.get("project_version"):
             errors.append("请选择或输入项目版本")
@@ -371,6 +385,15 @@ class MenzProfile(Profile):
     def commit(self, ctx, package_path, work_dir=""):
         return commit(ctx, package_path)
 
+    def cleanup_base_cache(self, params):
+        """任务结束后删除缓存目录里临时下载的通用版基础包（engine._run finally 调用）。"""
+        from .. import base_pkg
+        return base_pkg.cleanup((params or {}).get("base_zip_path"))
+
+    def _store_for(self, ctx):
+        """历史候选需要 store；RunContext 背后就是引擎的 store。"""
+        return ctx._engine.store
+
     def meta(self, cfg):
         base = super().meta(cfg)
         base["project_kinds"] = [
@@ -395,6 +418,28 @@ class MenzProfile(Profile):
         version = params["project_version"]
         dist_dir = project_dir / "dist"
         lib_dir = project_dir / "lib-render-dist"
+
+        # 0. 基础包缺失时自动回退（页面已弹窗确认过）：历史最近提交 → 通用版 SVN
+        from .. import base_pkg
+        if not base_zip.is_file():
+            src = base_pkg.locate_source(ctx.cfg, self._store_for(ctx), {
+                "project_kind": kind,
+                "order_info": params.get("order_info", ""),
+                "version": params.get("project_version", "")})
+            if src["has"] == "history":
+                base_zip = Path(src["history"]["zip_path"])
+                ctx.log("📦 基础包回退：历史订单最近提交 %s" % base_zip.name)
+            elif src["has"] == "common":
+                got = base_pkg.acquire(src["common"]["svn_url"], src["common"]["name"])
+                base_zip = Path(got["zip_path"])
+                ctx.log("📦 基础包回退：通用版 %s（%s，缓存 %s）"
+                        % (got["zip_name"], got["size_str"], base_zip.parent))
+                if not params.get("project_version"):
+                    params["project_version"] = version = src["common"]["version"]
+            else:
+                raise RuntimeError("订单目录、历史订单、通用版都没有「%s」基础包：%s，"
+                                   "请手动选择基础压缩包"
+                                   % (kind, src["common"].get("error") or "无候选"))
 
         total = 4 + (1 if need_render else 0)
         output_dir.mkdir(parents=True, exist_ok=True)

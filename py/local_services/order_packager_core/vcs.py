@@ -159,6 +159,19 @@ def frontend_subdir(svn_dir):
     return p if p.is_dir() else Path(svn_dir)
 
 
+def svn_list_remote(url, timeout=30):
+    """svn list 远程 URL（凭据走本机 svn 缓存），成功返回条目行列表，失败返回 None。
+
+    目录条目以 / 结尾；run_capture 用 errors=replace 解码，中文目录名不会抛异常。
+    """
+    if not svn_tool_available():
+        return None
+    rc, out, _err = run_capture(["svn", "list", url], timeout=timeout)
+    if rc != 0 or not out:
+        return None
+    return [ln.strip() for ln in out.splitlines() if ln.strip()]
+
+
 def svn_commit_file(file_path, working_copy, message, log=None, target=None):
     """add 单个文件 + commit。
 

@@ -173,6 +173,11 @@ button.mini { padding: 3px 8px; font-size: 12px; }
 .doc-row > label { width: 140px; flex: none; font-size: 12px; color: var(--muted); padding-top: 7px; text-align: right; }
 .doc-row textarea { flex: 1; width: 100%; min-width: 0; min-height: 56px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 12px; font-family: inherit; resize: vertical; }
 .doc-row .hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+/* 基础包获取候选弹窗 */
+.base-opt { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; cursor: pointer; }
+.base-opt.on { border-color: var(--accent); background: var(--bg); }
+.base-opt > input { margin-top: 4px; }
+.base-opt .sub { font-size: 11px; color: var(--muted); margin-top: 2px; word-break: break-all; }
 /* 右下角通知栈：toast 与打包完成卡片共用一个容器，自然堆叠不互相压住 */
 .notify-stack {
   position: fixed; right: 18px; bottom: 18px; z-index: 60;

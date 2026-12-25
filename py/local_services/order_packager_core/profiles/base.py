@@ -36,8 +36,9 @@ class Profile:
     def search(self, keyword, cfg, params=None):
         raise NotImplementedError
 
-    def prefill(self, cfg, params):
-        """选中某个 SVN/Git 目录后的自动回填（页面点击列表项时调用）。"""
+    def prefill(self, cfg, params, store=None):
+        """选中某个 SVN/Git 目录后的自动回填（页面点击列表项时调用）。
+        store 供子类查历史记录（如门诊基础包回退候选）。"""
         return {}
 
     def run(self, params, ctx):

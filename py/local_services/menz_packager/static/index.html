@@ -129,6 +129,7 @@
         <div class="inline">
           <input type="text" id="baseZip">
           <button class="mini" data-pick="baseZip" data-kind="zip" data-from="svn">选择</button>
+          <button class="mini" id="btnBaseFetch" title="订单目录没有基础包时，从历史订单或通用版获取">获取</button>
         </div>
         <div class="row" id="baseZipQuick"></div>
       </div>
@@ -411,6 +412,19 @@
     <div class="row">
       <button class="primary" id="docGenBtn">写出 docx</button>
       <button id="docClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="baseModal">
+  <div class="modal-box">
+    <h3>📦 获取基础资源包（订单目录里没有基础包，确认后才会取用）</h3>
+    <div class="path" id="baseSourcePath"></div>
+    <div class="errors" id="baseErrors"></div>
+    <div class="modal-list" id="baseOptions"></div>
+    <div class="row">
+      <button class="primary" id="baseOkBtn">确认取用</button>
+      <button id="baseCancelBtn">取消</button>
     </div>
   </div>
 </div>
