@@ -2,9 +2,9 @@
   {
     "Word": "swift",
     "Phonetic": "英 [swɪft]，美 [swɪft]",
-    "Meaning": "adj. 迅速的，敏捷的；立刻的；n. 雨燕；Swift编程语言；adv. 迅速地，敏捷地",
-    "Example": "The company made a swift decision to respond to the market changes.",
-    "ExampleTranslator": "该公司迅速做出决定以应对市场变化。",
+    "Meaning": "adj. 迅速的；敏捷的；立刻的 n. 雨燕",
+    "Example": "Anne made a swift run down to the hollow and came back with her hat full of violets.",
+    "ExampleTranslator": "安妮飞快跑下洼地，回来时帽子里盛满了紫罗兰。",
     "Audio": "",
     "ExampleAudio": "",
     "AIHelp": ""
@@ -23,8 +23,8 @@
     "Word": "narrowly",
     "Phonetic": "英 [ˈnærəʊli]，美 [ˈnæroʊli]",
     "Meaning": "【书面·阅读】adv. 狭窄地；勉强地；严密地",
-    "Example": "He narrowly escaped being hit by a car when crossing the road carelessly.",
-    "ExampleTranslator": "他过马路时不小心，险些被车撞到。",
+    "Example": "Anne narrowly escaped falling into the shining pool where the white lily grew.",
+    "ExampleTranslator": "安妮差点栽进长着白睡莲的那汪亮水里。",
     "Audio": "",
     "ExampleAudio": "",
     "AIHelp": "",
@@ -123,8 +123,8 @@
     "Word": "trustworthy",
     "Phonetic": "英 [ˈtrʌstwɜːði]，美 [ˈtrʌstwɜːrði]",
     "Meaning": "【书面·阅读】adj. 可靠的；可信赖的；值得信任的",
-    "Example": "A trustworthy employee is essential for the smooth operation of the company.",
-    "ExampleTranslator": "一名值得信赖的员工对公司的平稳运营至关重要。",
+    "Example": "Matthew was trustworthy about a promise, and Marilla relied on him in everything.",
+    "ExampleTranslator": "马修答应的事从不失约，玛丽拉样样都靠他。",
     "Audio": "",
     "ExampleAudio": "",
     "AIHelp": "",
@@ -220,7 +220,7 @@
     "Phonetic": "英 [daɪ]，美 [daɪ]",
     "Meaning": "【书面·阅读】v. 染；染色；给…上色（dyeing为dye的现在分词）；n. 染料；染色",
     "Example": "She is dyeing her hair brown to match her new clothes for the party.",
-    "ExampleTranslator": "她正在把头发染成棕色，以便搭配派对的新衣服。",
+    "ExampleTranslator": "她正在把头发染成棕色，以便搭配聚会的新衣服。",
     "Audio": "",
     "ExampleAudio": "",
     "AIHelp": "",
@@ -263,8 +263,8 @@
     "Word": "epoch",
     "Phonetic": "英 [ˈiːpɒk , ˈepɒk]，美 [ˈepək , ˈiːpɑːk]",
     "Meaning": "【书面·阅读】n. 纪元；时代；时期；新阶段",
-    "Example": "The invention of the internet marked a new epoch in human communication.",
-    "ExampleTranslator": "互联网的发明标志着人类交流的新纪元。",
+    "Example": "The arrival of the new minister and his wife marked an epoch in Avonlea.",
+    "ExampleTranslator": "新牧师偕师母到来，在阿冯利算是开了一页新史。",
     "Audio": "",
     "ExampleAudio": "",
     "AIHelp": "",
@@ -305,8 +305,8 @@
     "Word": "clash",
     "Phonetic": "英 [klæʃ]，美 [klæʃ]",
     "Meaning": "【书面·阅读】v. 冲突；碰撞；交锋；不协调；n. 冲突；撞击声；抵触",
-    "Example": "The meeting had to be rescheduled because it clashed with the CEO's business trip.",
-    "ExampleTranslator": "由于和首席执行官的出差时间冲突，这次会议不得不重新安排。",
+    "Example": "The picnic would clash with Diana’s spelling lesson, and the two friends mourned over it.",
+    "ExampleTranslator": "野餐和戴安娜的拼字功课撞在了一块儿，两个朋友好生懊恼。",
     "Audio": "",
     "ExampleAudio": "",
     "AIHelp": "",
@@ -433,8 +433,7 @@
     "ExampleTranslator": "我们正计划周末去乡下旅行。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "trips是trip的复数形式"
+    "AIHelp": "<p>词形说明：trips是trip的复数形式。</p>"
   },
   {
     "Word": "navy",
@@ -450,8 +449,8 @@
     "Word": "intend",
     "Phonetic": "英 [ɪnˈtend]，美 [ɪnˈtend]",
     "Meaning": "v. 打算；计划；意指；想要",
-    "Example": "I intend to finish this project before the end of the month.",
-    "ExampleTranslator": "我打算在月底前完成这个项目。",
+    "Example": "Marilla intended to keep Anne at home that spring, but Matthew had other thoughts.",
+    "ExampleTranslator": "玛丽拉本想那年春天把安妮留在家里，马修却另有打算。",
     "Audio": "",
     "ExampleAudio": "",
     "AIHelp": ""
@@ -464,8 +463,7 @@
     "ExampleTranslator": "她跑步时扭伤了脚踝，脚踝肿了起来。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "swelled是swell的过去式/过去分词形式（swell的过去式：swelled；过去分词：swelled/swollen）",
+    "AIHelp": "<p>词形说明：swelled是swell的过去式/过去分词形式（swell的过去式：swelled；过去分词：swelled/swollen）。</p>",
     "Register": "literary-reading",
     "Zipf": 3.64
   },
@@ -499,8 +497,7 @@
     "ExampleTranslator": "他穿上外套、戴上帽子，走进了寒风中。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "donned是don的过去式/过去分词形式"
+    "AIHelp": "<p>词形说明：donned是don的过去式/过去分词形式。</p>"
   },
   {
     "Word": "float",
@@ -510,8 +507,7 @@
     "ExampleTranslator": "树叶漂浮在湖面的水面上。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "floated是float的过去式/过去分词形式",
+    "AIHelp": "<p>词形说明：floated是float的过去式/过去分词形式。</p>",
     "Register": "literary-reading",
     "Zipf": 3.94
   },
@@ -523,15 +519,14 @@
     "ExampleTranslator": "他们在抗议活动中举起了写有“拯救地球”的横幅。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "banners是banner的复数形式"
+    "AIHelp": "<p>词形说明：banners是banner的复数形式。</p>"
   },
   {
     "Word": "cringe",
     "Phonetic": "英 [krɪndʒ]，美 [krɪndʒ]",
     "Meaning": "【书面·阅读】v. 畏缩；退缩；感到难堪；n. 畏缩；难堪；愧疚感",
     "Example": "I cringe when I think about the silly things I said at the party.",
-    "ExampleTranslator": "一想到我在派对上说的那些傻话，我就感到难堪。",
+    "ExampleTranslator": "一想到我在聚会上说的那些傻话，我就感到难堪。",
     "Audio": "",
     "ExampleAudio": "",
     "AIHelp": "",
@@ -566,8 +561,7 @@
     "ExampleTranslator": "他每个周末都在他家附近的河边钓鱼。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "fishing是fish的现在分词形式"
+    "AIHelp": "<p>词形说明：fishing是fish的现在分词形式。</p>"
   },
   {
     "Word": "hut",
@@ -577,8 +571,7 @@
     "ExampleTranslator": "露营旅行时，我们住在山里的一间小茅屋里。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "huts是hut的复数形式",
+    "AIHelp": "<p>词形说明：huts是hut的复数形式。</p>",
     "Register": "literary-reading",
     "Zipf": 3.84
   },
@@ -590,8 +583,7 @@
     "ExampleTranslator": "她骑上马，朝着日落的方向驰去。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "mounted是mount的过去式/过去分词形式"
+    "AIHelp": "<p>词形说明：mounted是mount的过去式/过去分词形式。</p>"
   },
   {
     "Word": "curve",
@@ -601,8 +593,7 @@
     "ExampleTranslator": "过了桥之后，这条路向左弯曲。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "curving是curve的现在分词形式"
+    "AIHelp": "<p>词形说明：curving是curve的现在分词形式。</p>"
   },
   {
     "Word": "upland",
@@ -634,8 +625,7 @@
     "ExampleTranslator": "那栋老旧的教学楼前有一棵高大的榆树。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "elms是elm的复数形式",
+    "AIHelp": "<p>词形说明：elms是elm的复数形式。</p>",
     "Register": "literary-reading",
     "Zipf": 3.36
   },
@@ -647,8 +637,7 @@
     "ExampleTranslator": "秋天，山毛榉树变成了金黄色。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "beeches是beech的复数形式",
+    "AIHelp": "<p>词形说明：beeches是beech的复数形式。</p>",
     "Register": "literary-reading",
     "Zipf": 3.27
   },
@@ -666,12 +655,11 @@
     "Word": "date",
     "Phonetic": "英 [deɪt]，美 [deɪt]",
     "Meaning": "v. 注明日期；确定年代；约会；n. 日期；日子；约会；枣",
-    "Example": "Please date the document before you submit it to the office.",
-    "ExampleTranslator": "提交文件到办公室前，请注明日期。",
+    "Example": "Matthew never dated the entries in his little book, and Marilla had to guess afterward.",
+    "ExampleTranslator": "马修从不在他那本小账簿上写日期，事后叫玛丽拉好猜。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "dated是date的过去式/过去分词形式"
+    "AIHelp": "<p>词形说明：dated是date的过去式/过去分词形式。</p>"
   },
   {
     "Word": "ground",
@@ -681,8 +669,7 @@
     "ExampleTranslator": "孩子们正在公园里长满草的地面上玩耍。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "grounds是ground的复数形式（ground表示“场地、理由”时复数为grounds）"
+    "AIHelp": "<p>词形说明：grounds是ground的复数形式（ground表示“场地、理由”时复数为grounds）。</p>"
   },
   {
     "Word": "prize",
@@ -702,8 +689,7 @@
     "ExampleTranslator": "每天阅读可以帮助你提高词汇量和阅读能力。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "improving是improve的现在分词形式"
+    "AIHelp": "<p>词形说明：improving是improve的现在分词形式。</p>"
   },
   {
     "Word": "rejoice",
@@ -741,12 +727,11 @@
     "Word": "represent",
     "Phonetic": "英 [ˌreprɪˈzent]，美 [ˌreprɪˈzent]",
     "Meaning": "v. 代表；象征；描绘；表现；声称",
-    "Example": "She was chosen to represent her country at the international conference.",
-    "ExampleTranslator": "她被选中代表自己的国家出席国际会议。",
+    "Example": "The White Way of Delight represented to Anne everything pure and lovely in the world.",
+    "ExampleTranslator": "在安妮心里，那条洁白的大道就代表着世间一切纯净美好的东西。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "represented是represent的过去式/过去分词形式"
+    "AIHelp": "<p>词形说明：represented是represent的过去式/过去分词形式。</p>"
   },
   {
     "Word": "insignificant",
@@ -768,8 +753,7 @@
     "ExampleTranslator": "他在学校运动会上赢得了100米赛跑的冠军。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "Note": "races是race的复数形式/第三人称单数形式"
+    "AIHelp": "<p>词形说明：races是race的复数形式/第三人称单数形式。</p>"
   },
   {
     "Word": "abomination",
@@ -809,8 +793,8 @@
     "Word": "reward",
     "Phonetic": "英 [rɪˈwɔːd]，美 [rɪˈwɔːrd]",
     "Meaning": "n. 奖励；报酬；回报；赏金；v. 奖励；奖赏；酬谢",
-    "Example": "The company gave her a cash reward for her outstanding performance.",
-    "ExampleTranslator": "公司因她出色的表现给了她一笔现金奖励。",
+    "Example": "Miss Stacy promised the class a jolly vacation as the reward for a good year.",
+    "ExampleTranslator": "斯泰西老师答应，这一年好好念书，就给大家一个痛痛快快假期作为报偿。",
     "Audio": "",
     "ExampleAudio": "",
     "AIHelp": ""
@@ -821,10 +805,10 @@
     "Meaning": "出售；销售（现在分词）",
     "Example": "Matthew had great difficulty selling the calf because people thought it was too small.",
     "ExampleTranslator": "马修卖小牛很困难，因为大家都觉得它太小了。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "fortune",
@@ -832,10 +816,10 @@
     "Meaning": "财富；运气；命运",
     "Example": "Anne declared she would make a fortune when she grew up and buy a white dress with puffed sleeves.",
     "ExampleTranslator": "安妮宣称她长大后要发大财，买一件带泡泡袖的白裙子。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "according",
@@ -843,10 +827,10 @@
     "Meaning": "根据；按照（常用于according to）",
     "Example": "According to Anne, the most beautiful word in the world is 'charming'.",
     "ExampleTranslator": "据安妮说，世界上最美丽的词是“迷人”。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "thursday",
@@ -854,10 +838,10 @@
     "Meaning": "星期四",
     "Example": "The church social was held on Thursday evening and everyone was excited.",
     "ExampleTranslator": "教堂的社交活动在星期四晚上举行，大家都很兴奋。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "prima",
@@ -865,10 +849,10 @@
     "Meaning": "【书面·阅读】首要的；首席的（常用于prima donna）",
     "Example": "Anne dreamed of becoming a prima donna on the stage.",
     "ExampleTranslator": "安妮梦想成为舞台上的首席女伶。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.34
   },
@@ -878,10 +862,10 @@
     "Meaning": "【书面·阅读】女士；夫人（意大利语，常用于prima donna＝首席女歌手）",
     "Example": "Anne imagined herself as a great prima donna, singing to thunderous applause.",
     "ExampleTranslator": "安妮想象自己是大名鼎鼎的首席女伶，歌声赢得雷鸣般的掌声。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.84
   },
@@ -891,10 +875,10 @@
     "Meaning": "描述；描写；种类",
     "Example": "Anne gave a most dramatic description of the accident on the pond.",
     "ExampleTranslator": "安妮对池塘上那次事故进行了极富戏剧性的描述。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "madame",
@@ -902,10 +886,10 @@
     "Meaning": "【书面·阅读】夫人；女士（法语敬称）",
     "Example": "Anne addressed her imaginary audience as 'Madame and Monsieur'.",
     "ExampleTranslator": "安妮称呼她想象中的观众为“夫人和先生”。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.8
   },
@@ -915,10 +899,10 @@
     "Meaning": "【书面·阅读】放荡的；消散的；挥霍的",
     "Example": "Anne declared that the dissipated young man in the novel had a tragic end.",
     "ExampleTranslator": "安妮宣称小说里那个放荡的年轻人结局很悲惨。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.07
   },
@@ -928,10 +912,10 @@
     "Meaning": "餐厅；饭店（复数）",
     "Example": "Anne said she would like to eat in grand restaurants when she became rich.",
     "ExampleTranslator": "安妮说等她变富以后要去豪华餐厅吃饭。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "yourselves",
@@ -939,10 +923,10 @@
     "Meaning": "【书面·阅读】你们自己（反身代词）",
     "Example": "Marilla told the girls to behave yourselves at the church picnic.",
     "ExampleTranslator": "玛丽拉告诉女孩们在教堂野餐时要守规矩。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.86
   },
@@ -952,10 +936,10 @@
     "Meaning": "命令；告别（bid的过去式）",
     "Example": "Matthew bade Anne good night and went quietly to bed.",
     "ExampleTranslator": "马修向安妮道了晚安，然后静静地上床睡觉。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "wrinkled",
@@ -963,10 +947,10 @@
     "Meaning": "【书面·阅读】有皱纹的；起皱的",
     "Example": "The old lady's wrinkled face broke into a kind smile when she saw Anne.",
     "ExampleTranslator": "老太太布满皱纹的脸在看到安妮时露出了和蔼的微笑。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.12
   },
@@ -976,10 +960,10 @@
     "Meaning": "自由；自主",
     "Example": "Anne loved the freedom of running wild in the fields around Green Gables.",
     "ExampleTranslator": "安妮喜欢在绿山墙周围的田野里自由奔跑。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "selfish",
@@ -987,10 +971,10 @@
     "Meaning": "自私的",
     "Example": "Anne accused herself of being selfish when she wanted the puffed sleeves all to herself.",
     "ExampleTranslator": "安妮责怪自己自私，想把泡泡袖全都据为己有。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "valued",
@@ -998,10 +982,10 @@
     "Meaning": "珍视的；估价的",
     "Example": "Diana was the most valued friend Anne had ever had.",
     "ExampleTranslator": "戴安娜是安妮最珍视的朋友。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "service",
@@ -1009,10 +993,10 @@
     "Meaning": "服务；仪式；服役",
     "Example": "The church service was especially beautiful that Sunday.",
     "ExampleTranslator": "那个星期天的教堂礼拜特别美好。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "graces",
@@ -1020,10 +1004,10 @@
     "Meaning": "优雅；恩典；女神（复数）",
     "Example": "Anne tried to walk with the graces of a lady when she wore her new dress.",
     "ExampleTranslator": "安妮穿上新裙子时试图走得像淑女一样优雅。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "quaint",
@@ -1031,10 +1015,10 @@
     "Meaning": "【书面·阅读】古雅的；奇特的；离奇有趣的",
     "Example": "Anne thought the old farmhouse had a very quaint charm.",
     "ExampleTranslator": "安妮觉得那座老农舍有一种非常古雅的魅力。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.27
   },
@@ -1044,10 +1028,10 @@
     "Meaning": "透明的；显而易见的",
     "Example": "The water in the White Sands harbor was clear and transparent.",
     "ExampleTranslator": "白沙港的水清澈透明。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "ripples",
@@ -1055,10 +1039,10 @@
     "Meaning": "【书面·阅读】涟漪；波纹（复数）",
     "Example": "A gentle breeze sent tiny ripples across the surface of the pond.",
     "ExampleTranslator": "微风在池塘表面吹起细小的涟漪。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.41
   },
@@ -1068,10 +1052,10 @@
     "Meaning": "【书面·阅读】壁炉；炉边；家庭",
     "Example": "They sat around the hearth telling stories on winter evenings.",
     "ExampleTranslator": "冬天的晚上他们围坐在壁炉旁讲故事。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.1
   },
@@ -1081,10 +1065,10 @@
     "Meaning": "折叠的；可折叠的（现在分词/形容词）",
     "Example": "Marilla put the clean tablecloth on the folding table.",
     "ExampleTranslator": "玛丽拉把干净的桌布铺在折叠桌上。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "cooked",
@@ -1092,10 +1076,10 @@
     "Meaning": "烹饪的；煮熟的",
     "Example": "The smell of freshly cooked bread filled the whole kitchen.",
     "ExampleTranslator": "刚烤好的面包香味充满了整个厨房。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "organized",
@@ -1103,10 +1087,10 @@
     "Meaning": "有组织的；有条理的",
     "Example": "Marilla liked everything to be organized and in its proper place.",
     "ExampleTranslator": "玛丽拉喜欢一切都井井有条、各就各位。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "flames",
@@ -1114,10 +1098,10 @@
     "Meaning": "火焰（复数）",
     "Example": "The flames danced cheerfully in the hearth on Christmas Eve.",
     "ExampleTranslator": "圣诞前夜壁炉里的火焰欢快地跳动着。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "joyous",
@@ -1125,10 +1109,10 @@
     "Meaning": "【书面·阅读】快乐的；令人高兴的",
     "Example": "The joyous sound of laughter filled Green Gables that evening.",
     "ExampleTranslator": "那天晚上绿山墙充满了欢快的笑声。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.33
   },
@@ -1138,10 +1122,10 @@
     "Meaning": "夏天（复数）",
     "Example": "Anne said the summers at Green Gables were the happiest times of her life.",
     "ExampleTranslator": "安妮说在绿山墙的夏天是她一生中最快乐的时光。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "castles",
@@ -1149,10 +1133,10 @@
     "Meaning": "城堡（复数）",
     "Example": "Anne built wonderful castles in the air while lying in the hayloft.",
     "ExampleTranslator": "安妮躺在干草棚里建造了美好的空中楼阁。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "shaping",
@@ -1160,10 +1144,10 @@
     "Meaning": "塑造；形成（现在分词）",
     "Example": "Anne felt her character was still in the process of shaping.",
     "ExampleTranslator": "安妮觉得自己的人格还在塑造的过程中。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "adventures",
@@ -1171,10 +1155,10 @@
     "Meaning": "冒险；奇遇（复数）",
     "Example": "Anne was always ready for new adventures with Diana.",
     "ExampleTranslator": "安妮总是准备好和戴安娜一起展开新的冒险。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "wee",
@@ -1182,10 +1166,10 @@
     "Meaning": "【书面·阅读】极小的；很少的（苏格兰/爱尔兰英语常用）",
     "Example": "Anne said she felt like a wee bit of a heroine after the rescue.",
     "ExampleTranslator": "安妮说自己在被救后感觉自己像个小小的女英雄。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.87
   },
@@ -1194,11 +1178,11 @@
     "Phonetic": "英 [leɪnz]，美 [leɪnz]",
     "Meaning": "小巷；小路（复数）",
     "Example": "The white lanes of Avonlea were lined with blooming apple trees in spring.",
-    "ExampleTranslator": "艾文利春天的白色小路两旁开满了苹果花。",
-    "AIHelp": "",
+    "ExampleTranslator": "阿冯利春天的白色小路两旁开满了苹果花。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "cuts",
@@ -1206,10 +1190,10 @@
     "Meaning": "切口；伤口；削减（复数）",
     "Example": "Anne had several small cuts on her hands from picking berries in the woods.",
     "ExampleTranslator": "安妮在树林里采浆果时手上被划了好几道小伤口。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "verbs",
@@ -1217,10 +1201,10 @@
     "Meaning": "【书面·阅读】动词（复数）",
     "Example": "Miss Stacy taught the class how to conjugate irregular verbs that week.",
     "ExampleTranslator": "斯泰西小姐那周教全班如何变化不规则动词。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.72
   },
@@ -1230,10 +1214,10 @@
     "Meaning": "【书面·阅读】活力；生命力；生气",
     "Example": "Anne's boundless vitality made even the dullest lessons exciting.",
     "ExampleTranslator": "安妮无穷的活力让最枯燥的课程也变得有趣。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.41
   },
@@ -1243,10 +1227,10 @@
     "Meaning": "【书面·阅读】用力拉；拖；较劲",
     "Example": "Anne gave a tug at Gilbert's sleeve to get his attention.",
     "ExampleTranslator": "安妮用力拉了拉吉尔伯特的袖子想引起他的注意。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.5
   },
@@ -1256,10 +1240,10 @@
     "Meaning": "地区；行政区；学区",
     "Example": "The new teacher was coming to teach in our school district.",
     "ExampleTranslator": "新老师要来我们学区任教。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "textbooks",
@@ -1267,10 +1251,10 @@
     "Meaning": "【书面·阅读】教科书（复数）",
     "Example": "Anne arranged her textbooks neatly on the shelf in the east gable.",
     "ExampleTranslator": "安妮把教科书整齐地摆放在东山墙的架子上。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.77
   },
@@ -1280,10 +1264,10 @@
     "Meaning": "【书面·阅读】阁楼；顶楼",
     "Example": "Anne loved to read books in the quiet attic on rainy afternoons.",
     "ExampleTranslator": "安妮喜欢在下雨的下午躲在安静的阁楼里读书。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.63
   },
@@ -1293,10 +1277,10 @@
     "Meaning": "【书面·阅读】钻研；专心阅读（pore的过去式/过去分词）",
     "Example": "Anne pored over her history book until late at night.",
     "ExampleTranslator": "安妮专心研读历史书直到深夜。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.5
   },
@@ -1306,10 +1290,10 @@
     "Meaning": "【书面·阅读】耀眼的；令人眼花缭乱的",
     "Example": "The dazzling sunlight on the snow almost blinded Anne.",
     "ExampleTranslator": "雪地上耀眼的阳光几乎让安妮睁不开眼。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.39
   },
@@ -1319,10 +1303,10 @@
     "Meaning": "电的；令人兴奋的；震撼的",
     "Example": "An electric thrill ran through Anne when she heard she passed the exam.",
     "ExampleTranslator": "听到自己通过考试的消息时，一阵兴奋的电流传遍安妮全身。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "spells",
@@ -1330,10 +1314,10 @@
     "Meaning": "拼写；咒语；一阵（复数）",
     "Example": "Anne was good at spelling and won the Friday afternoon spelling match.",
     "ExampleTranslator": "安妮拼写很好，在周五下午的拼字比赛中获胜。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "avoid",
@@ -1341,10 +1325,10 @@
     "Meaning": "避免；避开",
     "Example": "Anne tried to avoid Gilbert Blythe after the 'Carrots' incident.",
     "ExampleTranslator": "在“胡萝卜”事件后，安妮尽量避开吉尔伯特·布莱斯。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "slightest",
@@ -1352,10 +1336,10 @@
     "Meaning": "最轻微的；最微小的（slight的最高级）",
     "Example": "Anne didn't have the slightest doubt that she would pass the exam.",
     "ExampleTranslator": "安妮对于自己能通过考试没有丝毫怀疑。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "defy",
@@ -1363,10 +1347,10 @@
     "Meaning": "【书面·阅读】违抗；挑战；使不可能",
     "Example": "Anne's imagination seemed to defy all ordinary rules.",
     "ExampleTranslator": "安妮的想象力似乎违抗了一切常规。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.42
   },
@@ -1376,10 +1360,10 @@
     "Meaning": "批评；评论",
     "Example": "Anne could not bear the slightest criticism of her beloved stories.",
     "ExampleTranslator": "安妮无法忍受别人对她心爱的故事有丝毫批评。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "accompanied",
@@ -1387,10 +1371,10 @@
     "Meaning": "陪伴；伴随（accompany的过去式/过去分词）",
     "Example": "Diana accompanied Anne on her walk through the Haunted Wood.",
     "ExampleTranslator": "戴安娜陪安妮穿过闹鬼的树林散步。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "reliable",
@@ -1398,10 +1382,10 @@
     "Meaning": "可靠的；可信赖的",
     "Example": "Matthew was the most reliable person Anne had ever known.",
     "ExampleTranslator": "马修是安妮认识的最可靠的人。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "mistaken",
@@ -1409,10 +1393,10 @@
     "Meaning": "【书面·阅读】错误的；误解的",
     "Example": "Anne was mistaken in thinking Gilbert hated her.",
     "ExampleTranslator": "安妮误以为吉尔伯特讨厌她。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.98
   },
@@ -1422,10 +1406,10 @@
     "Meaning": "【书面·阅读】计算；解密码；做算术（现在分词）",
     "Example": "Anne found ciphering problems very difficult that term.",
     "ExampleTranslator": "那学期安妮觉得算术题非常难。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.12
   },
@@ -1435,10 +1419,10 @@
     "Meaning": "部分的；偏爱的；偏袒的",
     "Example": "Marilla was secretly partial to Anne's dramatic ways.",
     "ExampleTranslator": "玛丽拉暗地里偏爱安妮那戏剧化的作风。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "outdoors",
@@ -1446,10 +1430,10 @@
     "Meaning": "户外；野外",
     "Example": "Anne preferred studying outdoors under the apple blossoms.",
     "ExampleTranslator": "安妮更喜欢在苹果花下户外学习。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "objections",
@@ -1457,10 +1441,10 @@
     "Meaning": "【书面·阅读】反对；异议（复数）",
     "Example": "Marilla had no objections to Anne attending the concert.",
     "ExampleTranslator": "玛丽拉对安妮参加音乐会没有异议。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.77
   },
@@ -1470,10 +1454,10 @@
     "Meaning": "【书面·阅读】欢庆；高兴（现在分词）",
     "Example": "There was great rejoicing in Green Gables when Anne passed her exams.",
     "ExampleTranslator": "安妮通过考试时，绿山墙一片欢庆。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.46
   },
@@ -1483,10 +1467,10 @@
     "Meaning": "【书面·阅读】牧师；传道者",
     "Example": "The new preacher delivered a very long sermon on Sunday.",
     "ExampleTranslator": "新来的牧师星期天讲了一场很长的布道。",
-    "AIHelp": "",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.69
   },
@@ -1494,8 +1478,8 @@
     "Word": "involve",
     "Phonetic": "英 [ɪnˈvɒlv]，美 [ɪnˈvɑːlv]",
     "Meaning": "v. 包含；使参与，牵涉；围绕，缠绕；使陷入（困境）",
-    "Example": "The project will involve a lot of hard work and dedication from everyone on the team.",
-    "ExampleTranslator": "这个项目需要团队中的每个人付出大量的辛勤工作和奉献。",
+    "Example": "Getting up the concert involved a great deal of planning, and Anne was in it from beginning to end.",
+    "ExampleTranslator": "办一场音乐会要费许多筹划，安妮从头到尾都掺在里头。",
     "Audio": "",
     "ExampleAudio": "",
     "AIHelp": ""
@@ -1517,20 +1501,20 @@
     "Phonetic": "英 [klɪə(r)]，美 [klɪr]",
     "Meaning": "adj. 清晰的；清楚的；晴朗的；无罪的；v. 清除；清理；使清楚；使干净；adv. 清晰地；清楚地",
     "Example": "After the rain, the sky became clearer and we could see the mountains in the distance.",
-    "ExampleTranslator": "雨后，天空变得更晴朗了，我们能看到远处的山脉。（clearer为clear的比较级）",
+    "ExampleTranslator": "雨后，天空变得更晴朗了，我们能看到远处的山脉。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：clearer为clear的比较级。</p>"
   },
   {
     "Word": "mingle",
     "Phonetic": "英 [ˈmɪŋɡl]，美 [ˈmɪŋɡl]",
     "Meaning": "【书面·阅读】v. 混合；交往；混杂；相交往",
     "Example": "The sounds of laughter and music mingling filled the room with joy.",
-    "ExampleTranslator": "欢声笑语和音乐声交织在一起，让房间里充满了欢乐。（mingling为mingle的现在分词）",
+    "ExampleTranslator": "欢声笑语和音乐声交织在一起，让房间里充满了欢乐。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
+    "AIHelp": "<p>词形说明：mingling为mingle的现在分词。</p>",
     "Register": "literary-reading",
     "Zipf": 3.21
   },
@@ -1551,27 +1535,27 @@
     "Phonetic": "英 [pəˈfɔːm]，美 [pərˈfɔːrm]",
     "Meaning": "v. 执行；履行；表演；表现",
     "Example": "She performed a beautiful piano piece at the concert last night.",
-    "ExampleTranslator": "她昨晚在音乐会上演奏了一首优美的钢琴曲。（performed为perform的过去式和过去分词）",
+    "ExampleTranslator": "她昨晚在音乐会上演奏了一首优美的钢琴曲。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：performed为perform的过去式和过去分词。</p>"
   },
   {
     "Word": "check",
     "Phonetic": "英 [tʃek]，美 [tʃek]",
     "Meaning": "v. 检查；核对；制止；抑制；n. 检查；核对；支票；账单",
     "Example": "I checked my bag carefully to make sure I hadn't left anything important behind.",
-    "ExampleTranslator": "我仔细检查了我的包，确保没有落下任何重要的东西。（checked为check的过去式和过去分词）",
+    "ExampleTranslator": "我仔细检查了我的包，确保没有落下任何重要的东西。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：checked为check的过去式和过去分词。</p>"
   },
   {
     "Word": "abruptly",
     "Phonetic": "英 [əˈbrʌptli]，美 [əˈbrʌptli]",
     "Meaning": "【书面·阅读】adv. 突然地；意外地；唐突地",
-    "Example": "The meeting ended abruptly when the fire alarm went off.",
-    "ExampleTranslator": "火警响起时，会议突然结束了。",
+    "Example": "Marilla’s talk stopped abruptly when Mrs. Lynde came in at the gate.",
+    "ExampleTranslator": "林德太太一进院门，玛丽拉的话就戛然而止。",
     "Audio": "",
     "ExampleAudio": "",
     "AIHelp": "",
@@ -1595,10 +1579,10 @@
     "Phonetic": "英 [blaɪt]，美 [blaɪt]",
     "Meaning": "【书面·阅读】n. 枯萎病；破坏因素；v. 使枯萎；破坏；损害",
     "Example": "The potato crop was blighted by a severe disease, leading to a poor harvest.",
-    "ExampleTranslator": "马铃薯作物因严重的病害而枯萎，导致收成不佳。（blighted为blight的过去式和过去分词）",
+    "ExampleTranslator": "马铃薯作物因严重的病害而枯萎，导致收成不佳。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
+    "AIHelp": "<p>词形说明：blighted为blight的过去式和过去分词。</p>",
     "Register": "literary-reading",
     "Zipf": 3.24
   },
@@ -1619,47 +1603,47 @@
     "Phonetic": "英 [ˈnəʊbl]，美 [ˈnoʊbl]",
     "Meaning": "adj. 高尚的；贵族的；宏伟的；n. 贵族",
     "Example": "She had a nobler purpose in mind than just making money.",
-    "ExampleTranslator": "她心中有一个比赚钱更高尚的目标。（nobler为noble的比较级）",
+    "ExampleTranslator": "她心中有一个比赚钱更高尚的目标。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：nobler为noble的比较级。</p>"
   },
   {
     "Word": "habit",
     "Phonetic": "英 [ˈhæbɪt]，美 [ˈhæbɪt]",
     "Meaning": "n. 习惯；习性；嗜好",
     "Example": "Reading for half an hour every morning is a good habit that enriches your knowledge.",
-    "ExampleTranslator": "每天早上阅读半小时是一个能丰富你知识的好习惯。（habits为habit的复数形式）",
+    "ExampleTranslator": "每天早上阅读半小时是一个能丰富你知识的好习惯。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：habits为habit的复数形式。</p>"
   },
   {
     "Word": "acquire",
     "Phonetic": "英 [əˈkwaɪə(r)]，美 [əˈkwaɪər]",
     "Meaning": "v. 获得；取得；学到；捕获",
     "Example": "She acquired a good command of English through years of hard study.",
-    "ExampleTranslator": "她通过多年的刻苦学习掌握了良好的英语。（acquired为acquire的过去式和过去分词）",
+    "ExampleTranslator": "她通过多年的刻苦学习掌握了良好的英语。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：acquired为acquire的过去式和过去分词。</p>"
   },
   {
     "Word": "character",
     "Phonetic": "英 [ˈkærəktə(r)]，美 [ˈkærəktər]",
     "Meaning": "n. 性格；品质；特征；角色；字符",
     "Example": "The novel has a cast of interesting characters that readers love.",
-    "ExampleTranslator": "这本小说有一群读者喜爱的有趣角色。（characters为character的复数形式）",
+    "ExampleTranslator": "这本小说有一群读者喜爱的有趣角色。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：characters为character的复数形式。</p>"
   },
   {
     "Word": "foundation",
     "Phonetic": "英 [faʊnˈdeɪʃn]，美 [faʊnˈdeɪʃn]",
     "Meaning": "n. 基础；地基；基金会；创立",
-    "Example": "A good education is the foundation of a successful career.",
-    "ExampleTranslator": "良好的教育是成功职业生涯的基础。",
+    "Example": "Green Gables and the people in it were the foundation of Anne’s happiness.",
+    "ExampleTranslator": "绿山墙和住在里头的人，是安妮一生快活的根基。",
     "Audio": "",
     "ExampleAudio": "",
     "AIHelp": ""
@@ -1717,17 +1701,17 @@
     "Phonetic": "英 [weɪst]，美 [weɪst]",
     "Meaning": "v. 浪费；滥用；消耗；n. 浪费；废物；荒地；adj. 废弃的；荒芜的",
     "Example": "He was wasting his time on unimportant things instead of focusing on his studies.",
-    "ExampleTranslator": "他把时间浪费在无关紧要的事情上，而不是专注于学习。（wasting为waste的现在分词）",
+    "ExampleTranslator": "他把时间浪费在无关紧要的事情上，而不是专注于学习。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：wasting为waste的现在分词。</p>"
   },
   {
     "Word": "secondly",
     "Phonetic": "英 [ˈsekəndli]，美 [ˈsekəndli]",
     "Meaning": "【书面·阅读】adv. 其次；第二",
-    "Example": "Firstly, we need to plan the project; secondly, we need to allocate the resources properly.",
-    "ExampleTranslator": "首先，我们需要规划这个项目；其次，我们需要合理分配资源。",
+    "Example": "Firstly, Anne must finish her sewing; secondly, she might play in the orchard.",
+    "ExampleTranslator": "第一，安妮得先把针线做完；第二，她才可以到果园去玩。",
     "Audio": "",
     "ExampleAudio": "",
     "AIHelp": "",
@@ -1739,10 +1723,10 @@
     "Phonetic": "英 [dɪˈsiːv]，美 [dɪˈsiːv]",
     "Meaning": "【书面·阅读】v. 欺骗；行骗；误导",
     "Example": "He tried to deceive his parents about where he had been that night.",
-    "ExampleTranslator": "他试图向父母隐瞒那晚他去了哪里。（deceiving为deceive的现在分词）",
+    "ExampleTranslator": "他试图向父母隐瞒那晚他去了哪里。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
+    "AIHelp": "<p>词形说明：deceiving为deceive的现在分词。</p>",
     "Register": "literary-reading",
     "Zipf": 3.38
   },
@@ -1760,31 +1744,31 @@
     "Word": "mention",
     "Phonetic": "英 [ˈmenʃn]，美 [ˈmenʃn]",
     "Meaning": "v. 提及；谈到；提名表扬；n. 提及；说起",
-    "Example": "She mentioned her new job to her friends during the coffee break.",
-    "ExampleTranslator": "她在咖啡休息时间向朋友们提起了她的新工作。（mentioned为mention的过去式和过去分词）",
+    "Example": "Marilla took care not to mention the jam before Matthew, who was fond of it.",
+    "ExampleTranslator": "玛丽拉在爱吃果酱的马修面前，小心不提那罐果酱。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：mentioned为mention的过去式和过去分词。</p>"
   },
   {
     "Word": "novel",
     "Phonetic": "英 [ˈnɒvl]，美 [ˈnɑːvl]",
     "Meaning": "n. 小说；adj. 新奇的；异常的",
     "Example": "She spent the weekend reading a fascinating novel by her favorite author.",
-    "ExampleTranslator": "她周末读了一本她最喜欢的作家写的精彩小说。（novels为novel的复数形式）",
+    "ExampleTranslator": "她周末读了一本她最喜欢的作家写的精彩小说。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：novels为novel的复数形式。</p>"
   },
   {
     "Word": "weekday",
     "Phonetic": "英 [ˈwiːkdeɪ]，美 [ˈwiːkdeɪ]",
     "Meaning": "【书面·阅读】n. 工作日；平日（指周一至周五）",
     "Example": "I usually get up at 7 o'clock on weekdays to go to work.",
-    "ExampleTranslator": "我通常在工作日早上7点起床去上班。（weekdays为weekday的复数形式）",
+    "ExampleTranslator": "我通常在工作日早上7点起床去上班。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
+    "AIHelp": "<p>词形说明：weekdays为weekday的复数形式。</p>",
     "Register": "literary-reading",
     "Zipf": 3.31
   },
@@ -1793,10 +1777,10 @@
     "Phonetic": "英 [ˈkwɔːtə(r)]，美 [ˈkwɔːrtər]",
     "Meaning": "n. 四分之一；一刻钟；季度；地区；住宿；v. 四等分；供…住宿",
     "Example": "The city has many different quarters, each with its own unique culture and style.",
-    "ExampleTranslator": "这座城市有许多不同的区域，每个区域都有自己独特的文化和风格。（quarters为quarter的复数形式）",
+    "ExampleTranslator": "这座城市有许多不同的区域，每个区域都有自己独特的文化和风格。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：quarters为quarter的复数形式。</p>"
   },
   {
     "Word": "creepy",
@@ -1813,10 +1797,10 @@
     "Phonetic": "英 [veɪn]，美 [veɪn]",
     "Meaning": "【书面·阅读】n. 血管；静脉；纹理；叶脉；情绪；v. 使有脉络；像脉络般分布于",
     "Example": "The doctor could see the blue veins on her arm clearly.",
-    "ExampleTranslator": "医生能清楚地看到她手臂上的蓝色静脉。（veins为vein的复数形式）",
+    "ExampleTranslator": "医生能清楚地看到她手臂上的蓝色静脉。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
+    "AIHelp": "<p>词形说明：veins为vein的复数形式。</p>",
     "Register": "literary-reading",
     "Zipf": 3.77
   },
@@ -1824,8 +1808,8 @@
     "Word": "organize",
     "Phonetic": "英 [ˈɔːɡənaɪz]，美 [ˈɔːrɡənaɪz]",
     "Meaning": "【书面·阅读】v. 组织；整理；安排；组建",
-    "Example": "We need to organize a meeting to discuss the new project plan.",
-    "ExampleTranslator": "我们需要组织一次会议来讨论新的项目计划。（organize为organise的美式拼写）",
+    "Example": "Miss Stacy organized a class of older pupils to study for the Queen’s examination.",
+    "ExampleTranslator": "斯泰西老师组织了一个班，挑大些的学生去考王后学院。",
     "Audio": "",
     "ExampleAudio": "",
     "AIHelp": "",
@@ -1837,40 +1821,40 @@
     "Phonetic": "英 [ədˈvɑːns]，美 [ədˈvæns]",
     "Meaning": "v. 前进；推进；提前；预付；n. 前进；进展；预付款；adj. 预先的；先行的",
     "Example": "Technology has advanced rapidly in the past decade, changing our lives greatly.",
-    "ExampleTranslator": "过去十年里技术发展迅速，极大地改变了我们的生活。（advanced为advance的过去式和过去分词）",
+    "ExampleTranslator": "过去十年里技术发展迅速，极大地改变了我们的生活。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：advanced为advance的过去式和过去分词。</p>"
   },
   {
     "Word": "student",
     "Phonetic": "英 [ˈstjuːdnt]，美 [ˈstuːdnt]",
     "Meaning": "n. 学生；学者；研究生",
     "Example": "The students in the class are all very eager to learn new things.",
-    "ExampleTranslator": "班里的学生都非常渴望学习新东西。（students为student的复数形式）",
+    "ExampleTranslator": "班里的学生都非常渴望学习新东西。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：students为student的复数形式。</p>"
   },
   {
     "Word": "intend",
     "Phonetic": "英 [ɪnˈtend]，美 [ɪnˈtend]",
     "Meaning": "v. 打算；想要；意指；计划",
     "Example": "She intends to travel around the world after she graduates from university.",
-    "ExampleTranslator": "她打算大学毕业后环游世界。（intends为intend的第三人称单数形式）",
+    "ExampleTranslator": "她打算大学毕业后环游世界。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：intends为intend的第三人称单数形式。</p>"
   },
   {
     "Word": "straighten",
     "Phonetic": "英 [ˈstreɪtn]，美 [ˈstreɪtn]",
     "Meaning": "【书面·阅读】v. 整理；拉直；纠正；使挺直",
-    "Example": "He straightened his tie before going into the important meeting.",
-    "ExampleTranslator": "他在进入重要会议前整理了一下领带。（straightened为straighten的过去式和过去分词）",
+    "Example": "Anne stopped to straighten Diana’s hair before they went in to the party.",
+    "ExampleTranslator": "进场之前，安妮停下来替戴安娜把头发理好。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
+    "AIHelp": "<p>词形说明：straightened为straighten的过去式和过去分词。</p>",
     "Register": "literary-reading",
     "Zipf": 3.27
   },
@@ -1889,10 +1873,10 @@
     "Phonetic": "英 [fɪt]，美 [fɪt]",
     "Meaning": "v. 适合；安装；合身；符合；adj. 健康的；合适的；恰当的；n. 合身；突发；适合",
     "Example": "The dress fitted her perfectly, making her look very elegant.",
-    "ExampleTranslator": "这条裙子非常合身，让她看起来很优雅。（fitted为fit的过去式和过去分词，英式拼写）",
+    "ExampleTranslator": "这条裙子非常合身，让她看起来很优雅。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：fitted为fit的过去式和过去分词，英式拼写。</p>"
   },
   {
     "Word": "diligent",
@@ -1911,10 +1895,10 @@
     "Phonetic": "英 [wɜːld]，美 [wɜːrld]",
     "Meaning": "n. 世界；领域；人世间；尘世",
     "Example": "There are many different cultures and languages in the worlds we live in.",
-    "ExampleTranslator": "在我们生活的这个世界上有许多不同的文化和语言。（worlds为world的复数形式）",
+    "ExampleTranslator": "在我们生活的这个世界上有许多不同的文化和语言。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": ""
+    "AIHelp": "<p>词形说明：worlds为world的复数形式。</p>"
   },
   {
     "Word": "ground",
@@ -1924,8 +1908,8 @@
     "ExampleTranslator": "这个调皮的男孩因为向父母撒谎，被禁足了一个星期。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "pursue",
@@ -1935,8 +1919,8 @@
     "ExampleTranslator": "大学毕业后，她决定追求成为一名作家的梦想。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "profession",
@@ -1946,8 +1930,8 @@
     "ExampleTranslator": "教学是一份需要极大耐心和对学生充满爱的职业。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "calamity",
@@ -1957,8 +1941,8 @@
     "ExampleTranslator": "这场地震是一场可怕的灾难，导致数千人流离失所。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.22
   },
@@ -1970,8 +1954,8 @@
     "ExampleTranslator": "这两位朋友分离多年，但仍然保持着联系。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "refrain",
@@ -1981,21 +1965,21 @@
     "ExampleTranslator": "请避免在图书馆大声交谈，以免打扰他人。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.63
   },
   {
     "Word": "page",
     "Phonetic": "英 [peɪdʒ]，美 [peɪdʒ]",
-    "Meaning": "n. 页；面；页码；（计算机的）页面（page的复数形式）；v. 翻页；浏览",
+    "Meaning": "n. 页；页码 v. 翻页",
     "Example": "I spent the whole afternoon reading the first fifty pages of this novel.",
     "ExampleTranslator": "我花了整个下午读完了这本小说的前五十页。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "teacher",
@@ -2005,8 +1989,8 @@
     "ExampleTranslator": "这所学校的所有老师都致力于帮助学生成长和学习。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "height",
@@ -2016,8 +2000,8 @@
     "ExampleTranslator": "这座山的高度约为海拔3000米。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "ambition",
@@ -2027,8 +2011,8 @@
     "ExampleTranslator": "她的志向是成为一名著名的科学家，为人类社会做出贡献。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.91
   },
@@ -2036,12 +2020,12 @@
     "Word": "salary",
     "Phonetic": "英 [ˈsæləri]，美 [ˈsæləri]",
     "Meaning": "n. 薪水；薪金；薪资；v. 给…加薪；给…发薪水",
-    "Example": "He was offered a high salary when he joined the new company last month.",
-    "ExampleTranslator": "他上个月加入新公司时，得到了一份高薪。",
+    "Example": "Phillips taught for a small salary and thought himself badly used.",
+    "ExampleTranslator": "菲利普斯先生拿着微薄的薪水教书，还觉得自己大大吃亏。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "egg",
@@ -2051,19 +2035,19 @@
     "ExampleTranslator": "她每天早上早餐喜欢吃一个鸡蛋，喝一杯牛奶。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "crank",
     "Phonetic": "英 [kræŋk]，美 [kræŋk]",
     "Meaning": "【书面·阅读】n. 曲柄；曲轴；怪人；脾气坏的人；v. 用曲柄转动；使弯曲；发脾气；adj. 古怪的；怪异的；暴躁的",
-    "Example": "He had to use a crank to start the old engine of the car.",
-    "ExampleTranslator": "他不得不使用曲柄来启动这辆汽车的旧发动机。",
+    "Example": "Matthew turned the churn crank with a steady patience, and the butter came.",
+    "ExampleTranslator": "马修一下一下稳稳地摇着搅乳器的柄，黄油便出来了。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.61
   },
@@ -2075,8 +2059,8 @@
     "ExampleTranslator": "不要对你的小妹妹刻薄，相反你应该照顾她。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "skimming",
@@ -2086,8 +2070,8 @@
     "ExampleTranslator": "从牛奶中撇取奶油是制作黄油的常见步骤。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.01
   },
@@ -2095,12 +2079,12 @@
     "Word": "hustle",
     "Phonetic": "英 [ˈhʌsl]，美 [ˈhʌsl]",
     "Meaning": "【书面·阅读】v. 推搡；猛推；催促；赶紧；拼命干；n. 忙碌；奔忙；挤；推",
-    "Example": "She had to hustle to finish all her work before the deadline.",
-    "ExampleTranslator": "她必须抓紧时间在截止日期前完成所有工作。",
+    "Example": "Susan ran about hustling in the kitchen and declared the house had gone to wreck since breakfast.",
+    "ExampleTranslator": "苏珊在厨房里忙得团团转，说从早饭到现在屋里已经乱成一团。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.7
   },
@@ -2112,8 +2096,8 @@
     "ExampleTranslator": "由于上面有胶水，标签粘在了盒子上。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "flap",
@@ -2123,8 +2107,8 @@
     "ExampleTranslator": "这只鸟拍打翅膀，飞向了天空。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.49
   },
@@ -2136,8 +2120,8 @@
     "ExampleTranslator": "读书是提升你智力水平的好方法。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "parliament",
@@ -2147,8 +2131,8 @@
     "ExampleTranslator": "经过长时间的辩论，这项新法律由议会通过了。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "succeed",
@@ -2158,8 +2142,8 @@
     "ExampleTranslator": "如果你努力工作并坚持下去，你会成功实现你的目标。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "rascal",
@@ -2169,8 +2153,8 @@
     "ExampleTranslator": "那些小淘气鬼在课堂上捉弄了他们的老师。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.07
   },
@@ -2178,12 +2162,12 @@
     "Word": "previously",
     "Phonetic": "英 [ˈpriːviəsli]，美 [ˈpriːviəsli]",
     "Meaning": "adv. 以前；先前；事先",
-    "Example": "I had met him previously at a conference held in Beijing last year.",
-    "ExampleTranslator": "我先前在去年于北京举行的一次会议上见过他。",
+    "Example": "Anne had never previously seen such an autumn, and said so every day of it.",
+    "ExampleTranslator": "安妮从没见过这样的秋天，整整一季逢人便说。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "side",
@@ -2193,8 +2177,8 @@
     "ExampleTranslator": "在他们之间的争论中，他站在了他朋友这边。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "steel",
@@ -2204,8 +2188,8 @@
     "ExampleTranslator": "这座桥由优质钢材建成，能够承受重载。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "superiority",
@@ -2215,8 +2199,8 @@
     "ExampleTranslator": "这支队伍的技术优势帮助他们轻松赢得了冠军。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.59
   },
@@ -2228,8 +2212,8 @@
     "ExampleTranslator": "每四年，来自不同国家的许多运动员都会参加奥运会的角逐。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "forgiveness",
@@ -2239,8 +2223,8 @@
     "ExampleTranslator": "请求原谅是修复受损关系的第一步。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.87
   },
@@ -2252,8 +2236,8 @@
     "ExampleTranslator": "他和朋友们打趣昨天发生的那件有趣的事。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.06
   },
@@ -2265,8 +2249,8 @@
     "ExampleTranslator": "解填字游戏是锻炼大脑的好方法。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.96
   },
@@ -2278,8 +2262,8 @@
     "ExampleTranslator": "这个任性的孩子拒绝听从父母的劝告，我行我素。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.09
   },
@@ -2291,8 +2275,8 @@
     "ExampleTranslator": "她珍爱着那本包含童年回忆的旧相册。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.52
   },
@@ -2304,8 +2288,8 @@
     "ExampleTranslator": "这片森林养育着大量的野生动植物。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.93
   },
@@ -2317,8 +2301,8 @@
     "ExampleTranslator": "音乐可以表达从喜悦到悲伤的各种情感。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "witness",
@@ -2328,8 +2312,8 @@
     "ExampleTranslator": "今天早上，许多人目睹了海上美丽的日出。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "flicker",
@@ -2339,8 +2323,8 @@
     "ExampleTranslator": "烛光在风中摇曳，在墙上投下影子。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.63
   },
@@ -2352,8 +2336,8 @@
     "ExampleTranslator": "这座山被雾笼罩着，很难看到山顶。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.17
   },
@@ -2365,8 +2349,8 @@
     "ExampleTranslator": "他似乎对别人的问题漠不关心，只在乎自己。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.44
   },
@@ -2378,19 +2362,19 @@
     "ExampleTranslator": "她试图安慰因失败而难过的朋友。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   },
   {
     "Word": "continually",
     "Phonetic": "英 [kənˈtɪnjuəli]，美 [kənˈtɪnjuəli]",
     "Meaning": "【书面·阅读】adv. 不断地；频繁地；持续地",
-    "Example": "The phone rang continually, making it impossible for her to concentrate on her work.",
-    "ExampleTranslator": "电话不停地响，让她无法集中精力工作。",
+    "Example": "The wind among the firs sounded continually outside the east gable window.",
+    "ExampleTranslator": "东边山墙窗外，冷杉林里的风声一刻不停地响。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
     "imgExample": "",
+    "AIHelp": "",
     "Register": "literary-reading",
     "Zipf": 3.91
   },
@@ -2402,7 +2386,7 @@
     "ExampleTranslator": "你必须先完成作业，否则不能出去玩。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": ""
   }
 ]

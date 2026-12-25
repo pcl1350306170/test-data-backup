@@ -5,32 +5,32 @@
     "Meaning": "v. 奋斗，挣扎；艰难地做",
     "Example": "The company is struggling to adapt to the new market demands.",
     "ExampleTranslator": "这家公司正在艰难地适应新的市场需求。",
-    "AIHelp": "词根联想：strugg-（挣扎）+ -le（动词后缀）→ 挣扎着做。谐音：“死抓钩”→ 死死抓住钩子往上爬 → 挣扎/奋斗。造句：In the early stages of his career, he <strong>struggled</strong> with self-doubt. (职场场景)",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "词根联想：strugg-（挣扎）+ -le（动词后缀）→ 挣扎着做。谐音：“死抓钩”→ 死死抓住钩子往上爬 → 挣扎/奋斗。造句：In the early stages of his career, he <strong>struggled</strong> with self-doubt. (职场场景)"
   },
   {
     "Word": "time",
     "Phonetic": "英 [taɪm]，美 [taɪm]",
     "Meaning": "n. 时间；时机；v. 计时",
-    "Example": "The timing of the product launch was crucial to its success.",
-    "ExampleTranslator": "产品发布的时机对其成功至关重要。",
-    "AIHelp": "词根联想：time（时间）+ -ing（名词化）→ 时机，时间安排。造句：Good <strong>timing</strong> is everything in stock trading. (职场/金融场景)",
+    "Example": "Marilla said it was not time for bed yet, and Anne went out to watch the sunset.",
+    "ExampleTranslator": "玛丽拉说还不到睡觉的时候，安妮便出去看晚霞了。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "词根联想：time（时间）+ -ing（名词化）→ 时机，时间安排。造句：Good <strong>timing</strong> is everything in stock trading. (职场/金融场景)"
   },
   {
     "Word": "faithful",
     "Phonetic": "英 [ˈfeɪθfl]，美 [ˈfeɪθfl]",
     "Meaning": "adj. 忠诚的，可靠的",
-    "Example": "She has been a faithful employee of the company for over twenty years.",
-    "ExampleTranslator": "她二十多年来一直是公司忠诚的员工。",
-    "AIHelp": "词根联想：faith（信念）+ -ful（充满…的）→ 充满信念的 → 忠诚的。近义词对比：loyal（忠诚的，强调情感），faithful（可靠的，强调行为）。",
+    "Example": "Diana has been a faithful friend.",
+    "ExampleTranslator": "戴安娜一直是个忠实的朋友。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "词根联想：faith（信念）+ -ful（充满…的）→ 充满信念的 → 忠诚的。近义词对比：loyal（忠诚的，强调情感），faithful（可靠的，强调行为）。"
   },
   {
     "Word": "dear",
@@ -38,10 +38,10 @@
     "Meaning": "adj. 亲爱的；昂贵的",
     "Example": "This piece of advice is dearer to me than any gift.",
     "ExampleTranslator": "这条建议对我而言比任何礼物都更珍贵。",
-    "AIHelp": "dear（亲爱的/昂贵的）→ dearer（比较级：更亲爱/更昂贵）。谐音：“地儿”→ 心尖上的地方 → 珍贵的人/物。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "dear（亲爱的/昂贵的）→ dearer（比较级：更亲爱/更昂贵）。谐音：“地儿”→ 心尖上的地方 → 珍贵的人/物。"
   },
   {
     "Word": "ray",
@@ -49,21 +49,21 @@
     "Meaning": "n. 光线；射线",
     "Example": "A ray of sunlight broke through the clouds.",
     "ExampleTranslator": "一束阳光穿透了云层。",
-    "AIHelp": "联想记忆：X-ray（X光），sunray（太阳光线）。造句：The UV <strong>ray</strong> can be harmful to the skin. (日常/健康场景)",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "联想记忆：X-ray（X光），sunray（太阳光线）。造句：The UV <strong>ray</strong> can be harmful to the skin. (日常/健康场景)"
   },
   {
     "Word": "sever",
     "Phonetic": "英 [ˈsevə(r)]，美 [ˈsevər]",
     "Meaning": "【书面·阅读】v. 切断，断绝",
-    "Example": "The company decided to sever ties with the unreliable supplier.",
-    "ExampleTranslator": "公司决定与那家不可靠的供应商断绝关系。",
-    "AIHelp": "词根联想：sever（分开，切断）。谐音：“塞我”→ 塞住我就断绝联系。近义词对比：cut（普通切断），sever（正式/彻底断绝）。",
+    "Example": "Anne declared that nothing would ever sever the tie between her and Diana.",
+    "ExampleTranslator": "安妮说，什么都斩不断她和戴安娜之间的情分。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "词根联想：sever（分开，切断）。谐音：“塞我”→ 塞住我就断绝联系。近义词对比：cut（普通切断），sever（正式/彻底断绝）。",
     "Register": "literary-reading",
     "Zipf": 3.15
   },
@@ -73,10 +73,10 @@
     "Meaning": "adj. 忠诚的，全心全意的",
     "Example": "She is devoted to her research work.",
     "ExampleTranslator": "她全心全意地投入研究工作。",
-    "AIHelp": "词根联想：de-（完全）+ vote（誓言）+ -ed → 完全立誓的 → 忠诚的。造句：A <strong>devoted</strong> team member is key to project success. (职场场景)",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "词根联想：de-（完全）+ vote（誓言）+ -ed → 完全立誓的 → 忠诚的。造句：A <strong>devoted</strong> team member is key to project success. (职场场景)"
   },
   {
     "Word": "wilt",
@@ -84,10 +84,10 @@
     "Meaning": "【书面·阅读】v. 枯萎；变得萎靡",
     "Example": "The flowers began to wilt without water.",
     "ExampleTranslator": "没有水，花开始枯萎了。",
-    "AIHelp": "联想记忆：wilt（枯萎）→ will not（没有活力了）。造句：Under pressure, some team members <strong>wilt</strong>, while others thrive. (职场心理场景)",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "联想记忆：wilt（枯萎）→ will not（没有活力了）。造句：Under pressure, some team members <strong>wilt</strong>, while others thrive. (职场心理场景)",
     "Register": "literary-reading",
     "Zipf": 3.22
   },
@@ -97,10 +97,10 @@
     "Meaning": "pron. （古英语）你",
     "Example": "\"Where art thou going?\" asked the old poet.",
     "ExampleTranslator": "\"你要去哪里？\"老诗人问道。",
-    "AIHelp": "古英语代词，现代用 you。常见于诗歌、古典文学。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "古英语代词，现代用 you。常见于诗歌、古典文学。"
   },
   {
     "Word": "wipe",
@@ -108,10 +108,10 @@
     "Meaning": "v. 擦，抹",
     "Example": "She was wiping her tears with a handkerchief.",
     "ExampleTranslator": "她正在用手帕擦眼泪。",
-    "AIHelp": "谐音：“外破”→ 外面破了擦一擦。场景：wipe the table（擦桌子），wipe data（擦除数据 - 技术场景）。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "谐音：“外破”→ 外面破了擦一擦。场景：wipe the table（擦桌子），wipe data（擦除数据 - 技术场景）。"
   },
   {
     "Word": "affect",
@@ -119,10 +119,10 @@
     "Meaning": "v. 影响；感动",
     "Example": "The news deeply affected everyone in the room.",
     "ExampleTranslator": "这条消息深深影响了房间里的每一个人。",
-    "AIHelp": "词根联想：af-（朝向）+ feet（做）→ 对…起作用 → 影响。对比：<strong>affect</strong> (v. 影响) vs. <strong>effect</strong> (n. 效果)。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "词根联想：af-（朝向）+ feet（做）→ 对…起作用 → 影响。对比：<strong>affect</strong> (v. 影响) vs. <strong>effect</strong> (n. 效果)。"
   },
   {
     "Word": "accent",
@@ -130,10 +130,10 @@
     "Meaning": "n. 口音；重音",
     "Example": "He spoke with a strong French accent.",
     "ExampleTranslator": "他说话带有浓重的法国口音。",
-    "AIHelp": "词根联想：ac-（加强）+ cent（唱）→ 强调唱出来的部分 → 口音/重音。谐音：“阿克森”→ 阿克的发音很特别 → 口音。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "词根联想：ac-（加强）+ cent（唱）→ 强调唱出来的部分 → 口音/重音。谐音：“阿克森”→ 阿克的发音很特别 → 口音。"
   },
   {
     "Word": "scissors",
@@ -141,10 +141,10 @@
     "Meaning": "【书面·阅读】n. 剪刀（通常用复数形式）",
     "Example": "Could you pass me the scissors to cut this paper?",
     "ExampleTranslator": "你能把剪刀递给我剪一下这张纸吗？",
-    "AIHelp": "总是以复数形式出现。谐音：“细这撕”→ 细细地这样撕开 → 剪刀。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "总是以复数形式出现。谐音：“细这撕”→ 细细地这样撕开 → 剪刀。",
     "Register": "literary-reading",
     "Zipf": 3.58
   },
@@ -154,21 +154,21 @@
     "Meaning": "v. 剪；夹住；n. 夹子",
     "Example": "She clipped the article from the newspaper.",
     "ExampleTranslator": "她从报纸上剪下了那篇文章。",
-    "AIHelp": "对比：clip（剪）vs. clipper（剪刀，剪具）。过去式/过去分词：clipped。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "对比：clip（剪）vs. clipper（剪刀，剪具）。过去式/过去分词：clipped。"
   },
   {
     "Word": "fare",
     "Phonetic": "英 [feə(r)]，美 [fer]",
     "Meaning": "【书面·阅读】n. 车费；伙食；v. 进展",
-    "Example": "How did you fare in your job interview yesterday?",
-    "ExampleTranslator": "你昨天的面试进展如何？",
-    "AIHelp": "一词多义：<strong>车费</strong>（n.），<strong>进展</strong>（v.）。谐音：“费儿”→ 车费。造句：The project is <strong>faring</strong> well. (职场场景)",
+    "Example": "The fare at Green Gables was plain and plentiful, and Matthew never complained of it.",
+    "ExampleTranslator": "绿山墙的吃食平常而丰盛，马修从不挑剔。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "一词多义：<strong>车费</strong>（n.），<strong>进展</strong>（v.）。谐音：“费儿”→ 车费。造句：The project is <strong>faring</strong> well. (职场场景)",
     "Register": "literary-reading",
     "Zipf": 3.94
   },
@@ -178,10 +178,10 @@
     "Meaning": "adj. 心爱的；n. 心爱的人",
     "Example": "This book was a gift from her beloved grandmother.",
     "ExampleTranslator": "这本书是她亲爱的祖母送的礼物。",
-    "AIHelp": "词根联想：be-（使成为）+ loved（被爱的）→ 使成为被爱的 → 心爱的。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "词根联想：be-（使成为）+ loved（被爱的）→ 使成为被爱的 → 心爱的。"
   },
   {
     "Word": "henceforth",
@@ -189,10 +189,10 @@
     "Meaning": "【书面·阅读】adv. 从今以后，今后",
     "Example": "Henceforth, all reports must be submitted by Friday.",
     "ExampleTranslator": "从今以后，所有报告必须在周五前提交。",
-    "AIHelp": "合成词：hence（从此）+ forth（向前）→ 从此向前 → 今后。正式用语，常见于公告、规章。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "合成词：hence（从此）+ forth（向前）→ 从此向前 → 今后。正式用语，常见于公告、规章。",
     "Register": "literary-reading",
     "Zipf": 3.08
   },
@@ -202,21 +202,21 @@
     "Meaning": "v. 安慰；n. 控制台",
     "Example": "He tried to console his friend after the loss.",
     "ExampleTranslator": "失利后，他试图安慰他的朋友。",
-    "AIHelp": "一词多义：<strong>安慰</strong>（v.），<strong>控制台</strong>（n. - 技术场景）。过去式/过去分词：consoled。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "一词多义：<strong>安慰</strong>（v.），<strong>控制台</strong>（n. - 技术场景）。过去式/过去分词：consoled。"
   },
   {
     "Word": "satisfy",
     "Phonetic": "英 [ˈsætɪsfaɪ]，美 [ˈsætɪsfaɪ]",
     "Meaning": "【书面·阅读】v. 使满意，满足",
-    "Example": "The final product satisfied all the client's requirements.",
-    "ExampleTranslator": "最终产品满足了客户的所有要求。",
-    "AIHelp": "词根联想：satis（足够）+ -fy（使…）→ 使足够 → 满足。现在分词：satisfying（adj. 令人满意的）。",
+    "Example": "I’d be satisfied with one, wouldn’t you?",
+    "ExampleTranslator": "有了一样我就心满意足了，你说是不是？",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "词根联想：satis（足够）+ -fy（使…）→ 使足够 → 满足。现在分词：satisfying（adj. 令人满意的）。",
     "Register": "literary-reading",
     "Zipf": 3.98
   },
@@ -226,10 +226,10 @@
     "Meaning": "n. 葬礼",
     "Example": "The whole community attended the old man's funeral.",
     "ExampleTranslator": "整个社区都参加了那位老人的葬礼。",
-    "AIHelp": "联想记忆：fun（玩笑，但此处无关）+ eral → 与“最终”有关。庄重场合用词。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "联想记忆：fun（玩笑，但此处无关）+ eral → 与“最终”有关。庄重场合用词。"
   },
   {
     "Word": "grief",
@@ -237,32 +237,32 @@
     "Meaning": "n. 悲伤，悲痛",
     "Example": "She felt overwhelming grief after her pet passed away.",
     "ExampleTranslator": "她的宠物去世后，她感到无比悲伤。",
-    "AIHelp": "谐音：“归夫”→ 丈夫归去 → 悲痛。对比：sadness（一般悲伤），grief（深重悲痛）。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "谐音：“归夫”→ 丈夫归去 → 悲痛。对比：sadness（一般悲伤），grief（深重悲痛）。"
   },
   {
     "Word": "determination",
     "Phonetic": "英 [dɪˌtɜːmɪˈneɪʃn]，美 [dɪˌtɜːrmɪˈneɪʃn]",
     "Meaning": "n. 决心，决定",
-    "Example": "Her determination to succeed inspired the whole team.",
-    "ExampleTranslator": "她成功的决心激励了整个团队。",
-    "AIHelp": "词根联想：de-（完全）+ termine（界限）+ -ation → 完全划清界限 → 下定决心。",
+    "Example": "Gilbert looks awfully determined.",
+    "ExampleTranslator": "吉尔伯特看上去决心下得很大。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "词根联想：de-（完全）+ termine（界限）+ -ation → 完全划清界限 → 下定决心。"
   },
   {
     "Word": "ruthless",
     "Phonetic": "英 [ˈruːθləs]，美 [ˈruːθləs]",
     "Meaning": "【书面·阅读】adj. 无情的，残忍的",
-    "Example": "The company faced ruthless competition in the market.",
-    "ExampleTranslator": "公司在市场上面对无情的竞争。",
-    "AIHelp": "词根联想：ruth（怜悯）+ -less（无…的）→ 无怜悯的。副词形式：ruthlessly。",
+    "Example": "That is all there is left in life for me, now that my friend has been ruthlessly torn from me.",
+    "ExampleTranslator": "朋友既已被无情夺去，这世上于我就再没有别的了。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "词根联想：ruth（怜悯）+ -less（无…的）→ 无怜悯的。副词形式：ruthlessly。",
     "Register": "literary-reading",
     "Zipf": 3.65
   },
@@ -272,10 +272,10 @@
     "Meaning": "【书面·阅读】v. 沉思，冥想",
     "Example": "He sat by the window, musing about the future.",
     "ExampleTranslator": "他坐在窗边，沉思着未来。",
-    "AIHelp": "谐音：“谬思”→ 谬误的思考 → 沉思（中性）。也是希腊神话中“缪斯女神”（灵感之神）。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "谐音：“谬思”→ 谬误的思考 → 沉思（中性）。也是希腊神话中“缪斯女神”（灵感之神）。",
     "Register": "literary-reading",
     "Zipf": 3.59
   },
@@ -285,10 +285,10 @@
     "Meaning": "n. 总和；金额；v. 总结",
     "Example": "The sum of our efforts led to the project's success.",
     "ExampleTranslator": "我们共同努力的总和促成了项目的成功。",
-    "AIHelp": "复数：sums（金额，算术题）。谐音：“萨姆”→ 萨姆计算总数。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "复数：sums（金额，算术题）。谐音：“萨姆”→ 萨姆计算总数。"
   },
   {
     "Word": "conceal",
@@ -296,10 +296,10 @@
     "Meaning": "【书面·阅读】v. 隐藏，隐瞒",
     "Example": "He tried to conceal his nervousness during the presentation.",
     "ExampleTranslator": "他试图在演讲时隐藏自己的紧张。",
-    "AIHelp": "词根联想：con-（完全）+ ceal（隐藏）→ 完全隐藏。现在分词：concealing。对比：hide（普通隐藏），conceal（有意隐瞒）。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "词根联想：con-（完全）+ ceal（隐藏）→ 完全隐藏。现在分词：concealing。对比：hide（普通隐藏），conceal（有意隐瞒）。",
     "Register": "literary-reading",
     "Zipf": 3.52
   },
@@ -309,10 +309,10 @@
     "Meaning": "n. 搬运，携带；v. carry的现在分词",
     "Example": "The carrying of heavy equipment requires proper training.",
     "ExampleTranslator": "搬运重型设备需要适当的培训。",
-    "AIHelp": "carry（v. 携带）的现在分词/动名词形式，表示“搬运”这个动作或过程。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "carry（v. 携带）的现在分词/动名词形式，表示“搬运”这个动作或过程。"
   },
   {
     "Word": "weep",
@@ -320,10 +320,10 @@
     "Meaning": "【书面·阅读】v. 哭泣，流泪",
     "Example": "She began to weep when she heard the sad news.",
     "ExampleTranslator": "听到这个悲伤的消息，她开始哭泣。",
-    "AIHelp": "谐音：“卫普”→ 卫兵哭了（想象感人的场景）。对比：cry（普通哭泣），weep（更文雅/小声哭泣）。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "谐音：“卫普”→ 卫兵哭了（想象感人的场景）。对比：cry（普通哭泣），weep（更文雅/小声哭泣）。",
     "Register": "literary-reading",
     "Zipf": 3.37
   },
@@ -333,10 +333,10 @@
     "Meaning": "v. 欢迎；adj. 受欢迎的",
     "Example": "New ideas are always welcomed in our innovative team.",
     "ExampleTranslator": "在我们创新的团队里，新想法总是受到欢迎。",
-    "AIHelp": "过去式/过去分词：welcomed。谐音：“外尔康”→ 外面来的都健康 → 欢迎。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "过去式/过去分词：welcomed。谐音：“外尔康”→ 外面来的都健康 → 欢迎。"
   },
   {
     "Word": "sore",
@@ -344,10 +344,10 @@
     "Meaning": "【书面·阅读】adj. 疼痛的；恼火的；n. 痛处",
     "Example": "He will be sorely missed by all his colleagues.",
     "ExampleTranslator": "所有同事都会非常想念他。",
-    "AIHelp": "sore（adj. 疼痛的）→ sorely（adv. 非常，严重地）。谐音：“嗽”→ 咳嗽引起喉咙痛。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "sore（adj. 疼痛的）→ sorely（adv. 非常，严重地）。谐音：“嗽”→ 咳嗽引起喉咙痛。",
     "Register": "literary-reading",
     "Zipf": 3.99
   },
@@ -357,10 +357,10 @@
     "Meaning": "【书面·阅读】v. 走私，偷运",
     "Example": "They were caught trying to smuggle goods across the border.",
     "ExampleTranslator": "他们试图走私货物过境时被抓获。",
-    "AIHelp": "谐音：“司马狗”→ 司马家的狗偷偷运东西。过去式/过去分词：smuggled。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "谐音：“司马狗”→ 司马家的狗偷偷运东西。过去式/过去分词：smuggled。",
     "Register": "literary-reading",
     "Zipf": 3.11
   },
@@ -368,12 +368,12 @@
     "Word": "enormous",
     "Phonetic": "英 [ɪˈnɔːməs]，美 [ɪˈnɔːrməs]",
     "Meaning": "adj. 巨大的，庞大的",
-    "Example": "The project required an enormous amount of resources.",
-    "ExampleTranslator": "这个项目需要巨量的资源。",
-    "AIHelp": "词根联想：e-（出）+ norm（标准）+ -ous → 超出标准的 → 巨大的。谐音：“一诺么斯”→ 一诺千金那么大的事。",
+    "Example": "Mrs. Lynde thought it enormous that a girl of eleven should be trusted out alone with a boy.",
+    "ExampleTranslator": "林德太太认为，让十一岁的女孩独自跟男孩子在外头，实在太不成话。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "词根联想：e-（出）+ norm（标准）+ -ous → 超出标准的 → 巨大的。谐音：“一诺么斯”→ 一诺千金那么大的事。"
   },
   {
     "Word": "floral",
@@ -381,10 +381,10 @@
     "Meaning": "【书面·阅读】adj. 花的，植物花纹的",
     "Example": "She wore a dress with a beautiful floral pattern.",
     "ExampleTranslator": "她穿了一条有美丽花卉图案的裙子。",
-    "AIHelp": "词根联想：flor（花）+ -al（形容词后缀）→ 花的。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "词根联想：flor（花）+ -al（形容词后缀）→ 花的。",
     "Register": "literary-reading",
     "Zipf": 3.77
   },
@@ -392,12 +392,12 @@
     "Word": "catalogue",
     "Phonetic": "英 [ˈkætəlɒɡ]，美 [ˈkætəlɔːɡ]",
     "Meaning": "【书面·阅读】n. 目录；v. 将…编入目录",
-    "Example": "You can find the product details in our online catalogue.",
-    "ExampleTranslator": "您可以在我们的在线目录中找到产品详情。",
-    "AIHelp": "也写作 catalog（美式）。谐音：“开特劳格”→ 打开特别的日志 → 目录。",
+    "Example": "Anne made a catalogue in her own head of the lovely places along the road, and named them one by one.",
+    "ExampleTranslator": "安妮在心里把路上的美景一一列了出来，还挨个儿给它们取了名字。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "也写作 catalog（美式）。谐音：“开特劳格”→ 打开特别的日志 → 目录。",
     "Register": "literary-reading",
     "Zipf": 3.91
   },
@@ -407,10 +407,10 @@
     "Meaning": "n. 奖品；v. 珍视",
     "Example": "He prized the medal he won in the competition.",
     "ExampleTranslator": "他非常珍视在比赛中赢得的奖牌。",
-    "AIHelp": "一词多义：<strong>奖品</strong>（n.），<strong>珍视</strong>（v.）。过去分词：prized（adj. 珍贵的）。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "一词多义：<strong>奖品</strong>（n.），<strong>珍视</strong>（v.）。过去分词：prized（adj. 珍贵的）。"
   },
   {
     "Word": "knit",
@@ -418,10 +418,10 @@
     "Meaning": "【书面·阅读】v. 编织；使紧密结合",
     "Example": "Her grandmother taught her how to knit a sweater.",
     "ExampleTranslator": "她的祖母教她如何编织毛衣。",
-    "AIHelp": "谐音：“尼特”→ 尼龙线特别适合编织。对比：weave（织布），knit（针织）。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "谐音：“尼特”→ 尼龙线特别适合编织。对比：weave（织布），knit（针织）。",
     "Register": "literary-reading",
     "Zipf": 3.66
   },
@@ -431,10 +431,10 @@
     "Meaning": "【书面·阅读】v. 修剪；装饰；n. 修剪；装饰物",
     "Example": "She spent the afternoon trimming the hedges in the garden.",
     "ExampleTranslator": "她花了一下午修剪花园里的树篱。",
-    "AIHelp": "现在分词：trimming（n. 装饰物；修剪下的东西）。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "现在分词：trimming（n. 装饰物；修剪下的东西）。",
     "Register": "literary-reading",
     "Zipf": 3.89
   },
@@ -444,10 +444,10 @@
     "Meaning": "【书面·阅读】n. 围裙",
     "Example": "The chef put on a clean apron before starting to cook.",
     "ExampleTranslator": "厨师在开始做饭前穿上了一条干净的围裙。",
-    "AIHelp": "复数：aprons。谐音：“诶普润”→ 诶，围裙普普通通但很滋润（防油污）。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "复数：aprons。谐音：“诶普润”→ 诶，围裙普普通通但很滋润（防油污）。",
     "Register": "literary-reading",
     "Zipf": 3.36
   },
@@ -457,10 +457,10 @@
     "Meaning": "v. 复制；模仿；n. 副本",
     "Example": "She copied the design from a famous painting.",
     "ExampleTranslator": "她模仿了一幅名画的设计。",
-    "AIHelp": "过去式/过去分词：copied。技术场景：copy code（复制代码），deep copy（深拷贝）。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "过去式/过去分词：copied。技术场景：copy code（复制代码），deep copy（深拷贝）。"
   },
   {
     "Word": "eat",
@@ -468,10 +468,10 @@
     "Meaning": "吃，进食",
     "Example": "We usually eat dinner at 7 PM.",
     "ExampleTranslator": "我们通常晚上7点吃晚餐。",
-    "AIHelp": "<strong>不规则动词：</strong>eat → ate → eaten<br><strong>基础动词：</strong>日常生活中最常用的动词之一",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>不规则动词：</strong>eat → ate → eaten<br><strong>基础动词：</strong>日常生活中最常用的动词之一"
   },
   {
     "Word": "weakness",
@@ -479,10 +479,10 @@
     "Meaning": "弱点，缺点，嗜好",
     "Example": "His biggest weakness is his lack of confidence.",
     "ExampleTranslator": "他最大的弱点是缺乏自信。",
-    "AIHelp": "<strong>构词法：</strong>weak（弱的）+ ness（名词后缀）→ 弱点<br><strong>面试用语：</strong>常用在\"What's your weakness?\"问题中",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>构词法：</strong>weak（弱的）+ ness（名词后缀）→ 弱点<br><strong>面试用语：</strong>常用在\"What's your weakness?\"问题中"
   },
   {
     "Word": "emerge",
@@ -490,10 +490,10 @@
     "Meaning": "【书面·阅读】出现，浮现，显露",
     "Example": "New evidence emerged during the investigation.",
     "ExampleTranslator": "调查过程中出现了新的证据。",
-    "AIHelp": "<strong>词根记忆：</strong>e（出）+ merge（浸入）→ 从浸入状态出来 → 出现<br><strong>科技应用：</strong>emerging technology（新兴技术）",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>词根记忆：</strong>e（出）+ merge（浸入）→ 从浸入状态出来 → 出现<br><strong>科技应用：</strong>emerging technology（新兴技术）",
     "Register": "literary-reading",
     "Zipf": 3.89
   },
@@ -503,10 +503,10 @@
     "Meaning": "【书面·阅读】胜利的，成功的，得意洋洋的",
     "Example": "The team returned home with a triumphant cheer.",
     "ExampleTranslator": "球队带着胜利的欢呼回到家。",
-    "AIHelp": "<strong>情感色彩：</strong>triumphant带有喜悦和自豪感<br><strong>词根：</strong>triumph（胜利）+ ant → 胜利的",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>情感色彩：</strong>triumphant带有喜悦和自豪感<br><strong>词根：</strong>triumph（胜利）+ ant → 胜利的",
     "Register": "literary-reading",
     "Zipf": 3.37
   },
@@ -516,21 +516,21 @@
     "Meaning": "木板，董事会，登机",
     "Example": "The teacher wrote on the blackboard with chalk.",
     "ExampleTranslator": "老师用粉笔在黑板上写字。",
-    "AIHelp": "<strong>多义重点：</strong>on board（在船上/飞机上），board of directors（董事会）<br><strong>动词用法：</strong>board a plane（登机）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>多义重点：</strong>on board（在船上/飞机上），board of directors（董事会）<br><strong>动词用法：</strong>board a plane（登机）"
   },
   {
     "Word": "crash",
     "Phonetic": "英 [kræʃ]，美 [kræʃ]",
     "Meaning": "碰撞，坠毁，崩溃",
-    "Example": "The car crashed into the tree at high speed.",
-    "ExampleTranslator": "汽车高速撞上了树。",
-    "AIHelp": "<strong>技术术语：</strong>computer crash（电脑死机），stock market crash（股市崩盘）<br><strong>拟声词：</strong>发音像碰撞的声音",
+    "Example": "The apples crashed down from the boughs when Matthew shook the tree.",
+    "ExampleTranslator": "马修摇树的时候，苹果扑通扑通地往下掉。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>技术术语：</strong>computer crash（电脑死机），stock market crash（股市崩盘）<br><strong>拟声词：</strong>发音像碰撞的声音"
   },
   {
     "Word": "ladder",
@@ -538,10 +538,10 @@
     "Meaning": "梯子，阶梯",
     "Example": "He used a ladder to reach the high shelf.",
     "ExampleTranslator": "他用梯子够到高架子。",
-    "AIHelp": "<strong>职业比喻：</strong>corporate ladder（企业晋升阶梯）<br><strong>安全注意：</strong>ladder safety（梯子安全）很重要",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>职业比喻：</strong>corporate ladder（企业晋升阶梯）<br><strong>安全注意：</strong>ladder safety（梯子安全）很重要"
   },
   {
     "Word": "melt",
@@ -549,10 +549,10 @@
     "Meaning": "【书面·阅读】融化，熔化，溶解",
     "Example": "The snow began to melt as the temperature rose.",
     "ExampleTranslator": "随着温度升高，雪开始融化。",
-    "AIHelp": "<strong>物理变化：</strong>melt指固体变成液体的过程<br><strong>情感比喻：</strong>melt one's heart（融化某人的心）",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>物理变化：</strong>melt指固体变成液体的过程<br><strong>情感比喻：</strong>melt one's heart（融化某人的心）",
     "Register": "literary-reading",
     "Zipf": 3.96
   },
@@ -562,10 +562,10 @@
     "Meaning": "【书面·阅读】油脂，润滑油",
     "Example": "He greased the wheels to make them turn smoothly.",
     "ExampleTranslator": "他给轮子上了润滑油让它们转动顺畅。",
-    "AIHelp": "<strong>机械维护：</strong>grease用于机械润滑<br><strong>厨房用语：</strong>grease指烹饪用的动物油脂",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>机械维护：</strong>grease用于机械润滑<br><strong>厨房用语：</strong>grease指烹饪用的动物油脂",
     "Register": "literary-reading",
     "Zipf": 3.72
   },
@@ -575,10 +575,10 @@
     "Meaning": "感谢，谢谢",
     "Example": "I want to thank you for your help.",
     "ExampleTranslator": "我想感谢你的帮助。",
-    "AIHelp": "<strong>礼貌用语：</strong>Thank you是最基本的礼貌表达<br><strong>短语：</strong>thanks to（由于，多亏）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>礼貌用语：</strong>Thank you是最基本的礼貌表达<br><strong>短语：</strong>thanks to（由于，多亏）"
   },
   {
     "Word": "cap",
@@ -586,10 +586,10 @@
     "Meaning": "帽子，盖子，上限",
     "Example": "He wore a baseball cap to protect himself from the sun.",
     "ExampleTranslator": "他戴棒球帽防晒。",
-    "AIHelp": "<strong>多义应用：</strong>bottle cap（瓶盖），salary cap（工资上限）<br><strong>动词用法：</strong>cap something（给...加盖）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>多义应用：</strong>bottle cap（瓶盖），salary cap（工资上限）<br><strong>动词用法：</strong>cap something（给...加盖）"
   },
   {
     "Word": "harness",
@@ -597,10 +597,10 @@
     "Meaning": "【书面·阅读】马具，安全带，利用",
     "Example": "We need to harness solar energy more effectively.",
     "ExampleTranslator": "我们需要更有效地利用太阳能。",
-    "AIHelp": "<strong>能源术语：</strong>harness energy（利用能源）<br><strong>安全设备：</strong>safety harness（安全吊带）",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>能源术语：</strong>harness energy（利用能源）<br><strong>安全设备：</strong>safety harness（安全吊带）",
     "Register": "literary-reading",
     "Zipf": 3.67
   },
@@ -610,10 +610,10 @@
     "Meaning": "匆忙，赶紧",
     "Example": "We need to hurry if we want to catch the train.",
     "ExampleTranslator": "如果想赶上火车，我们需要赶紧。",
-    "AIHelp": "<strong>程度区分：</strong>hurry（匆忙）> rush（ rushing）> haste（急忙）<br><strong>常用短语：</strong>in a hurry（匆忙地）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>程度区分：</strong>hurry（匆忙）> rush（ rushing）> haste（急忙）<br><strong>常用短语：</strong>in a hurry（匆忙地）"
   },
   {
     "Word": "cheery",
@@ -621,10 +621,10 @@
     "Meaning": "【书面·阅读】愉快的，兴高采烈的",
     "Example": "She always has a cheery disposition in the morning.",
     "ExampleTranslator": "她早上总是心情愉快。",
-    "AIHelp": "<strong>情感积极：</strong>cheery比happy更显活泼<br><strong>词根：</strong>cheer（欢呼）+ y → 令人欢呼的 → 愉快的",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>情感积极：</strong>cheery比happy更显活泼<br><strong>词根：</strong>cheer（欢呼）+ y → 令人欢呼的 → 愉快的",
     "Register": "literary-reading",
     "Zipf": 3.01
   },
@@ -634,10 +634,10 @@
     "Meaning": "规律的，定期的，普通的",
     "Example": "He maintains a regular exercise routine.",
     "ExampleTranslator": "他保持规律的运动习惯。",
-    "AIHelp": "<strong>多义应用：</strong>regular customer（常客），regular verb（规则动词）<br><strong>反义词：</strong>irregular（不规则的）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>多义应用：</strong>regular customer（常客），regular verb（规则动词）<br><strong>反义词：</strong>irregular（不规则的）"
   },
   {
     "Word": "short",
@@ -645,10 +645,10 @@
     "Meaning": "短的，矮的，短缺的",
     "Example": "She has short hair and a bright smile.",
     "ExampleTranslator": "她短发，笑容灿烂。",
-    "AIHelp": "<strong>比较级：</strong>short → shorter → shortest<br><strong>金融术语：</strong>short selling（卖空）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>比较级：</strong>short → shorter → shortest<br><strong>金融术语：</strong>short selling（卖空）"
   },
   {
     "Word": "sincere",
@@ -656,10 +656,10 @@
     "Meaning": "【书面·阅读】真诚的，诚挚的",
     "Example": "Please accept my sincere apologies.",
     "ExampleTranslator": "请接受我诚挚的歉意。",
-    "AIHelp": "<strong>品质描述：</strong>sincere是重要的个人品质<br><strong>书信用语：</strong>Yours sincerely（您真诚的）",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>品质描述：</strong>sincere是重要的个人品质<br><strong>书信用语：</strong>Yours sincerely（您真诚的）",
     "Register": "literary-reading",
     "Zipf": 3.84
   },
@@ -669,10 +669,10 @@
     "Meaning": "浪漫，爱情故事，传奇",
     "Example": "They had a whirlwind romance in Paris.",
     "ExampleTranslator": "他们在巴黎有过一段旋风式的浪漫史。",
-    "AIHelp": "<strong>文学分类：</strong>romance novel（爱情小说）<br><strong>语言学习：</strong>Romance languages（罗曼语族）包括法语、西班牙语等",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>文学分类：</strong>romance novel（爱情小说）<br><strong>语言学习：</strong>Romance languages（罗曼语族）包括法语、西班牙语等"
   },
   {
     "Word": "share",
@@ -680,10 +680,10 @@
     "Meaning": "分享，分担，股份",
     "Example": "It's important to share your feelings with friends.",
     "ExampleTranslator": "与朋友分享你的感受很重要。",
-    "AIHelp": "<strong>社交概念：</strong>sharing是社交媒体的核心功能<br><strong>经济术语：</strong>stock share（股票份额）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>社交概念：</strong>sharing是社交媒体的核心功能<br><strong>经济术语：</strong>stock share（股票份额）"
   },
   {
     "Word": "frosty",
@@ -691,10 +691,10 @@
     "Meaning": "【书面·阅读】霜冻的，寒冷的，冷淡的",
     "Example": "The morning was frosty and clear.",
     "ExampleTranslator": "早晨霜冻而晴朗。",
-    "AIHelp": "<strong>天气描述：</strong>frosty weather（霜冻天气）<br><strong>情感比喻：</strong>frosty reception（冷淡的接待）",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>天气描述：</strong>frosty weather（霜冻天气）<br><strong>情感比喻：</strong>frosty reception（冷淡的接待）",
     "Register": "literary-reading",
     "Zipf": 3.2
   },
@@ -704,10 +704,10 @@
     "Meaning": "粉末，粉，火药",
     "Example": "She applied some face powder before the photo shoot.",
     "ExampleTranslator": "拍照前她扑了些粉底。",
-    "AIHelp": "<strong>多义应用：</strong>baby powder（婴儿爽身粉），gunpowder（火药）<br><strong>滑雪术语：</strong>powder snow（粉雪）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>多义应用：</strong>baby powder（婴儿爽身粉），gunpowder（火药）<br><strong>滑雪术语：</strong>powder snow（粉雪）"
   },
   {
     "Word": "whistle",
@@ -715,10 +715,10 @@
     "Meaning": "【书面·阅读】吹口哨，哨子，汽笛",
     "Example": "The referee blew his whistle to stop the game.",
     "ExampleTranslator": "裁判吹哨停止了比赛。",
-    "AIHelp": "<strong>拟声词：</strong>发音像口哨声<br><strong>安全设备：</strong>safety whistle（安全哨）",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>拟声词：</strong>发音像口哨声<br><strong>安全设备：</strong>safety whistle（安全哨）",
     "Register": "literary-reading",
     "Zipf": 3.88
   },
@@ -728,10 +728,10 @@
     "Meaning": "【书面·阅读】撇去，略读，掠过",
     "Example": "She skimmed the newspaper during breakfast.",
     "ExampleTranslator": "她早餐时浏览了报纸。",
-    "AIHelp": "<strong>阅读技巧：</strong>skimming（略读）是快速阅读方法<br><strong>烹饪术语：</strong>skim fat（撇去油脂）",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>阅读技巧：</strong>skimming（略读）是快速阅读方法<br><strong>烹饪术语：</strong>skim fat（撇去油脂）",
     "Register": "literary-reading",
     "Zipf": 3.17
   },
@@ -739,12 +739,12 @@
     "Word": "restless",
     "Phonetic": "英 [ˈrestləs]，美 [ˈrestləs]",
     "Meaning": "【书面·阅读】焦躁不安的，静不下来的",
-    "Example": "The child became restless during the long car ride.",
-    "ExampleTranslator": "孩子在长途车程中变得焦躁不安。",
-    "AIHelp": "<strong>构词法：</strong>rest（休息）+ less（无）→ 无法休息的 → 焦躁的<br><strong>症状描述：</strong>restless legs syndrome（不宁腿综合征）",
+    "Example": "The drive home through the dark made Anne restless, and she said but little.",
+    "ExampleTranslator": "天黑坐车回来，安妮心里不安静，一路上话也少了。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>构词法：</strong>rest（休息）+ less（无）→ 无法休息的 → 焦躁的<br><strong>症状描述：</strong>restless legs syndrome（不宁腿综合征）",
     "Register": "literary-reading",
     "Zipf": 3.6
   },
@@ -754,10 +754,10 @@
     "Meaning": "从事，参与，订婚",
     "Example": "The teacher tried to engage all students in the discussion.",
     "ExampleTranslator": "老师试图让所有学生都参与讨论。",
-    "AIHelp": "<strong>多义重点：</strong>engage in conversation（参与谈话），get engaged（订婚）<br><strong>军事术语：</strong>engage the enemy（与敌人交战）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>多义重点：</strong>engage in conversation（参与谈话），get engaged（订婚）<br><strong>军事术语：</strong>engage the enemy（与敌人交战）"
   },
   {
     "Word": "incapable",
@@ -765,10 +765,10 @@
     "Meaning": "【书面·阅读】无能力的，不能的",
     "Example": "He seemed incapable of understanding the problem.",
     "ExampleTranslator": "他似乎无法理解这个问题。",
-    "AIHelp": "<strong>构词法：</strong>in（不）+ capable（有能力的）→ 无能力的<br><strong>法律术语：</strong>incapable of managing affairs（无行为能力）",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>构词法：</strong>in（不）+ capable（有能力的）→ 无能力的<br><strong>法律术语：</strong>incapable of managing affairs（无行为能力）",
     "Register": "literary-reading",
     "Zipf": 3.72
   },
@@ -778,10 +778,10 @@
     "Meaning": "技能，技巧，熟练",
     "Example": "Learning a new language requires patience and skill.",
     "ExampleTranslator": "学习新语言需要耐心和技巧。",
-    "AIHelp": "<strong>职业发展：</strong>soft skills（软技能）和hard skills（硬技能）都很重要<br><strong>程度区分：</strong>skill（技能）> ability（能力）> talent（天赋）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>职业发展：</strong>soft skills（软技能）和hard skills（硬技能）都很重要<br><strong>程度区分：</strong>skill（技能）> ability（能力）> talent（天赋）"
   },
   {
     "Word": "prompt",
@@ -789,10 +789,10 @@
     "Meaning": "【书面·阅读】迅速的，及时的，提示",
     "Example": "Thank you for your prompt response to my inquiry.",
     "ExampleTranslator": "感谢您及时回复我的询问。",
-    "AIHelp": "<strong>商务用语：</strong>prompt payment（及时付款）<br><strong>计算机术语：</strong>command prompt（命令提示符）",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>商务用语：</strong>prompt payment（及时付款）<br><strong>计算机术语：</strong>command prompt（命令提示符）",
     "Register": "literary-reading",
     "Zipf": 3.86
   },
@@ -802,10 +802,10 @@
     "Meaning": "杯子，奖杯",
     "Example": "She won the championship cup in the tennis tournament.",
     "ExampleTranslator": "她在网球锦标赛中赢得了冠军奖杯。",
-    "AIHelp": "<strong>量词用法：</strong>a cup of tea（一杯茶）<br><strong>体育赛事：</strong>World Cup（世界杯）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>量词用法：</strong>a cup of tea（一杯茶）<br><strong>体育赛事：</strong>World Cup（世界杯）"
   },
   {
     "Word": "flannel",
@@ -813,10 +813,10 @@
     "Meaning": "【书面·阅读】法兰绒，绒布",
     "Example": "He wore a warm flannel shirt in the winter.",
     "ExampleTranslator": "冬天他穿了一件保暖的法兰绒衬衫。",
-    "AIHelp": "<strong>材质记忆：</strong>flannel是柔软的棉质布料<br><strong>英式英语：</strong>flannel在英国也指洗脸巾",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>材质记忆：</strong>flannel是柔软的棉质布料<br><strong>英式英语：</strong>flannel在英国也指洗脸巾",
     "Register": "literary-reading",
     "Zipf": 3.18
   },
@@ -826,10 +826,10 @@
     "Meaning": "布，布料，织物",
     "Example": "She cleaned the table with a damp cloth.",
     "ExampleTranslator": "她用湿布擦桌子。",
-    "AIHelp": "<strong>复数：</strong>cloths（多块布）vs clothes（衣服）<br><strong>材质分类：</strong>cotton cloth（棉布），woolen cloth（羊毛料）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>复数：</strong>cloths（多块布）vs clothes（衣服）<br><strong>材质分类：</strong>cotton cloth（棉布），woolen cloth（羊毛料）"
   },
   {
     "Word": "dose",
@@ -837,10 +837,10 @@
     "Meaning": "剂量，一剂",
     "Example": "The doctor prescribed a daily dose of medication.",
     "ExampleTranslator": "医生开了每日剂量的药物。",
-    "AIHelp": "<strong>医学术语：</strong>recommended dose（推荐剂量）<br><strong>比喻用法：</strong>a dose of reality（一剂现实）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>医学术语：</strong>recommended dose（推荐剂量）<br><strong>比喻用法：</strong>a dose of reality（一剂现实）"
   },
   {
     "Word": "heat",
@@ -848,10 +848,10 @@
     "Meaning": "热，加热，热度",
     "Example": "The heat from the sun was intense that day.",
     "ExampleTranslator": "那天太阳的热度很强烈。",
-    "AIHelp": "<strong>物理概念：</strong>heat是能量传递形式<br><strong>烹饪术语：</strong>heat the oven（预热烤箱）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>物理概念：</strong>heat是能量传递形式<br><strong>烹饪术语：</strong>heat the oven（预热烤箱）"
   },
   {
     "Word": "hospital",
@@ -859,21 +859,21 @@
     "Meaning": "医院",
     "Example": "She was taken to the hospital after the accident.",
     "ExampleTranslator": "事故后她被送往医院。",
-    "AIHelp": "<strong>词根记忆：</strong>hospit（客人）+ al → 接待客人的地方 → 医院<br><strong>相关词汇：</strong>hospitality（好客），hotel（酒店）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>词根记忆：</strong>hospit（客人）+ al → 接待客人的地方 → 医院<br><strong>相关词汇：</strong>hospitality（好客），hotel（酒店）"
   },
   {
     "Word": "assistance",
     "Phonetic": "英 [əˈsɪstəns]，美 [əˈsɪstəns]",
     "Meaning": "帮助，援助，辅助",
-    "Example": "Thank you for your assistance with the project.",
-    "ExampleTranslator": "感谢您对项目的帮助。",
-    "AIHelp": "<strong>正式用语：</strong>assistance比help更正式<br><strong>公共服务：</strong>financial assistance（经济援助）",
+    "Example": "But the pressing need for assistance was past.",
+    "ExampleTranslator": "可是那种急着要人帮忙的时候已经过去了。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>正式用语：</strong>assistance比help更正式<br><strong>公共服务：</strong>financial assistance（经济援助）"
   },
   {
     "Word": "sound",
@@ -881,10 +881,10 @@
     "Meaning": "声音，健康的，合理的",
     "Example": "The plan seems sound and well thought out.",
     "ExampleTranslator": "这个计划看起来合理且经过深思熟虑。",
-    "AIHelp": "<strong>多义重点：</strong>sound advice（合理的建议），sound sleep（酣睡）<br><strong>物理概念：</strong>sound wave（声波）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>多义重点：</strong>sound advice（合理的建议），sound sleep（酣睡）<br><strong>物理概念：</strong>sound wave（声波）"
   },
   {
     "Word": "sick",
@@ -892,10 +892,10 @@
     "Meaning": "生病的，恶心的，厌倦的",
     "Example": "She called in sick to work today.",
     "ExampleTranslator": "她今天打电话请病假了。",
-    "AIHelp": "<strong>比较级：</strong>sick → sicker → sickest<br><strong>口语用法：</strong>sick of something（厌倦某事）",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<strong>比较级：</strong>sick → sicker → sickest<br><strong>口语用法：</strong>sick of something（厌倦某事）"
   },
   {
     "Word": "relieve",
@@ -903,10 +903,10 @@
     "Meaning": "【书面·阅读】缓解，减轻，解除",
     "Example": "This medicine will help relieve your pain.",
     "ExampleTranslator": "这种药有助于缓解你的疼痛。",
-    "AIHelp": "<strong>医疗用途：</strong>pain relief（止痛）<br><strong>职场场景：</strong>relieve someone of duty（解除某人职务）",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>医疗用途：</strong>pain relief（止痛）<br><strong>职场场景：</strong>relieve someone of duty（解除某人职务）",
     "Register": "literary-reading",
     "Zipf": 3.77
   },
@@ -914,12 +914,12 @@
     "Word": "linger",
     "Phonetic": "英 [ˈlɪŋɡə(r)]，美 [ˈlɪŋɡər]",
     "Meaning": "【书面·阅读】徘徊，留恋，持续",
-    "Example": "The smell of coffee lingered in the air.",
-    "ExampleTranslator": "咖啡的香味在空气中 lingering。",
-    "AIHelp": "<strong>情感色彩：</strong>linger带有怀念和不舍的意味<br><strong>时间概念：</strong>指比预期停留更久",
+    "Example": "The smell of the hay lingered in Matthew’s coat after he came in from the field.",
+    "ExampleTranslator": "马修从地里进屋后，外套上还留着干草的气味。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<strong>情感色彩：</strong>linger带有怀念和不舍的意味<br><strong>时间概念：</strong>指比预期停留更久",
     "Register": "literary-reading",
     "Zipf": 3.51
   },
@@ -979,8 +979,8 @@
     "Word": "meantime",
     "Phonetic": "英 [ˈmiːntaɪm]，美 [ˈmiːntaɪm]",
     "Meaning": "n. 其间；同时；adv. 同时；在此期间",
-    "Example": "The bus will arrive in 10 minutes. Meantime, let's have a cup of coffee.",
-    "ExampleTranslator": "公交车10分钟后到，同时我们喝杯咖啡吧。",
+    "Example": "The bread was baking; meantime Anne swept the kitchen and laid the table.",
+    "ExampleTranslator": "面包正烤着，安妮趁空扫了厨房，把桌子摆好。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
@@ -1071,8 +1071,8 @@
     "Word": "uplift",
     "Phonetic": "英 [ˌʌpˈlɪft]，美 [ˌʌpˈlɪft]",
     "Meaning": "【书面·阅读】v. 举起；鼓舞；提高；n. 提高；振奋",
-    "Example": "Her encouraging words uplifted the team's spirits.",
-    "ExampleTranslator": "她鼓舞人心的话语振奋了团队的精神。",
+    "Example": "I’m to be Hope, with my hands clasped--so--and my eyes uplifted.",
+    "ExampleTranslator": "我要扮“希望”，双手这样合着——就这样——眼睛朝上望着。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
@@ -1095,8 +1095,8 @@
     "Word": "tear",
     "Phonetic": "英 [teə(r)]（作动词“撕裂”时）；英 [tɪə(r)]（作名词“眼泪”时）；美 [ter]（作动词“撕裂”时）；美 [tɪr]（作名词“眼泪”时）",
     "Meaning": "v. 撕裂；撕碎；n. 眼泪；裂口",
-    "Example": "She tore the letter into pieces angrily.（作动词）/ Tears rolled down her cheeks.（作名词）",
-    "ExampleTranslator": "她生气地把信撕成了碎片。（作动词）/ 眼泪从她的脸颊滚落。（作名词）",
+    "Example": "She tore the letter into pieces angrily./ Tears rolled down her cheeks.",
+    "ExampleTranslator": "她生气地把信撕成了碎片。/ 眼泪从她的脸颊滚落。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
@@ -1208,8 +1208,8 @@
     "Word": "pledge",
     "Phonetic": "英 [pledʒ]，美 [pledʒ]",
     "Meaning": "v. 保证；许诺；n. 保证；誓言；抵押品",
-    "Example": "He pledged to support the project with all his efforts.",
-    "ExampleTranslator": "他保证全力以赴支持这个项目。",
+    "Example": "Not a soul in Avonlea knows it but us, and we pledged a solemn vow never to reveal it to anyone else.",
+    "ExampleTranslator": "阿冯利除了我们没有别人知道，我们郑重起过誓，绝不向任何人透露。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
@@ -1230,8 +1230,8 @@
     "Word": "doughnut",
     "Phonetic": "英 [ˈdəʊnʌt]，美 [ˈdoʊnʌt]",
     "Meaning": "【书面·阅读】n. 甜甜圈；炸面圈",
-    "Example": "She bought a box of doughnuts for the office party.",
-    "ExampleTranslator": "她为办公室派对买了一盒甜甜圈。",
+    "Example": "And we had fruit cake and pound cake and doughnuts and two kinds of preserves, Marilla.",
+    "ExampleTranslator": "我们还吃了水果蛋糕、磅蛋糕、甜甜圈和两种果酱呢，玛丽拉。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
@@ -1357,456 +1357,456 @@
   },
   {
     "Word": "emphatically",
-    "Phonetic": "英 [ɪmˈfætɪkli] 美 [ɪmˈfætɪkli]",
+    "Phonetic": "英 [ɪmˈfætɪkli]，美 [ɪmˈfætɪkli]",
     "Meaning": "【书面·阅读】强调地；断然地",
     "Example": "Marilla said emphatically that Anne could not go.",
     "ExampleTranslator": "玛丽拉断然地说安妮不能去。",
-    "AIHelp": "<b>词根联想：</b> em- (加强) + phatic (说话) + ally<br><b>场景记忆：</b> 用力点头或拍桌子表示<b>emphatically</b>同意或拒绝。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>词根联想：</b> em- (加强) + phatic (说话) + ally<br><b>场景记忆：</b> 用力点头或拍桌子表示<b>emphatically</b>同意或拒绝。",
     "Register": "literary-reading",
     "Zipf": 3.07
   },
   {
     "Word": "set",
-    "Phonetic": "英 [set] 美 [set]",
+    "Phonetic": "英 [set]，美 [set]",
     "Meaning": "放置；设定；确定",
     "Example": "Marilla is setting her heart on Anne's success.",
     "ExampleTranslator": "玛丽拉一心盼着安妮成功。",
-    "AIHelp": "<b>场景记忆：</b> “set one's heart on” 一心想要。<br><b>现在分词：</b> setting",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "signal",
-    "Phonetic": "英 [ˈsɪɡnəl] 美 [ˈsɪɡnəl]",
-    "Meaning": "发信号；示意",
-    "Example": "She was signaling to Diana across the room.",
-    "ExampleTranslator": "她正向房间另一边的黛安娜使眼色。",
-    "AIHelp": "<b>场景记忆：</b> 偷偷<b>signaling</b>传话。<br><b>现在分词：</b> signaling",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "suffer",
-    "Phonetic": "英 [ˈsʌfə(r)] 美 [ˈsʌfər]",
-    "Meaning": "遭受；忍受",
-    "Example": "Anne would suffer if she couldn't go to the concert.",
-    "ExampleTranslator": "如果不能去音乐会，安妮会很痛苦。",
-    "AIHelp": "<b>场景记忆：</b> 生病或心痛时<b>suffer</b>。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "communication",
-    "Phonetic": "英 [kəˌmjuːnɪˈkeɪʃn] 美 [kəˌmjuːnɪˈkeɪʃn]",
-    "Meaning": "交流；通信",
-    "Example": "All communication with Diana was forbidden.",
-    "ExampleTranslator": "禁止与黛安娜的一切交流。",
-    "AIHelp": "<b>词根联想：</b> commun (共同) + ication<br><b>场景记忆：</b> 朋友间的<b>communication</b>被切断，安妮很痛苦。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "debate",
-    "Phonetic": "英 [dɪˈbeɪt] 美 [dɪˈbeɪt]",
-    "Meaning": "辩论；考虑",
-    "Example": "Marilla was debating whether to let Anne go.",
-    "ExampleTranslator": "玛丽拉在考虑是否让安妮去。",
-    "AIHelp": "<b>现在分词：</b> debating<br><b>场景记忆：</b> 内心反复<b>debating</b>。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "club",
-    "Phonetic": "英 [klʌb] 美 [klʌb]",
-    "Meaning": "俱乐部；社团",
-    "Example": "The debating club was very active.",
-    "ExampleTranslator": "辩论俱乐部很活跃。",
-    "AIHelp": "<b>场景记忆：</b> 学校里的<b>club</b>活动。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "concert",
-    "Phonetic": "英 [ˈkɒnsət] 美 [ˈkɑːnsərt]",
-    "Meaning": "音乐会",
-    "Example": "There were many concerts in the town.",
-    "ExampleTranslator": "镇上有许多音乐会。",
-    "AIHelp": "<b>复数：</b> concerts<br><b>场景记忆：</b> 安妮渴望去的<b>concert</b>。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "doing",
-    "Phonetic": "英 [ˈduːɪŋ] 美 [ˈduːɪŋ]",
-    "Meaning": "活动；所做之事",
-    "Example": "She was interested in the doings of the town.",
-    "ExampleTranslator": "她对镇上的活动很感兴趣。",
-    "AIHelp": "<b>复数：</b> doings<br><b>场景记忆：</b> 镇上各种<b>doings</b>，安妮都想参与。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "verge",
-    "Phonetic": "英 [vɜːdʒ] 美 [vɜːrdʒ]",
-    "Meaning": "【书面·阅读】边缘；濒于",
-    "Example": "Anne was on the verge of tears.",
-    "ExampleTranslator": "安妮快要哭了。",
-    "AIHelp": "<b>场景记忆：</b> “on the verge of” 濒临某状态。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> “set one's heart on” 一心想要。<br><b>现在分词：</b> setting"
+  },
+  {
+    "Word": "signal",
+    "Phonetic": "英 [ˈsɪɡnəl]，美 [ˈsɪɡnəl]",
+    "Meaning": "发信号；示意",
+    "Example": "She was signaling to Diana across the room.",
+    "ExampleTranslator": "她正向房间另一边的戴安娜使眼色。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> 偷偷<b>signaling</b>传话。<br><b>现在分词：</b> signaling"
+  },
+  {
+    "Word": "suffer",
+    "Phonetic": "英 [ˈsʌfə(r)]，美 [ˈsʌfər]",
+    "Meaning": "遭受；忍受",
+    "Example": "Anne would suffer if she couldn't go to the concert.",
+    "ExampleTranslator": "如果不能去音乐会，安妮会很痛苦。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> 生病或心痛时<b>suffer</b>。"
+  },
+  {
+    "Word": "communication",
+    "Phonetic": "英 [kəˌmjuːnɪˈkeɪʃn]，美 [kəˌmjuːnɪˈkeɪʃn]",
+    "Meaning": "交流；通信",
+    "Example": "All communication with Diana was forbidden.",
+    "ExampleTranslator": "禁止与戴安娜的一切交流。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>词根联想：</b> commun (共同) + ication<br><b>场景记忆：</b> 朋友间的<b>communication</b>被切断，安妮很痛苦。"
+  },
+  {
+    "Word": "debate",
+    "Phonetic": "英 [dɪˈbeɪt]，美 [dɪˈbeɪt]",
+    "Meaning": "辩论；考虑",
+    "Example": "Marilla was debating whether to let Anne go.",
+    "ExampleTranslator": "玛丽拉在考虑是否让安妮去。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>现在分词：</b> debating<br><b>场景记忆：</b> 内心反复<b>debating</b>。"
+  },
+  {
+    "Word": "club",
+    "Phonetic": "英 [klʌb]，美 [klʌb]",
+    "Meaning": "俱乐部；社团",
+    "Example": "The debating club was very active.",
+    "ExampleTranslator": "辩论俱乐部很活跃。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> 学校里的<b>club</b>活动。"
+  },
+  {
+    "Word": "concert",
+    "Phonetic": "英 [ˈkɒnsət]，美 [ˈkɑːnsərt]",
+    "Meaning": "音乐会",
+    "Example": "There were many concerts in the town.",
+    "ExampleTranslator": "镇上有许多音乐会。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>复数：</b> concerts<br><b>场景记忆：</b> 安妮渴望去的<b>concert</b>。"
+  },
+  {
+    "Word": "doing",
+    "Phonetic": "英 [ˈduːɪŋ]，美 [ˈduːɪŋ]",
+    "Meaning": "活动；所做之事",
+    "Example": "She was interested in the doings of the town.",
+    "ExampleTranslator": "她对镇上的活动很感兴趣。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>复数：</b> doings<br><b>场景记忆：</b> 镇上各种<b>doings</b>，安妮都想参与。"
+  },
+  {
+    "Word": "verge",
+    "Phonetic": "英 [vɜːdʒ]，美 [vɜːrdʒ]",
+    "Meaning": "【书面·阅读】边缘；濒于",
+    "Example": "Anne was on the verge of tears.",
+    "ExampleTranslator": "安妮快要哭了。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> “on the verge of” 濒临某状态。",
     "Register": "literary-reading",
     "Zipf": 3.67
   },
   {
     "Word": "birthday",
-    "Phonetic": "英 [ˈbɜːθdeɪ] 美 [ˈbɜːrθdeɪ]",
+    "Phonetic": "英 [ˈbɜːθdeɪ]，美 [ˈbɜːrθdeɪ]",
     "Meaning": "生日",
     "Example": "Birthdays were not celebrated much.",
     "ExampleTranslator": "那时生日不过得多。",
-    "AIHelp": "<b>复数：</b> birthdays",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "common",
-    "Phonetic": "英 [ˈkɒmən] 美 [ˈkɑːmən]",
-    "Meaning": "常见的；普通的",
-    "Example": "Concerts were common events.",
-    "ExampleTranslator": "音乐会是常见的活动。",
-    "AIHelp": "<b>场景记忆：</b> “have something in common” 有共同点。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "curfew",
-    "Phonetic": "英 [ˈkɜːfjuː] 美 [ˈkɜːrfjuː]",
-    "Meaning": "【书面·阅读】宵禁；晚归限制",
-    "Example": "Marilla set a strict curfew for Anne.",
-    "ExampleTranslator": "玛丽拉给安妮定了严格的晚归时间。",
-    "AIHelp": "<b>场景记忆：</b> 玛丽拉对安妮的<b>curfew</b>，晚上几点必须回家。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>复数：</b> birthdays"
+  },
+  {
+    "Word": "common",
+    "Phonetic": "英 [ˈkɒmən]，美 [ˈkɑːmən]",
+    "Meaning": "常见的；普通的",
+    "Example": "Concerts were common events.",
+    "ExampleTranslator": "音乐会是常见的活动。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> “have something in common” 有共同点。"
+  },
+  {
+    "Word": "curfew",
+    "Phonetic": "英 [ˈkɜːfjuː]，美 [ˈkɜːrfjuː]",
+    "Meaning": "【书面·阅读】宵禁；晚归限制",
+    "Example": "Marilla set a strict curfew for Anne.",
+    "ExampleTranslator": "玛丽拉给安妮定了严格的晚归时间。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> 玛丽拉对安妮的<b>curfew</b>，晚上几点必须回家。",
     "Register": "literary-reading",
     "Zipf": 3.37
   },
   {
     "Word": "choir",
-    "Phonetic": "英 [kwaɪə(r)] 美 [kwaɪər]",
+    "Phonetic": "英 [kwaɪə(r)]，美 [kwaɪər]",
     "Meaning": "【书面·阅读】唱诗班",
     "Example": "Anne practiced with the choir.",
     "ExampleTranslator": "安妮和唱诗班一起练习。",
-    "AIHelp": "<b>场景记忆：</b> 教堂里的<b>choir</b>唱圣歌。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> 教堂里的<b>choir</b>唱圣歌。",
     "Register": "literary-reading",
     "Zipf": 3.88
   },
   {
     "Word": "song",
-    "Phonetic": "英 [sɒŋ] 美 [sɔːŋ]",
+    "Phonetic": "英 [sɒŋ]，美 [sɔːŋ]",
     "Meaning": "歌曲",
     "Example": "They sang beautiful songs and hymns.",
     "ExampleTranslator": "他们唱了美丽的歌曲和圣诗。",
-    "AIHelp": "<b>复数：</b> songs",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "hymn",
-    "Phonetic": "英 [hɪm] 美 [hɪm]",
-    "Meaning": "【书面·阅读】赞美诗；圣歌",
-    "Example": "The choir sang hymns in church.",
-    "ExampleTranslator": "唱诗班在教堂唱赞美诗。",
-    "AIHelp": "<b>复数：</b> hymns<br><b>场景记忆：</b> 教堂礼拜时唱的<b>hymns</b>。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>复数：</b> songs"
+  },
+  {
+    "Word": "hymn",
+    "Phonetic": "英 [hɪm]，美 [hɪm]",
+    "Meaning": "【书面·阅读】赞美诗；圣歌",
+    "Example": "The choir sang hymns in church.",
+    "ExampleTranslator": "唱诗班在教堂唱赞美诗。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>复数：</b> hymns<br><b>场景记忆：</b> 教堂礼拜时唱的<b>hymns</b>。",
     "Register": "literary-reading",
     "Zipf": 3.61
   },
   {
     "Word": "locker",
-    "Phonetic": "英 [ˈlɒkə(r)] 美 [ˈlɑːkər]",
+    "Phonetic": "英 [ˈlɒkə(r)]，美 [ˈlɑːkər]",
     "Meaning": "储物柜",
     "Example": "Anne kept her books in the locker.",
     "ExampleTranslator": "安妮把书放在储物柜里。",
-    "AIHelp": "<b>场景记忆：</b> 学校走廊里的<b>locker</b>。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "apparently",
-    "Phonetic": "英 [əˈpærəntli] 美 [əˈpærəntli]",
-    "Meaning": "显然地；看来",
-    "Example": "Apparently, Anne was very upset.",
-    "ExampleTranslator": "显然，安妮非常难过。",
-    "AIHelp": "<b>场景记忆：</b> “apparently” 表示根据表面判断。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "interfere",
-    "Phonetic": "英 [ˌɪntəˈfɪə(r)] 美 [ˌɪntərˈfɪr]",
-    "Meaning": "【书面·阅读】干涉；干扰",
-    "Example": "Marilla didn't want to interfere too much.",
-    "ExampleTranslator": "玛丽拉不想过多干涉。",
-    "AIHelp": "<b>词根联想：</b> inter- (之间) + fere (打击) → 在中间打击 → 干扰",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> 学校走廊里的<b>locker</b>。"
+  },
+  {
+    "Word": "apparently",
+    "Phonetic": "英 [əˈpærəntli]，美 [əˈpærəntli]",
+    "Meaning": "显然地；看来",
+    "Example": "Apparently, Anne was very upset.",
+    "ExampleTranslator": "显然，安妮非常难过。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> “apparently” 表示根据表面判断。"
+  },
+  {
+    "Word": "interfere",
+    "Phonetic": "英 [ˌɪntəˈfɪə(r)]，美 [ˌɪntərˈfɪr]",
+    "Meaning": "【书面·阅读】干涉；干扰",
+    "Example": "Marilla didn't want to interfere too much.",
+    "ExampleTranslator": "玛丽拉不想过多干涉。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>词根联想：</b> inter- (之间) + fere (打击) → 在中间打击 → 干扰",
     "Register": "literary-reading",
     "Zipf": 3.88
   },
   {
     "Word": "plan",
-    "Phonetic": "英 [plæn] 美 [plæn]",
+    "Phonetic": "英 [plæn]，美 [plæn]",
     "Meaning": "计划",
     "Example": "Anne had many plans for the future.",
     "ExampleTranslator": "安妮对未来有很多计划。",
-    "AIHelp": "<b>场景记忆：</b> 安妮总在<b>plan</b>各种活动。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "argument",
-    "Phonetic": "英 [ˈɑːɡjumənt] 美 [ˈɑːrɡjumənt]",
-    "Meaning": "争论；论据",
-    "Example": "There was a long argument about the concert.",
-    "ExampleTranslator": "关于音乐会的事争论了很久。",
-    "AIHelp": "<b>场景记忆：</b> 安妮和玛丽拉的<b>argument</b>。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "refuge",
-    "Phonetic": "英 [ˈrefjuːdʒ] 美 [ˈrefjuːdʒ]",
-    "Meaning": "【书面·阅读】避难所；庇护",
-    "Example": "Tears were her last refuge.",
-    "ExampleTranslator": "眼泪是她最后的避难所。",
-    "AIHelp": "<b>场景记忆：</b> 安妮难过时哭泣作为<b>refuge</b>。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> 安妮总在<b>plan</b>各种活动。"
+  },
+  {
+    "Word": "argument",
+    "Phonetic": "英 [ˈɑːɡjumənt]，美 [ˈɑːrɡjumənt]",
+    "Meaning": "争论；论据",
+    "Example": "There was a long argument about the concert.",
+    "ExampleTranslator": "关于音乐会的事争论了很久。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> 安妮和玛丽拉的<b>argument</b>。"
+  },
+  {
+    "Word": "refuge",
+    "Phonetic": "英 [ˈrefjuːdʒ]，美 [ˈrefjuːdʒ]",
+    "Meaning": "【书面·阅读】避难所；庇护",
+    "Example": "Tears were her last refuge.",
+    "ExampleTranslator": "眼泪是她最后的避难所。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> 安妮难过时哭泣作为<b>refuge</b>。",
     "Register": "literary-reading",
     "Zipf": 3.91
   },
   {
     "Word": "pause",
-    "Phonetic": "英 [pɔːz] 美 [pɔːz]",
+    "Phonetic": "英 [pɔːz]，美 [pɔːz]",
     "Meaning": "暂停；停顿",
     "Example": "Marilla paused before answering.",
     "ExampleTranslator": "玛丽拉在回答前停顿了一下。",
-    "AIHelp": "<b>过去式/过去分词：</b> paused",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "utter",
-    "Phonetic": "英 [ˈʌtə(r)] 美 [ˈʌtər]",
-    "Meaning": "【书面·阅读】说出；发声",
-    "Example": "She uttered a deep sigh.",
-    "ExampleTranslator": "她深深叹了口气。",
-    "AIHelp": "<b>过去式/过去分词：</b> uttered",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>过去式/过去分词：</b> paused"
+  },
+  {
+    "Word": "utter",
+    "Phonetic": "英 [ˈʌtə(r)]，美 [ˈʌtər]",
+    "Meaning": "【书面·阅读】说出；发声",
+    "Example": "She uttered a deep sigh.",
+    "ExampleTranslator": "她深深叹了口气。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>过去式/过去分词：</b> uttered",
     "Register": "literary-reading",
     "Zipf": 3.85
   },
   {
     "Word": "yield",
-    "Phonetic": "英 [jiːld] 美 [jiːld]",
+    "Phonetic": "英 [jiːld]，美 [jiːld]",
     "Meaning": "屈服；让步",
     "Example": "Marilla finally yielded to Anne's plea.",
     "ExampleTranslator": "玛丽拉最终屈服于安妮的恳求。",
-    "AIHelp": "<b>过去式/过去分词：</b> yielded<br><b>场景记忆：</b> 玛丽拉对安妮<b>yielded</b>。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "inevitable",
-    "Phonetic": "英 [ɪnˈevɪtəbl] 美 [ɪnˈevɪtəbl]",
-    "Meaning": "不可避免的",
-    "Example": "The permission was inevitable.",
-    "ExampleTranslator": "允许是不可避免的。",
-    "AIHelp": "<b>词根联想：</b> in- (不) + evitable (可避免)",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "pneumonia",
-    "Phonetic": "英 [njuːˈməʊniə] 美 [nuːˈmoʊniə]",
-    "Meaning": "【书面·阅读】肺炎",
-    "Example": "Catching cold might lead to pneumonia.",
-    "ExampleTranslator": "着凉可能导致肺炎。",
-    "AIHelp": "<b>谐音：</b> “牛莫尼亚”<br><b>场景记忆：</b> 冬天感冒严重会得<b>pneumonia</b>。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>过去式/过去分词：</b> yielded<br><b>场景记忆：</b> 玛丽拉对安妮<b>yielded</b>。"
+  },
+  {
+    "Word": "inevitable",
+    "Phonetic": "英 [ɪnˈevɪtəbl]，美 [ɪnˈevɪtəbl]",
+    "Meaning": "不可避免的",
+    "Example": "The permission was inevitable.",
+    "ExampleTranslator": "允许是不可避免的。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>词根联想：</b> in- (不) + evitable (可避免)"
+  },
+  {
+    "Word": "pneumonia",
+    "Phonetic": "英 [njuːˈməʊniə]，美 [nuːˈmoʊniə]",
+    "Meaning": "【书面·阅读】肺炎",
+    "Example": "Catching cold might lead to pneumonia.",
+    "ExampleTranslator": "着凉可能导致肺炎。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>谐音：</b> “牛莫尼亚”<br><b>场景记忆：</b> 冬天感冒严重会得<b>pneumonia</b>。",
     "Register": "literary-reading",
     "Zipf": 3.74
   },
   {
     "Word": "greasy",
-    "Phonetic": "英 [ˈɡriːsi] 美 [ˈɡriːsi]",
+    "Phonetic": "英 [ˈɡriːsi]，美 [ˈɡriːsi]",
     "Meaning": "【书面·阅读】油腻的；滑溜的",
     "Example": "She didn't want greasy hair.",
     "ExampleTranslator": "她不想头发油腻。",
-    "AIHelp": "<b>场景记忆：</b> 没洗头的头发<b>greasy</b>。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> 没洗头的头发<b>greasy</b>。",
     "Register": "literary-reading",
     "Zipf": 3.45
   },
   {
     "Word": "constantly",
-    "Phonetic": "英 [ˈkɒnstəntli] 美 [ˈkɑːnstəntli]",
+    "Phonetic": "英 [ˈkɒnstəntli]，美 [ˈkɑːnstəntli]",
     "Meaning": "不断地；经常地",
     "Example": "She was constantly reminding Anne.",
     "ExampleTranslator": "她不断提醒安妮。",
-    "AIHelp": "<b>词根联想：</b> constant + ly<br><b>场景记忆：</b> 玛丽拉<b>constantly</b>担心安妮着凉。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "dire",
-    "Phonetic": "英 [ˈdaɪə(r)] 美 [ˈdaɪər]",
-    "Meaning": "【书面·阅读】可怕的；极端的",
-    "Example": "The consequences would be dire.",
-    "ExampleTranslator": "后果会很可怕。",
-    "AIHelp": "<b>场景记忆：</b> “dire consequences” 可怕后果。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>词根联想：</b> constant + ly<br><b>场景记忆：</b> 玛丽拉<b>constantly</b>担心安妮着凉。"
+  },
+  {
+    "Word": "dire",
+    "Phonetic": "英 [ˈdaɪə(r)]，美 [ˈdaɪər]",
+    "Meaning": "【书面·阅读】可怕的；极端的",
+    "Example": "The consequences would be dire.",
+    "ExampleTranslator": "后果会很可怕。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> “dire consequences” 可怕后果。",
     "Register": "literary-reading",
     "Zipf": 3.66
   },
   {
     "Word": "inevitably",
-    "Phonetic": "英 [ɪnˈevɪtəbli] 美 [ɪnˈevɪtəbli]",
+    "Phonetic": "英 [ɪnˈevɪtəbli]，美 [ɪnˈevɪtəbli]",
     "Meaning": "【书面·阅读】不可避免地",
     "Example": "She would inevitably catch cold.",
     "ExampleTranslator": "她不可避免地会着凉。",
-    "AIHelp": "<b>词根联想：</b> inevitable + ly<br><b>场景记忆：</b> 某些事<b>inevitably</b>会发生。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>词根联想：</b> inevitable + ly<br><b>场景记忆：</b> 某些事<b>inevitably</b>会发生。",
     "Register": "literary-reading",
     "Zipf": 3.9
   },
   {
     "Word": "portion",
-    "Phonetic": "英 [ˈpɔːʃn] 美 [ˈpɔːrʃn]",
+    "Phonetic": "英 [ˈpɔːʃn]，美 [ˈpɔːrʃn]",
     "Meaning": "部分；一份",
     "Example": "A portion of the money was for the library.",
     "ExampleTranslator": "一部分钱用于图书馆。",
-    "AIHelp": "<b>场景记忆：</b> 饭菜中的<b>portion</b>。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "discuss",
-    "Phonetic": "英 [dɪˈskʌs] 美 [dɪˈskʌs]",
-    "Meaning": "讨论",
-    "Example": "They discussed the entertainments.",
-    "ExampleTranslator": "他们讨论了娱乐活动。",
-    "AIHelp": "<b>过去式/过去分词：</b> discussed",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "small",
-    "Phonetic": "英 [smɔːl] 美 [smɔːl]",
-    "Meaning": "小的",
-    "Example": "They planned smaller entertainments.",
-    "ExampleTranslator": "他们计划了一些小型娱乐活动。",
-    "AIHelp": "<b>比较级：</b> smaller",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "entertainment",
-    "Phonetic": "英 [ˌentəˈteɪnmənt] 美 [ˌentərˈteɪnmənt]",
-    "Meaning": "娱乐；款待",
-    "Example": "They organized various entertainments.",
-    "ExampleTranslator": "他们组织了各种娱乐活动。",
-    "AIHelp": "<b>复数：</b> entertainments<br><b>场景记忆：</b> 镇上的<b>entertainments</b>。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "library",
-    "Phonetic": "英 [ˈlaɪbrəri] 美 [ˈlaɪbreri]",
-    "Meaning": "图书馆",
-    "Example": "They raised money for the library.",
-    "ExampleTranslator": "他们为图书馆筹钱。",
-    "AIHelp": "<b>场景记忆：</b> 安妮热爱去<b>library</b>借书。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "brother",
-    "Phonetic": "英 [ˈbrʌðə(r)] 美 [ˈbrʌðər]",
-    "Meaning": "兄弟",
-    "Example": "The Sloane brothers helped with the work.",
-    "ExampleTranslator": "斯隆家的兄弟们帮忙干活。",
-    "AIHelp": "<b>复数：</b> brothers",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "grammar",
-    "Phonetic": "英 [ˈɡræmə(r)] 美 [ˈɡræmər]",
-    "Meaning": "语法；语法书",
-    "Example": "She studied grammar diligently.",
-    "ExampleTranslator": "她认真学习语法。",
-    "AIHelp": "<b>场景记忆：</b> 学校里的<b>grammar</b>课。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "dismissal",
-    "Phonetic": "英 [dɪsˈmɪsl] 美 [dɪsˈmɪsl]",
-    "Meaning": "【书面·阅读】解散；放学",
-    "Example": "After dismissal, they hurried home.",
-    "ExampleTranslator": "放学后，他们匆匆回家。",
-    "AIHelp": "<b>场景记忆：</b> 旧时学校<b>dismissal</b>铃声响起。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> 饭菜中的<b>portion</b>。"
+  },
+  {
+    "Word": "discuss",
+    "Phonetic": "英 [dɪˈskʌs]，美 [dɪˈskʌs]",
+    "Meaning": "讨论",
+    "Example": "They discussed the entertainments.",
+    "ExampleTranslator": "他们讨论了娱乐活动。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>过去式/过去分词：</b> discussed"
+  },
+  {
+    "Word": "small",
+    "Phonetic": "英 [smɔːl]，美 [smɔːl]",
+    "Meaning": "小的",
+    "Example": "They planned smaller entertainments.",
+    "ExampleTranslator": "他们计划了一些小型娱乐活动。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>比较级：</b> smaller"
+  },
+  {
+    "Word": "entertainment",
+    "Phonetic": "英 [ˌentəˈteɪnmənt]，美 [ˌentərˈteɪnmənt]",
+    "Meaning": "娱乐；款待",
+    "Example": "They organized various entertainments.",
+    "ExampleTranslator": "他们组织了各种娱乐活动。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>复数：</b> entertainments<br><b>场景记忆：</b> 镇上的<b>entertainments</b>。"
+  },
+  {
+    "Word": "library",
+    "Phonetic": "英 [ˈlaɪbrəri]，美 [ˈlaɪbreri]",
+    "Meaning": "图书馆",
+    "Example": "They raised money for the library.",
+    "ExampleTranslator": "他们为图书馆筹钱。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> 安妮热爱去<b>library</b>借书。"
+  },
+  {
+    "Word": "brother",
+    "Phonetic": "英 [ˈbrʌðə(r)]，美 [ˈbrʌðər]",
+    "Meaning": "兄弟",
+    "Example": "The Sloane brothers helped with the work.",
+    "ExampleTranslator": "斯隆家的兄弟们帮忙干活。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>复数：</b> brothers"
+  },
+  {
+    "Word": "grammar",
+    "Phonetic": "英 [ˈɡræmə(r)]，美 [ˈɡræmər]",
+    "Meaning": "语法；语法书",
+    "Example": "She studied grammar diligently.",
+    "ExampleTranslator": "她认真学习语法。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> 学校里的<b>grammar</b>课。"
+  },
+  {
+    "Word": "dismissal",
+    "Phonetic": "英 [dɪsˈmɪsl]，美 [dɪsˈmɪsl]",
+    "Meaning": "【书面·阅读】解散；放学",
+    "Example": "After dismissal, they hurried home.",
+    "ExampleTranslator": "放学后，他们匆匆回家。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b> 旧时学校<b>dismissal</b>铃声响起。",
     "Register": "literary-reading",
     "Zipf": 3.72
   }

@@ -11,9 +11,9 @@
     "Word": "take",
     "Phonetic": "英 [teɪk]，美 [teɪk]",
     "Meaning": "v. 拿；取；带走；接受；花费等",
-    "Example": "Marilla took Anne to Green Gables to live with her and Matthew.",
-    "ExampleTranslator": "玛丽拉把安妮带到绿山墙，让她和自己以及马修一起生活。",
-    "AIHelp": "<p><strong>提示</strong>：taken是take的过去分词。</p><p><strong>对比近义词</strong>：take、bring、fetch都有“拿”的意思，take强调从说话者处带走，如Take this book to the library.；bring强调带到说话者处，如Bring the book to me.；fetch强调去取再带回，如Fetch the doctor.。</p><p><strong>造句强化（日常）</strong>：I take a walk every morning.（我每天早上散步。）</p>"
+    "Example": "I’ll lay it and your bag on the hall table,” Anne took off her hat meekly.",
+    "ExampleTranslator": "“我把帽子和你的包放在大厅桌子上，”安妮温顺地摘下帽子。",
+    "AIHelp": "<p><strong>提示</strong>：took 是 take 的过去式，taken 是过去分词。</p><p><strong>对比近义词</strong>：take 强调从说话者身边带走，bring 强调带到说话者这里，fetch 强调“去取再带回”。</p><p><strong>情节提示</strong>：把安妮带回绿山墙的是马修，不是玛丽拉；她去车站原本是被接来的。</p>"
   },
   {
     "Word": "accordingly",
@@ -21,7 +21,7 @@
     "Meaning": "adv. 因此；于是；相应地",
     "Example": "The weather was bad, accordingly, we canceled the picnic planned in the backyard.",
     "ExampleTranslator": "天气很糟糕，因此我们取消了在后院计划的野餐。",
-    "AIHelp": "<p><strong>词根联想记忆法</strong>：来自according（相符的）+ -ly（副词后缀）→ 相符地→相应地，进而引申为因此。</p><p><strong>职场场景造句</strong>：Please adjust your work plan accordingly to the new requirements.（请根据新要求相应地调整你的工作计划。）</p>"
+    "AIHelp": "<p><strong>词根联想记忆法</strong>：来自according（相符的）+ -ly（副词后缀）→ 相符地→相应地，进而引申为因此。</p>"
   },
   {
     "Word": "set",
@@ -47,7 +47,7 @@
     "Meaning": "【书面·阅读】adj. 不足的；缺乏的；少量的 vt. 节省；限制",
     "Example": "There was scant food in the house, so Marilla had to go to the town to buy some.",
     "ExampleTranslator": "家里食物不多了，所以玛丽拉得去镇上买一些。",
-    "AIHelp": "<p><strong>谐音记忆</strong>：“ scant ” 谐音 “ 死看它 ”，想象面对不足的（scant）资源，只能死死地看着它，记起来是不是很容易？</p><p><strong>职场场景造句</strong>：We have scant time to finish this project, so we need to work overtime.（我们完成这个项目的时间不足，所以需要加班。）</p>",
+    "AIHelp": "<p><strong>谐音记忆</strong>：“ scant ” 谐音 “ 死看它 ”，想象面对不足的（scant）资源，只能死死地看着它，记起来是不是很容易？</p>",
     "Register": "literary-reading",
     "Zipf": 3.1
   },
@@ -89,7 +89,7 @@
     "Meaning": "adv. 可能；也许；大概",
     "Example": "Can you possibly come to Green Gables this weekend to visit Anne?",
     "ExampleTranslator": "这个周末你有可能来绿山墙看望安妮吗？",
-    "AIHelp": "<p><strong>词根联想记忆法</strong>：来自possible（可能的）+ -ly（副词后缀）→ 可能地。</p><p><strong>职场场景造句</strong>：We can't possibly finish the task without more help.（没有更多帮助，我们不可能完成这项任务。）</p>"
+    "AIHelp": "<p><strong>词根联想记忆法</strong>：来自possible（可能的）+ -ly（副词后缀）→ 可能地。</p>"
   },
   {
     "Word": "fellow",
@@ -97,7 +97,7 @@
     "Meaning": "n. 男人；家伙；同事；同类 adj. 同类的；同伴的",
     "Example": "The fellow who delivered the goods to Green Gables was very friendly to Anne.",
     "ExampleTranslator": "给绿山墙送货的那个家伙对安妮非常友好。",
-    "AIHelp": "<p><strong>场景记忆</strong>：想象绿山墙来了一个陌生的家伙（fellow），和安妮打招呼的场景，就能记住这个词啦。</p><p><strong>职场场景造句</strong>：He is a good fellow to work with.（和他一起工作是个不错的同事。）</p>"
+    "AIHelp": "<p><strong>场景记忆</strong>：想象绿山墙来了一个陌生的家伙（fellow），和安妮打招呼的场景，就能记住这个词啦。</p>"
   },
   {
     "Word": "man",
@@ -113,7 +113,7 @@
     "Meaning": "v. 建立；创立；创办；找到（find的过去式和过去分词）",
     "Example": "The small school near Green Gables was founded by a kind lady many years ago.",
     "ExampleTranslator": "绿山墙附近的那所小学校是许多年前一位善良的女士创办的。",
-    "AIHelp": "<p><strong>提示</strong>：founded是found的过去分词和过去式，found作动词有“建立”之意，同时它也是find的过去式和过去分词，意为“找到”。</p><p><strong>词根联想记忆法</strong>：found有“建立”的意思，如foundation（基础；基金会）就是由它变形而来。</p><p><strong>职场场景造句</strong>：The company was founded in 1990.（这家公司成立于1990年。）</p>"
+    "AIHelp": "<p><strong>提示</strong>：founded是found的过去分词和过去式，found作动词有“建立”之意，同时它也是find的过去式和过去分词，意为“找到”。</p><p><strong>词根联想记忆法</strong>：found有“建立”的意思，如foundation（基础；基金会）就是由它变形而来。</p>"
   },
   {
     "Word": "homestead",
@@ -129,9 +129,9 @@
     "Word": "far",
     "Phonetic": "英 [fɑː(r)]，美 [fɑːr]",
     "Meaning": "adj. 远的；遥远的；久远的 adv. 远；遥远地；久远地",
-    "Example": "The furthest house from Green Gables is where Diana lives, but Anne still visits her often.",
-    "ExampleTranslator": "离绿山墙最远的房子是戴安娜住的地方，但安妮仍然经常去看望她。",
-    "AIHelp": "<p><strong>提示</strong>：furthest是far的最高级形式，far的比较级是farther/further，最高级是farthest/furthest。</p><p><strong>对比记忆</strong>：farther强调距离上的远，further强调程度上的进一步，如I can't walk any farther.（我走不动更远了。）；We need further discussion.（我们需要进一步讨论。）</p>"
+    "Example": "Father and mother had both come from places far away and it was well known they hadn’t any relatives living.",
+    "ExampleTranslator": "爸爸妈妈都来自很远的地方，谁都知道他们没有亲人住在这一带。",
+    "AIHelp": "<p><strong>提示</strong>：far 的比较级 farther/further，最高级 farthest/furthest。</p><p><strong>对比记忆</strong>：farther 指距离更远，further 指“进一步”；far away 作表语或后置定语都可。</p>"
   },
   {
     "Word": "land",
@@ -163,7 +163,7 @@
     "Meaning": "v. 迈步；踏；踩 n. 步；脚步；步骤；台阶",
     "Example": "Matthew stepped carefully over the stones in the yard to avoid falling.",
     "ExampleTranslator": "马修小心翼翼地跨过院子里的石头，以免摔倒。",
-    "AIHelp": "<p><strong>提示</strong>：stepped是step的过去分词和过去式。</p><p><strong>场景记忆</strong>：想象马修在绿山墙的院子里迈步（step）的样子，记住这个场景，同时注意过去式是stepped。</p><p><strong>职场场景造句</strong>：We need to take the first step to solve this problem.（我们需要迈出解决这个问题的第一步。）</p>"
+    "AIHelp": "<p><strong>提示</strong>：stepped是step的过去分词和过去式。</p><p><strong>场景记忆</strong>：想象马修在绿山墙的院子里迈步（step）的样子，记住这个场景，同时注意过去式是stepped。</p>"
   },
   {
     "Word": "rut",
@@ -213,7 +213,7 @@
     "Meaning": "n. 公司；陪伴；同伴；连队",
     "Example": "Anne enjoyed the company of Diana, and they spent a lot of time together.",
     "ExampleTranslator": "安妮喜欢有戴安娜陪伴，她们一起度过了很多时光。",
-    "AIHelp": "<p><strong>多场景记忆</strong>：在绿山墙的安妮中，company是“陪伴”；在职场场景中，company是“公司”，如She works in a big company.（她在一家大公司工作。）</p><p><strong>词根联想记忆法</strong>：com-（一起）+ pan（面包）+ -y→ 一起分享面包的人→同伴；陪伴，进而引申为公司。</p>"
+    "AIHelp": "<p><strong>词根联想记忆法</strong>：com-（一起）+ pan（面包）+ -y→ 一起分享面包的人→同伴；陪伴，进而引申为公司。</p>"
   },
   {
     "Word": "rather",
@@ -235,9 +235,9 @@
     "Word": "hang",
     "Phonetic": "英 [hæŋ]，美 [hæŋ]",
     "Meaning": "v. 悬挂；垂下；吊死；绞死 n. 悬挂方式；下垂",
-    "Example": "Anne hanged the painting on the wall of her room in Green Gables.",
-    "ExampleTranslator": "安妮把那幅画挂在了她在绿山墙房间的墙上。",
-    "AIHelp": "<p><strong>提示</strong>：hanged是hang的过去分词和过去式，hang表示“吊死；绞死”时，过去式和过去分词是hanged；表示“悬挂”时，过去式和过去分词是hung。</p><p><strong>场景记忆</strong>：想象安妮在绿山墙挂（hang）东西的场景，注意不同含义的过去式和过去分词变化。</p><p><strong>日常场景造句</strong>：She hung her coat on the hook.（她把外套挂在了钩子上。）</p>"
+    "Example": "The walls are hung with gold and silver brocade tapestry.",
+    "ExampleTranslator": "墙上挂着金、银色的织锦壁毯。",
+    "AIHelp": "<p><strong>提示</strong>：表示“悬挂”时过去式/过去分词是 hung；只有“绞死”才用 hanged。</p><p><strong>书中场景</strong>：安妮盯着挂在两扇窗之间墙上的那幅画出神。</p>"
   },
   {
     "Word": "Irishman",
@@ -263,7 +263,7 @@
     "Meaning": "adj. 精确的；准确的；确切的；严谨的",
     "Example": "Marilla liked to give precise instructions when Anne was doing housework.",
     "ExampleTranslator": "当安妮做家务时，玛丽拉喜欢给出精确的指示。",
-    "AIHelp": "<p><strong>词根联想记忆法</strong>：pre-（预先）+ cis（切割，如decide决定）+ -e→ 预先切割好的→精确的。</p><p><strong>职场场景造句</strong>：We need precise data to support our decision.（我们需要精确的数据来支持我们的决定。）</p>"
+    "AIHelp": "<p><strong>词根联想记忆法</strong>：pre-（预先）+ cis（切割，如decide决定）+ -e→ 预先切割好的→精确的。</p>"
   },
   {
     "Word": "yard",
@@ -313,7 +313,7 @@
     "Meaning": "adv. 私下地；秘密地；私自地",
     "Example": "Anne told Diana her secret privately under the old tree in the backyard.",
     "ExampleTranslator": "安妮在后院的老树下私下告诉了戴安娜她的秘密。",
-    "AIHelp": "<p><strong>词根联想记忆法</strong>：来自private（私人的；秘密的）+ -ly（副词后缀）→ 私下地；秘密地。</p><p><strong>职场场景造句</strong>：The manager talked to him privately about his work performance.（经理私下和他谈了他的工作表现。）</p>"
+    "AIHelp": "<p><strong>词根联想记忆法</strong>：来自private（私人的；秘密的）+ -ly（副词后缀）→ 私下地；秘密地。</p>"
   },
   {
     "Word": "opinion",
@@ -343,10 +343,10 @@
   },
   {
     "Word": "proverbial",
-    "Phonetic": "英 [prəˈvɜːbiəl]，美 [prəˈvɜːrbial]",
-    "Meaning": "【书面·阅读】adj. 众所周知的；谚语的； proverb 中常出现的",
+    "Phonetic": "英 [prəˈvɜːbiəl]，美 [prəˈvɜːrbiəl]",
+    "Meaning": "【书面·阅读】adj. 众所周知的；出自谚语的；像谚语里说的那种",
     "Example": "The proverbial kindness of the people in Avonlea made Anne feel at home.",
-    "ExampleTranslator": "埃文利镇人众所周知的善良让安妮感到宾至如归。",
+    "ExampleTranslator": "阿冯利镇人众所周知的善良让安妮感到宾至如归。",
     "AIHelp": "<p><strong>词根联想记忆法</strong>：来自proverb（谚语；格言）+ -ial（形容词后缀）→ 谚语的；众所周知的。</p><p><strong>场景记忆</strong>：想象一个像绿山墙所在小镇一样，人们有着众所周知（proverbial）的善良的地方，记住这个词。</p><p><strong>日常场景造句</strong>：The proverbial honesty of the old man is admired by everyone.（这位老人众所周知的诚实受到每个人的钦佩。）</p>",
     "Register": "literary-reading",
     "Zipf": 3.13
@@ -372,121 +372,121 @@
   {
     "Word": "rap",
     "Phonetic": "英 [ræp]，美 [ræp]",
-    "Meaning": "动词，意为‘轻敲、急敲’；也可指‘说唱音乐’。在日常中常用于‘rap on the door’（敲门）。",
+    "Meaning": "v. 轻敲；急敲",
     "Example": "Anne rapped lightly on Marilla’s bedroom door before entering with a tray of tea.",
     "ExampleTranslator": "安妮端着茶盘进来前，轻轻地敲了敲玛丽拉的卧室门。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🚪 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>rap</strong><br>• rapped = 过去式/过去分词（原文件为 rapped，已还原）<br>✅ 场景记忆：<br>- Rap on wood（敲木头求好运）<br>- Rap your knuckles on the table<br>🔁 近义：knock, tap<br>💡 联想：‘Rap = quick, sharp sound — not a song here!’</p>"
+    "AIHelp": "<p>🚪 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>rap</strong><br>• rapped = 过去式/过去分词（原文件为 rapped，已还原）<br>✅ 场景记忆：<br>- Rap on wood（敲木头求好运）<br>- Rap your knuckles on the table<br>🔁 近义：knock, tap<br>💡 联想：‘Rap = quick, sharp sound — not a song here!’</p><p>词形说明：也可指‘说唱音乐’。在日常中常用于‘rap on the door’（敲门）。</p>"
   },
   {
     "Word": "bid",
     "Phonetic": "英 [bɪd]，美 [bɪd]",
-    "Meaning": "动词，意为‘吩咐、出价、祝（晚安等）’；古语/文学用法常见于‘she bade him goodbye’。",
+    "Meaning": "v. 吩咐；出价；祝（晚安等）",
     "Example": "Marilla bade Anne to tidy the parlor before the minister arrived.",
     "ExampleTranslator": "玛丽拉吩咐安妮在牧师到来前把客厅收拾整齐。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>📜 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>bid</strong><br>• bidden = 过去分词（古体，现代多用 bid/bade）<br>✅ 文学用法：<br>- Bid farewell<br>- Bid someone do something<br>🔁 现代替代：ask, tell, instruct<br>💡 记忆：‘Bid = old-fashioned command — think “Marilla’s tone”!’</p>"
+    "AIHelp": "<p>📜 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>bid</strong><br>• bidden = 过去分词（古体，现代多用 bid/bade）<br>✅ 文学用法：<br>- Bid farewell<br>- Bid someone do something<br>🔁 现代替代：ask, tell, instruct<br>💡 记忆：‘Bid = old-fashioned command — think “Marilla’s tone”!’</p><p>词形说明：古语/文学用法常见于‘she bade him goodbye’。</p>"
   },
   {
     "Word": "cheerful",
-    "Phonetic": "英 [ˈtʃɪəfl]，美 [ˈtʃɪrf l]",
-    "Meaning": "形容词，意为‘愉快的、乐观的’；是安妮性格的核心特征之一。",
+    "Phonetic": "英 [ˈtʃɪəfl]，美 [ˈtʃɪrfəl]",
+    "Meaning": "adj. 愉快的；乐观的",
     "Example": "Despite the rain, Anne remained cheerful, imagining the clouds as silver-lined chariots.",
     "ExampleTranslator": "尽管下雨，安妮依然兴致勃勃，把云朵想象成镶着银边的战车。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🌈 <strong>词根 + 小说联想</strong>：<br>• Cheer + -ful → full of cheer<br>✅ 安妮式思维：<br>- Find joy in small things<br>- Turn gloom into wonder<br>🔁 近义：joyful, upbeat, sunny<br>💡 口诀：‘Cheerful = choose joy, like Anne does!’</p>"
+    "AIHelp": "<p>🌈 <strong>词根 + 小说联想</strong>：<br>• Cheer + -ful → full of cheer<br>✅ 安妮式思维：<br>- Find joy in small things<br>- Turn gloom into wonder<br>🔁 近义：joyful, upbeat, sunny<br>💡 口诀：‘Cheerful = choose joy, like Anne does!’</p><p>词形说明：是安妮性格的核心特征之一。</p>"
   },
   {
     "Word": "apartment",
     "Phonetic": "英 [əˈpɑːtmənt]，美 [əˈpɑːrtmənt]",
-    "Meaning": "名词，意为‘公寓套房’；在19世纪末加拿大乡村语境中较少见，但可用于对比城乡生活。",
-    "Example": "Rachel Lynde once remarked that city folk lived in tiny apartments with no room for a proper garden.",
-    "ExampleTranslator": "瑞秋·林德曾评论说，城里人住在狭小的公寓里，连个像样的花园都容不下。",
+    "Meaning": "n. 房间；整套房间（本书用旧义，指一整间屋子；现代英语多指公寓套房）",
+    "Example": "The whole apartment was of a rigidity not to be described in words, but which sent a shiver to the very marrow of Anne’s bones.",
+    "ExampleTranslator": "那间屋子整个儿冷板板的，无法用言语形容，直叫安妮从骨头缝里发颤。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🏙️ <strong>文化对比</strong>：<br>• Apartment（美）= Flat（英）<br>✅ 小说背景：<br>- Avonlea = rural, houses with yards<br>- Apartments = urban, modern (to them)<br>🔁 近义：flat, unit, suite<br>💡 联想：‘Green Gables vs. gray apartment — Anne would choose trees!’</p>"
+    "AIHelp": "<p><strong>义项提醒</strong>：19 世纪英语里 apartment 常指“一间屋子”，并非现代的“公寓楼”；本书正是这一旧义。</p><p><strong>书中场景</strong>：安妮被带去见雷切尔·林德太太，那间客厅的气氛冷硬得让她害怕。</p>"
   },
   {
     "Word": "painfully",
     "Phonetic": "英 [ˈpeɪnfəli]，美 [ˈpeɪnfəli]",
-    "Meaning": "副词，意为‘痛苦地、令人难堪地’；在小说中常描述社交尴尬或情感煎熬。",
+    "Meaning": "adv. 痛苦地；令人难堪地",
     "Example": "Anne felt painfully shy when asked to recite in front of the entire school.",
     "ExampleTranslator": "当被要求在全校面前背诵时，安妮感到极度羞怯。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>😳 <strong>情感强化</strong>：<br>• Pain + -ful + -ly → in a way that causes emotional pain<br>✅ 小说场景：<br>- Painfully aware of her red hair<br>- Painfully awkward moments<br>🔁 近义：acutely, excruciatingly, embarrassingly<br>💡 对比：physical pain vs. social pain</p>"
+    "AIHelp": "<p>😳 <strong>情感强化</strong>：<br>• Pain + -ful + -ly → in a way that causes emotional pain<br>✅ 小说场景：<br>- Painfully aware of her red hair<br>- Painfully awkward moments<br>🔁 近义：acutely, excruciatingly, embarrassingly<br>💡 对比：physical pain vs. social pain</p><p>词形说明：在小说中常描述社交尴尬或情感煎熬。</p>"
   },
   {
     "Word": "appearance",
     "Phonetic": "英 [əˈpɪərəns]，美 [əˈpɪrəns]",
-    "Meaning": "名词，意为‘外貌、出现’；在小说中常涉及对安妮“瘦小、雀斑、红发”的外貌评价。",
+    "Meaning": "n. 外貌；出现",
     "Example": "Though plain in appearance, Anne’s eyes sparkled with imagination and spirit.",
     "ExampleTranslator": "尽管相貌平凡，安妮的眼睛却闪烁着想象力与活力。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>👀 <strong>词根记忆</strong>：<br>• Appear + -ance → the state of appearing<br>✅ 双重含义：<br>- Physical look<br>- Act of showing up<br>🔁 近义：look, presence, aspect<br>💡 安妮金句：‘Looks aren’t everything — but oh, how I wish for puffed sleeves!’</p>"
+    "AIHelp": "<p>👀 <strong>词根记忆</strong>：<br>• Appear + -ance → the state of appearing<br>✅ 双重含义：<br>- Physical look<br>- Act of showing up<br>🔁 近义：look, presence, aspect<br>💡 安妮金句：‘Looks aren’t everything — but oh, how I wish for puffed sleeves!’</p><p>词形说明：在小说中常涉及对安妮“瘦小、雀斑、红发”的外貌评价。</p>"
   },
   {
     "Word": "unused",
     "Phonetic": "英 [ʌnˈjuːzd]，美 [ʌnˈjuːzd]",
-    "Meaning": "形容词，意为‘未使用的、不习惯的’；在小说中可指物品或情感状态。",
+    "Meaning": "adj. 未使用的；不习惯的",
     "Example": "The east gable room was unused for years until Marilla decided to give it to Anne.",
     "ExampleTranslator": "东山墙房间多年来一直空置，直到玛丽拉决定把它给安妮。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🪟 <strong>构词分析</strong>：<br>• Un- + used → not used<br>✅ 小说关键空间：<br>- Unused room = symbol of neglect → becomes Anne’s sanctuary<br>🔁 近义：unoccupied, idle, untouched<br>💡 联想：‘Unused doesn’t mean unlovable — just waiting for imagination!’</p>"
+    "AIHelp": "<p>🪟 <strong>构词分析</strong>：<br>• Un- + used → not used<br>✅ 小说关键空间：<br>- Unused room = symbol of neglect → becomes Anne’s sanctuary<br>🔁 近义：unoccupied, idle, untouched<br>💡 联想：‘Unused doesn’t mean unlovable — just waiting for imagination!’</p><p>词形说明：在小说中可指物品或情感状态。</p>"
   },
   {
     "Word": "parlor",
     "Phonetic": "英 [ˈpɑːlə(r)]，美 [ˈpɑːrlər]",
-    "Meaning": "【书面·阅读】名词，意为‘客厅（尤指正式接待客人的房间）’；在《绿山墙的安妮》中是家庭礼仪的象征空间。",
+    "Meaning": "【书面·阅读】n. 客厅（尤指正式接待客人的房间）",
     "Example": "Sunday afternoons were spent in the parlor, where visitors sipped tea and discussed church matters.",
     "ExampleTranslator": "星期天下午，大家在客厅里度过，访客一边喝茶，一边讨论教会事务。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🫖 <strong>历史语境</strong>：<br>• Parlor = formal sitting room (vs. everyday kitchen)<br>✅ 小说细节：<br>- Marilla keeps parlor spotless<br>- Anne fears breaking parlor ornaments<br>🔁 近义：drawing room, sitting room<br>💡 文化提示：‘Parlor = stage for social performance in 19th c.’</p>",
+    "AIHelp": "<p>🫖 <strong>历史语境</strong>：<br>• Parlor = formal sitting room (vs. everyday kitchen)<br>✅ 小说细节：<br>- Marilla keeps parlor spotless<br>- Anne fears breaking parlor ornaments<br>🔁 近义：drawing room, sitting room<br>💡 文化提示：‘Parlor = stage for social performance in 19th c.’</p><p>词形说明：在《绿山墙的安妮》中是家庭礼仪的象征空间。</p>",
     "Register": "literary-reading",
     "Zipf": 3.34
   },
   {
     "Word": "east",
     "Phonetic": "英 [iːst]，美 [iːst]",
-    "Meaning": "名词/形容词，意为‘东方、东面的’；在小说中常用于描述房间朝向（如 east gable）。",
+    "Meaning": "n./adj. 东方；东面的",
     "Example": "Anne loved her east-facing window because it caught the first light of dawn.",
     "ExampleTranslator": "安妮喜欢她朝东的窗户，因为它能捕捉到黎明的第一缕光。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🌅 <strong>方向词 + 情感</strong>：<br>• East = sunrise, hope, new beginnings<br>✅ 小说象征：<br>- East gable = Anne’s dream space<br>- Light = imagination<br>🔁 近义：oriental（少用）, eastern<br>💡 联想：‘East = where dreams begin, like Anne’s life at Green Gables!’</p>"
+    "AIHelp": "<p>🌅 <strong>方向词 + 情感</strong>：<br>• East = sunrise, hope, new beginnings<br>✅ 小说象征：<br>- East gable = Anne’s dream space<br>- Light = imagination<br>🔁 近义：oriental（少用）, eastern<br>💡 联想：‘East = where dreams begin, like Anne’s life at Green Gables!’</p><p>词形说明：在小说中常用于描述房间朝向（如 east gable）。</p>"
   },
   {
     "Word": "west",
     "Phonetic": "英 [west]，美 [west]",
-    "Meaning": "名词/形容词，意为‘西方、西面的’；常与 east 对比，营造空间感。",
+    "Meaning": "n./adj. 西方；西面的",
     "Example": "The west orchard bloomed later than the east one, giving Anne two rounds of cherry blossom joy.",
     "ExampleTranslator": "西边的果园比东边的开得晚些，让安妮享受了两轮樱花盛开的喜悦。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🌇 <strong>地理 + 季节</strong>：<br>• West = sunset, maturity, reflection<br>✅ 小说中的自然节奏：<br>- East: morning energy<br>- West: evening calm<br>🔁 近义：western<br>💡 对比记忆：‘East rises, west sets — both beautiful in Avonlea.’</p>"
+    "AIHelp": "<p>🌇 <strong>地理 + 季节</strong>：<br>• West = sunset, maturity, reflection<br>✅ 小说中的自然节奏：<br>- East: morning energy<br>- West: evening calm<br>🔁 近义：western<br>💡 对比记忆：‘East rises, west sets — both beautiful in Avonlea.’</p><p>词形说明：常与 east 对比，营造空间感。</p>"
   },
   {
     "Word": "mellow",
     "Phonetic": "英 [ˈmeləʊ]，美 [ˈmeloʊ]",
-    "Meaning": "【书面·阅读】形容词，意为‘柔和的、醇厚的、成熟的’；可形容光线、声音、性格或水果。",
+    "Meaning": "【书面·阅读】adj. 柔和的；醇厚的；成熟的",
     "Example": "The mellow afternoon light turned the birch trunks golden, and Anne called it ‘fairy bark.’",
     "ExampleTranslator": "柔和的午后阳光将白桦树干染成金色，安妮称它为‘仙女树皮’。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🍯 <strong>感官联想</strong>：<br>• Mellow = soft, rich, smooth<br>✅ 多场景适用：<br>- Mellow voice<br>- Mellow cheese<br>- Mellow personality (like Matthew)<br>🔁 近义：soft, gentle, ripe<br>💡 谐音：‘Mellow = mel-low → honey-like flow!’</p>",
+    "AIHelp": "<p>🍯 <strong>感官联想</strong>：<br>• Mellow = soft, rich, smooth<br>✅ 多场景适用：<br>- Mellow voice<br>- Mellow cheese<br>- Mellow personality (like Matthew)<br>🔁 近义：soft, gentle, ripe<br>💡 谐音：‘Mellow = mel-low → honey-like flow!’</p><p>词形说明：可形容光线、声音、性格或水果。</p>",
     "Register": "literary-reading",
     "Zipf": 3.32
   },
   {
     "Word": "whence",
     "Phonetic": "英 [wens]，美 [wens]",
-    "Meaning": "【书面·阅读】副词，意为‘从何处’（古语/文学用语）；现代英语中多用 ‘from where’。",
+    "Meaning": "【书面·阅读】adv. 从何处（古语/文学用语）",
     "Example": "‘Whence comes this sudden joy?’ Marilla asked, watching Anne dance through the kitchen.",
     "ExampleTranslator": "“这突如其来的喜悦是从哪儿来的？”玛丽拉看着安妮在厨房里跳舞，问道。",
     "Audio": "",
@@ -498,184 +498,184 @@
   {
     "Word": "glimpse",
     "Phonetic": "英 [ɡlɪmps]，美 [ɡlɪmps]",
-    "Meaning": "名词/动词，意为‘一瞥、短暂看见’；常用于捕捉美好瞬间。",
+    "Meaning": "n./v. 一瞥；短暂看见",
     "Example": "Through the trees, Anne caught a glimpse of the sea sparkling like scattered diamonds.",
     "ExampleTranslator": "透过树林，安妮瞥见大海如散落的钻石般闪闪发光。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>✨ <strong>视觉动词</strong>：<br>• Glimpse = quick, partial view<br>✅ 安妮式浪漫：<br>- Glimpse of beauty<br>- Glimpse into someone’s soul<br>🔁 近义：peek, glance, sight<br>💡 构词：‘Glimpse sounds like “glint” — both sparkle briefly!’</p>"
+    "AIHelp": "<p>✨ <strong>视觉动词</strong>：<br>• Glimpse = quick, partial view<br>✅ 安妮式浪漫：<br>- Glimpse of beauty<br>- Glimpse into someone’s soul<br>🔁 近义：peek, glance, sight<br>💡 构词：‘Glimpse sounds like “glint” — both sparkle briefly!’</p><p>词形说明：常用于捕捉美好瞬间。</p>"
   },
   {
     "Word": "cherry",
     "Phonetic": "英 [ˈtʃeri]，美 [ˈtʃeri]",
-    "Meaning": "名词，意为‘樱桃’；在小说中是‘The White Way of Delight’（樱桃花道）的核心意象。",
-    "Example": "The cherry trees along the lane were so thick with bloom they looked like snowdrifts kissed by spring.",
-    "ExampleTranslator": "小路两旁的樱桃树花开繁茂，仿佛被春天亲吻过的雪堆。",
+    "Meaning": "n. 樱桃；樱桃树（安妮把窗外那棵开满白花的樱桃树取名叫“雪皇后”）",
+    "Example": "A huge cherry-tree grew outside, so close that its boughs tapped against the house, and it was so thick-set with blossoms that hardly a leaf was to be seen.",
+    "ExampleTranslator": "窗外长着一棵大樱桃树，枝条近得几乎敲到屋子；花开得极密，几乎看不见一片叶子。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🌸 <strong>象征意义</strong>：<br>• Cherry blossoms = beauty, transience, hope<br>✅ 小说名场景：<br>- Anne names the road ‘The White Way of Delight’<br>- Symbol of her new beginning<br>🔁 近义：blossom, bloom<br>💡 联想：‘Cherry = not just fruit, but poetry in motion!’</p>"
+    "AIHelp": "<p><strong>书中名字</strong>：安妮给这棵樱桃树取名 <i>Snow Queen</i>（雪皇后），因为它开得太白；给窗台上的天竺葵取名 <i>Bonny</i>。</p><p><strong>易混提醒</strong>：安妮称为 <i>The White Way of Delight</i>（欣喜的白路）的那条花路是苹果树拱道（the Avenue），不是樱桃花道。</p>"
   },
   {
     "Word": "slender",
     "Phonetic": "英 [ˈslendə(r)]，美 [ˈslendər]",
-    "Meaning": "形容词，意为‘苗条的、纤细的’；常描述安妮的身形或树枝。",
+    "Meaning": "adj. 苗条的；纤细的",
     "Example": "Anne’s slender figure skipped down the path, her arms full of wildflowers.",
     "ExampleTranslator": "安妮纤细的身影蹦跳着沿小路前行，怀里抱满了野花。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🌿 <strong>形象 + 情感</strong>：<br>• Slender = thin but graceful (positive)<br>✅ 对比：<br>- Skinny = negative<br>- Slender = elegant<br>🔁 近义：graceful, slim, delicate<br>💡 安妮视角：‘Slender like a birch — strong yet bending in the wind!’</p>"
+    "AIHelp": "<p>🌿 <strong>形象 + 情感</strong>：<br>• Slender = thin but graceful (positive)<br>✅ 对比：<br>- Skinny = negative<br>- Slender = elegant<br>🔁 近义：graceful, slim, delicate<br>💡 安妮视角：‘Slender like a birch — strong yet bending in the wind!’</p><p>词形说明：常描述安妮的身形或树枝。</p>"
   },
   {
     "Word": "birch",
     "Phonetic": "英 [bɜːtʃ]，美 [bɜːrtʃ]",
-    "Meaning": "名词，意为‘桦树’；在爱德华王子岛乡村景观中常见，象征纯洁与韧性。",
+    "Meaning": "n. 桦树",
     "Example": "The slender birches whispered in the wind, and Anne imagined they were fairy maidens dancing.",
     "ExampleTranslator": "纤细的桦树在风中低语，安妮想象它们是正在跳舞的仙女。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🌳 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>birch</strong><br>• birches = 复数（原文件为 birches，已还原）<br>✅ 自然意象：<br>- White bark = purity<br>- Flexible branches = resilience<br>🔁 近义：aspen, alder<br>💡 联想：‘Birch = nature’s poet — white, whispering, wise.’</p>"
+    "AIHelp": "<p>🌳 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>birch</strong><br>• birches = 复数（原文件为 birches，已还原）<br>✅ 自然意象：<br>- White bark = purity<br>- Flexible branches = resilience<br>🔁 近义：aspen, alder<br>💡 联想：‘Birch = nature’s poet — white, whispering, wise.’</p><p>词形说明：在爱德华王子岛乡村景观中常见，象征纯洁与韧性。</p>"
   },
   {
     "Word": "green",
     "Phonetic": "英 [ɡriːn]，美 [ɡriːn]",
-    "Meaning": "动词，意为‘使变绿、使焕发生机’；也可作形容词（绿色的）。",
+    "Meaning": "v. 使变绿；使焕发生机",
     "Example": "Spring rains greened the fields overnight, and Avonlea seemed to sigh with relief.",
     "ExampleTranslator": "春雨一夜之间让田野焕发生机，阿冯利仿佛松了一口气。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🌱 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>green</strong>（作动词）<br>• greened = 过去式（原文件为 greened，已还原）<br>✅ 动词用法（较少见但诗意）：<br>- The hills greened after rain<br>- Hope greens the heart<br>🔁 形容词更常见：green grass<br>💡 诗歌化表达：‘To green = to bring life!’</p>"
+    "AIHelp": "<p>🌱 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>green</strong>（作动词）<br>• greened = 过去式（原文件为 greened，已还原）<br>✅ 动词用法（较少见但诗意）：<br>- The hills greened after rain<br>- Hope greens the heart<br>🔁 形容词更常见：green grass<br>💡 诗歌化表达：‘To green = to bring life!’</p><p>词形说明：也可作形容词（绿色的）。</p>"
   },
   {
     "Word": "vine",
     "Phonetic": "英 [vaɪn]，美 [vaɪn]",
-    "Meaning": "名词，意为‘藤蔓’；在绿山墙农舍常攀爬在墙壁或篱笆上。",
+    "Meaning": "n. 藤蔓",
     "Example": "Morning glories twined up the porch vine, their blue trumpets greeting the sun.",
     "ExampleTranslator": "牵牛花沿着门廊的藤蔓缠绕而上，蓝色的喇叭花迎接着太阳。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🍇 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>vine</strong><br>• vines = 复数（原文件为 vines，已还原）<br>✅ 园艺意象：<br>- Grapevine = gossip metaphor<br>- Climbing vines = natural decoration<br>🔁 近义：creeper, tendril<br>💡 联想：‘Vine = nature’s internet — connecting everything!’</p>"
+    "AIHelp": "<p>🍇 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>vine</strong><br>• vines = 复数（原文件为 vines，已还原）<br>✅ 园艺意象：<br>- Grapevine = gossip metaphor<br>- Climbing vines = natural decoration<br>🔁 近义：creeper, tendril<br>💡 联想：‘Vine = nature’s internet — connecting everything!’</p><p>词形说明：在绿山墙常攀爬在墙壁或篱笆上。</p>"
   },
   {
     "Word": "sunshine",
     "Phonetic": "英 [ˈsʌnʃaɪn]，美 [ˈsʌnʃaɪn]",
-    "Meaning": "名词，意为‘阳光’；在小说中既是自然现象，也是安妮性格的隐喻。",
+    "Meaning": "n. 阳光",
     "Example": "Matthew said little, but his eyes held sunshine whenever Anne entered the room.",
     "ExampleTranslator": "马修话不多，但每当安妮走进房间，他的眼中便盛满阳光。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>☀️ <strong>双重象征</strong>：<br>• Literal: sunlight<br>• Metaphorical: joy, warmth, hope<br>✅ 安妮效应：<br>- She brings sunshine to Green Gables<br>- Sunshine = antidote to gloom<br>🔁 近义：light, brightness, cheer<br>💡 金句：‘Anne is sunshine with freckles!’</p>"
+    "AIHelp": "<p>☀️ <strong>双重象征</strong>：<br>• Literal: sunlight<br>• Metaphorical: joy, warmth, hope<br>✅ 安妮效应：<br>- She brings sunshine to Green Gables<br>- Sunshine = antidote to gloom<br>🔁 近义：light, brightness, cheer<br>💡 金句：‘Anne is sunshine with freckles!’</p><p>词形说明：在小说中既是自然现象，也是安妮性格的隐喻。</p>"
   },
   {
     "Word": "irresponsible",
     "Phonetic": "英 [ˌɪrɪˈspɒnsəbl]，美 [ˌɪrɪˈspɑːnsəbl]",
-    "Meaning": "【书面·阅读】形容词，意为‘不负责任的’；常用于批评行为，如斯宾塞夫人送错孩子。",
+    "Meaning": "【书面·阅读】adj. 不负责任的",
     "Example": "Sending an orphan without proper records was seen as highly irresponsible by Avonlea standards.",
     "ExampleTranslator": "按照阿冯利的标准，不带完整记录就送来一个孤儿被视为极不负责任的行为。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>⚖️ <strong>词根拆解</strong>：<br>• Ir-（否定）+ responsible → not responsible<br>✅ 社会规范关键词：<br>- Irresponsible parenting<br>- Irresponsible promises<br>🔁 近义：careless, reckless, negligent<br>💡 对比：responsible（可靠） vs. irresponsible（不可靠）</p>",
+    "AIHelp": "<p>⚖️ <strong>词根拆解</strong>：<br>• Ir-（否定）+ responsible → not responsible<br>✅ 社会规范关键词：<br>- Irresponsible parenting<br>- Irresponsible promises<br>🔁 近义：careless, reckless, negligent<br>💡 对比：responsible（可靠） vs. irresponsible（不可靠）</p><p>词形说明：常用于批评行为，如斯宾塞夫人送错孩子。</p>",
     "Register": "literary-reading",
     "Zipf": 3.67
   },
   {
     "Word": "seriously",
     "Phonetic": "英 [ˈsɪəriəsli]，美 [ˈsɪriəsli]",
-    "Meaning": "副词，意为‘认真地、严重地’；在对话中强调态度或后果。",
+    "Meaning": "adv. 认真地；严重地",
     "Example": "‘You must study seriously if you wish to teach,’ Miss Stacy told Anne firmly.",
-    "ExampleTranslator": "“如果你想当老师，就必须认真学习，”斯塔西小姐坚定地告诉安妮。",
+    "ExampleTranslator": "“如果你想当老师，就必须认真学习，”斯泰西小姐坚定地告诉安妮。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>📚 <strong>语气强化</strong>：<br>• Serious + -ly → in a serious manner<br>✅ 教育场景：<br>- Take seriously<br>- Speak seriously<br>🔁 近义：earnestly, gravely, intently<br>💡 注意：≠ ‘seriously?’ as slang（表惊讶）</p>"
+    "AIHelp": "<p>📚 <strong>语气强化</strong>：<br>• Serious + -ly → in a serious manner<br>✅ 教育场景：<br>- Take seriously<br>- Speak seriously<br>🔁 近义：earnestly, gravely, intently<br>💡 注意：≠ ‘seriously?’ as slang（表惊讶）</p><p>词形说明：在对话中强调态度或后果。</p>"
   },
   {
     "Word": "lay",
     "Phonetic": "英 [leɪ]，美 [leɪ]",
-    "Meaning": "动词，意为‘放置、铺设’；注意与 lie（躺）区分。",
+    "Meaning": "v. 放置；铺设",
     "Example": "Anne carefully laid the embroidered handkerchief on Marilla’s pillow as a gift.",
     "ExampleTranslator": "安妮小心翼翼地把绣花手帕放在玛丽拉的枕头上作为礼物。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🧺 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>lay</strong>（及物动词）<br>• laid = 过去式/过去分词（原文件为 laid，已还原）<br>✅ 易混点：<br>- Lay (something) down<br>- Lie (oneself) down<br>🔁 近义：place, put, set<br>💡 口诀：‘Lay needs an object — you lay a book, not yourself!’</p>"
+    "AIHelp": "<p>🧺 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>lay</strong>（及物动词）<br>• laid = 过去式/过去分词（原文件为 laid，已还原）<br>✅ 易混点：<br>- Lay (something) down<br>- Lie (oneself) down<br>🔁 近义：place, put, set<br>💡 口诀：‘Lay needs an object — you lay a book, not yourself!’</p><p>词形说明：注意与 lie（躺）区分。</p>"
   },
   {
     "Word": "fairly",
     "Phonetic": "英 [ˈfeəli]，美 [ˈferli]",
-    "Meaning": "副词，意为‘相当、公平地’；在小说中既可表程度，也可表公正。",
+    "Meaning": "adv. 相当；公平地",
     "Example": "The cake was fairly good, though Anne thought it lacked enough cinnamon.",
     "ExampleTranslator": "蛋糕相当不错，尽管安妮觉得肉桂放得不够。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>⚖️ <strong>双义副词</strong>：<br>1. Fairly good = quite good（程度）<br>2. Treat fairly = justly（公正）<br>✅ 语境判断：<br>- Fairly large room<br>- Judge fairly<br>🔁 近义（程度）：quite, reasonably<br>💡 注意：≠ ‘very’ — fairly is weaker</p>"
+    "AIHelp": "<p>⚖️ <strong>双义副词</strong>：<br>1. Fairly good = quite good（程度）<br>2. Treat fairly = justly（公正）<br>✅ 语境判断：<br>- Fairly large room<br>- Judge fairly<br>🔁 近义（程度）：quite, reasonably<br>💡 注意：≠ ‘very’ — fairly is weaker</p><p>词形说明：在小说中既可表程度，也可表公正。</p>"
   },
   {
     "Word": "mental",
     "Phonetic": "英 [ˈmentl]，美 [ˈmentl]",
-    "Meaning": "形容词，意为‘精神的、智力的’；在小说中可指‘mental pictures’（心理图像）。",
+    "Meaning": "adj. 精神的；智力的",
     "Example": "Anne’s mental pictures were so vivid she often forgot where she was walking.",
     "ExampleTranslator": "安妮心中的画面如此生动，常常忘了自己走到哪儿了。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🧠 <strong>认知科学关联</strong>：<br>• Mental = of the mind<br>✅ 安妮特质：<br>- Rich mental imagery<br>- Mental escape from reality<br>🔁 近义：intellectual, cognitive, psychological<br>💡 联想：‘Mental = mind’s eye — where Anne lives half the time!’</p>"
+    "AIHelp": "<p>🧠 <strong>认知科学关联</strong>：<br>• Mental = of the mind<br>✅ 安妮特质：<br>- Rich mental imagery<br>- Mental escape from reality<br>🔁 近义：intellectual, cognitive, psychological<br>💡 联想：‘Mental = mind’s eye — where Anne lives half the time!’</p><p>词形说明：在小说中可指‘mental pictures’（心理图像）。</p>"
   },
   {
     "Word": "plate",
     "Phonetic": "英 [pleɪt]，美 [pleɪt]",
-    "Meaning": "名词，意为‘盘子’；在日常家务或待客场景中常见。",
+    "Meaning": "n. 盘子",
     "Example": "Marilla polished every plate until it shone, preparing for the church picnic.",
-    "ExampleTranslations": "玛丽拉把每个盘子都擦得锃亮，为教会野餐做准备。",
+    "ExampleTranslator": "玛丽拉把每个盘子都擦得锃亮，为教会野餐做准备。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🍽️ <strong>原形还原说明</strong>：<br>✅ 原形：<strong>plate</strong><br>• plates = 复数（原文件为 plates，已还原）<br>✅ 家务场景：<br>- Set the plates<br>- Stack the plates<br>🔁 近义：dish, platter<br>💡 趣味：‘Plate = stage for food — and for Marilla’s perfectionism!’</p>"
+    "AIHelp": "<p>🍽️ <strong>原形还原说明</strong>：<br>✅ 原形：<strong>plate</strong><br>• plates = 复数（原文件为 plates，已还原）<br>✅ 家务场景：<br>- Set the plates<br>- Stack the plates<br>🔁 近义：dish, platter<br>💡 趣味：‘Plate = stage for food — and for Marilla’s perfectionism!’</p><p>词形说明：在日常家务或待客场景中常见。</p>"
   },
   {
     "Word": "expect",
     "Phonetic": "英 [ɪkˈspekt]，美 [ɪkˈspekt]",
-    "Meaning": "动词，意为‘期待、预料’；在小说开头，卡思伯特兄妹 expect a boy。",
+    "Meaning": "v. 期待；预料",
     "Example": "Matthew did not expect to find a talkative girl with red braids at the station.",
     "ExampleTranslator": "马修没想到会在车站遇到一个扎着红辫子、喋喋不休的女孩。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🚂 <strong>原形还原说明</strong>：<br>✅ 原形：<<strong>expect</strong><br>• expecting = 现在分词（原文件为 expecting，已还原）<br>• expected = 过去分词（原文件有 expected，合并处理）<br>✅ 关键情节驱动词：<br>- Expectation vs. reality<br>- Don’t expect, be surprised!<br>🔁 近义：anticipate, look forward to<br>💡 安妮启示：‘Life is sweeter when expectations are shattered by joy.’</p>"
+    "AIHelp": "<p>🚂 <strong>原形还原说明</strong>：<br>✅ 原形：<<strong>expect</strong><br>• expecting = 现在分词（原文件为 expecting，已还原）<br>• expected = 过去分词（原文件有 expected，合并处理）<br>✅ 关键情节驱动词：<br>- Expectation vs. reality<br>- Don’t expect, be surprised!<br>🔁 近义：anticipate, look forward to<br>💡 安妮启示：‘Life is sweeter when expectations are shattered by joy.’</p><p>词形说明：在小说开头，卡思伯特兄妹 expect a boy。</p>"
   },
   {
     "Word": "dish",
     "Phonetic": "英 [dɪʃ]，美 [dɪʃ]",
-    "Meaning": "名词，意为‘碟子、菜肴’；在厨房或聚餐场景中高频出现。",
+    "Meaning": "n. 碟子；菜肴",
     "Example": "Anne offered to wash the dishes after supper, though she’d rather be reading poetry.",
     "ExampleTranslator": "安妮主动提出晚饭后洗碗，尽管她更想读诗。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🧼 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>dish</strong><br>• dishes = 复数（原文件为 dishes，已还原）<br>✅ 双重含义：<br>- Plate/bowl (container)<br>- Recipe (e.g., a tasty dish)<br>🔁 近义：plate, course<br>💡 谚语：‘Wash the dishes, clear the mind!’</p>"
+    "AIHelp": "<p>🧼 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>dish</strong><br>• dishes = 复数（原文件为 dishes，已还原）<br>✅ 双重含义：<br>- Plate/bowl (container)<br>- Recipe (e.g., a tasty dish)<br>🔁 近义：plate, course<br>💡 谚语：‘Wash the dishes, clear the mind!’</p><p>词形说明：在厨房或聚餐场景中高频出现。</p>"
   },
   {
     "Word": "everyday",
     "Phonetic": "英 [ˈevrideɪ]，美 [ˈevrideɪ]",
-    "Meaning": "形容词，意为‘日常的、平常的’；注意与副词短语 ‘every day’ 区分。",
+    "Meaning": "adj. 日常的；平常的",
     "Example": "Anne found magic even in everyday chores like sweeping or peeling apples.",
     "ExampleTranslator": "安妮甚至在扫地或削苹果这样的日常琐事中也能发现魔法。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🧹 <strong>拼写重点</strong>：<br>• Everyday（adj）= ordinary<br>• Every day（adv phrase）= each day<br>✅ 小说主题：<br>- Transform everyday into extraordinary<br>- Magic in the mundane<br>🔁 近义：ordinary, routine, common<br>💡 口诀：‘Everyday magic = Anne’s superpower!’</p>"
+    "AIHelp": "<p>🧹 <strong>拼写重点</strong>：<br>• Everyday（adj）= ordinary<br>• Every day（adv phrase）= each day<br>✅ 小说主题：<br>- Transform everyday into extraordinary<br>- Magic in the mundane<br>🔁 近义：ordinary, routine, common<br>💡 口诀：‘Everyday magic = Anne’s superpower!’</p><p>词形说明：注意与副词短语 ‘every day’ 区分。</p>"
   },
   {
     "Word": "crab",
     "Phonetic": "英 [kræb]，美 [kræb]",
-    "Meaning": "名词，意为‘螃蟹’；也可作形容词‘脾气暴躁的’（crabby），但此处取名词义。",
+    "Meaning": "n. 螃蟹",
     "Example": "During their seaside picnic, the girls squealed as a tiny crab scuttled over their toes.",
     "ExampleTranslator": "海边野餐时，一只小螃蟹从她们脚趾上横爬而过，女孩们尖叫起来。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🦀 <strong>自然探索</strong>：<br>• Crab = sea creature<br>✅ PEI coastal life：<br>- Tide pools<br>- Beachcombing<br>🔁 近义：crustacean<br>💡 趣味：‘Crab walks sideways — like gossip in Avonlea!’</p>"
+    "AIHelp": "<p>🦀 <strong>自然探索</strong>：<br>• Crab = sea creature<br>✅ PEI coastal life：<br>- Tide pools<br>- Beachcombing<br>🔁 近义：crustacean<br>💡 趣味：‘Crab walks sideways — like gossip in Avonlea!’</p><p>词形说明：也可作形容词‘脾气暴躁的’（crabby），但此处取名词义。</p>"
   },
   {
     "Word": "apple",
     "Phonetic": "英 [ˈæpl]，美 [ˈæpl]",
-    "Meaning": "名词，意为‘苹果’；在农舍生活中常见，用于烹饪或保存。",
+    "Meaning": "n. 苹果",
     "Example": "Marilla stewed apples from the orchard to make preserves for winter.",
     "ExampleTranslator": "玛丽拉用果园里的苹果炖煮，做成果酱以备过冬。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🍎 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>apple</strong><br>• apples = 复数（原文件为 apple，单数正确）<br>✅ 农家生活：<br>- Apple pie<br>- Apple preserves<br>- Orchard harvest<br>🔁 近义：fruit, pomaceous fruit<br>💡 象征：‘Apple = simple, wholesome, home.’</p>"
+    "AIHelp": "<p>🍎 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>apple</strong><br>• apples = 复数（原文件为 apple，单数正确）<br>✅ 农家生活：<br>- Apple pie<br>- Apple preserves<br>- Orchard harvest<br>🔁 近义：fruit, pomaceous fruit<br>💡 象征：‘Apple = simple, wholesome, home.’</p><p>词形说明：在农舍生活中常见，用于烹饪或保存。</p>"
   },
   {
     "Word": "preserve",
@@ -690,27 +690,27 @@
   {
     "Word": "cake",
     "Phonetic": "英 [keɪk]，美 [keɪk]",
-    "Meaning": "名词，意为‘蛋糕’；在待客或庆祝场合出现。",
-    "Example": "Anne baked a spice cake for Diana’s birthday, though she accidentally used anise instead of cinnamon.",
-    "ExampleTranslator": "安妮为戴安娜的生日烤了一个香料蛋糕，却不小心用了茴香而不是肉桂。",
+    "Meaning": "n. 蛋糕（安妮招待戴安娜的蛋糕里误放了止痛擦剂）",
+    "Example": "I shall always be pointed at as the girl who flavored a cake with anodyne liniment.",
+    "ExampleTranslator": "人们会永远指指点点说：这就是那个用止痛擦剂调蛋糕的女孩。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🎂 <strong>生活失误幽默</strong>：<br>• Cake = celebration + potential disaster<br>✅ 安妮式错误：<br>- Good intention, funny outcome<br>- Still delicious in spirit!<br>🔁 近义：dessert, pastry<br>💡 联想：‘Cake = love made edible — even with anise!’</p>"
+    "AIHelp": "<p><strong>书中情节</strong>：安妮把安乃近止痛擦剂（anodyne liniment）当成香草精（vanilla flavoring）放进了蛋糕，因为她在打破药瓶后把剩药倒进了空的香草精瓶里。</p><p><strong>搭配</strong>：flavor A with B 用 B 给 A 调味；fruit cake 水果蛋糕。</p>"
   },
   {
     "Word": "particular",
     "Phonetic": "英 [pəˈtɪkjələ(r)]，美 [pərˈtɪkjələr]",
-    "Meaning": "形容词，意为‘特别的、挑剔的’；玛丽拉常被描述为 particular about cleanliness.",
+    "Meaning": "adj. 特别的；挑剔的",
     "Example": "Marilla was particular about how the napkins were folded—never a wrinkle allowed!",
     "ExampleTranslator": "玛丽拉对餐巾的折叠方式非常讲究——绝不允许有一丝褶皱！",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🧺 <strong>性格刻画</strong>：<br>• Particular = fussy, exacting<br>✅ 对比：<br>- Marilla: particular<br>- Anne: imaginative (not particular)<br>🔁 近义：fussy, meticulous, demanding<br>💡 用法：‘Be particular about standards, not people.’</p>"
+    "AIHelp": "<p>🧺 <strong>性格刻画</strong>：<br>• Particular = fussy, exacting<br>✅ 对比：<br>- Marilla: particular<br>- Anne: imaginative (not particular)<br>🔁 近义：fussy, meticulous, demanding<br>💡 用法：‘Be particular about standards, not people.’</p><p>词形说明：玛丽拉常被描述为 particular about cleanliness.。</p>"
   },
   {
     "Word": "dizzy",
     "Phonetic": "英 [ˈdɪzi]，美 [ˈdɪzi]",
-    "Meaning": "形容词，意为‘头晕的、眼花缭乱的’；可描述身体感受或情绪激动。",
+    "Meaning": "adj. 头晕的；眼花缭乱的",
     "Example": "After spinning in the meadow, Anne felt dizzy with laughter and sunlight.",
     "ExampleTranslator": "在草地上旋转之后，安妮因欢笑和阳光而感到晕眩。",
     "Audio": "",
@@ -720,37 +720,37 @@
   {
     "Word": "mystery",
     "Phonetic": "英 [ˈmɪstri]，美 [ˈmɪstri]",
-    "Meaning": "名词，意为‘神秘、谜’；安妮常将自然现象赋予神秘色彩。",
+    "Meaning": "n. 神秘；谜",
     "Example": "The fog rolling in from the sea was, to Anne, a mystery wrapped in silver veils.",
     "ExampleTranslator": "对安妮来说，从海上涌来的雾气，是一层裹着银纱的谜团。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🌫️ <strong>浪漫化认知</strong>：<br>• Mystery = unknown + wonder<br>✅ 安妮式思维：<br>- Turn ordinary into enigmatic<br>- Find stories in silence<br>🔁 近义：enigma, puzzle, secret<br>💡 联想：‘Mystery isn’t scary — it’s an invitation to imagine!’</p>"
+    "AIHelp": "<p>🌫️ <strong>浪漫化认知</strong>：<br>• Mystery = unknown + wonder<br>✅ 安妮式思维：<br>- Turn ordinary into enigmatic<br>- Find stories in silence<br>🔁 近义：enigma, puzzle, secret<br>💡 联想：‘Mystery isn’t scary — it’s an invitation to imagine!’</p><p>词形说明：安妮常将自然现象赋予神秘色彩。</p>"
   },
   {
     "Word": "lack",
     "Phonetic": "英 [læk]，美 [læk]",
-    "Meaning": "名词/动词，意为‘缺乏、不足’；在小说中可指情感、物品或机会的缺失。",
+    "Meaning": "n./v. 缺乏；不足",
     "Example": "Anne felt no lack of imagination, even when her dress was patched and her shoes worn.",
     "ExampleTranslator": "即使穿着打补丁的裙子、踏着破旧的鞋子，安妮也从不缺少想象力。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🪡 <strong>抽象 vs. 具体</strong>：<br>• Lack of money (concrete)<br>• Lack of kindness (abstract)<br>✅ 安妮哲学：<br>- Material lack ≠ emotional poverty<br>- Imagination fills gaps<br>🔁 近义：shortage, deficiency, absence<br>💡 句型：‘There is a lack of...’ / ‘She lacks...’</p>"
+    "AIHelp": "<p>🪡 <strong>抽象 vs. 具体</strong>：<br>• Lack of money (concrete)<br>• Lack of kindness (abstract)<br>✅ 安妮哲学：<br>- Material lack ≠ emotional poverty<br>- Imagination fills gaps<br>🔁 近义：shortage, deficiency, absence<br>💡 句型：‘There is a lack of...’ / ‘She lacks...’</p><p>词形说明：在小说中可指情感、物品或机会的缺失。</p>"
   },
   {
     "Word": "friendship",
     "Phonetic": "英 [ˈfrendʃɪp]，美 [ˈfrendʃɪp]",
-    "Meaning": "名词，意为‘友谊’；是《绿山墙的安妮》的核心主题之一，尤其体现在安妮与戴安娜的关系中。",
-    "Example": "Their friendship began with raspberry cordial and grew stronger with every shared secret.",
-    "ExampleTranslator": "她们的友谊始于覆盆子甜酒，并在每一次分享秘密中愈发深厚。",
+    "Meaning": "n. 友谊",
+    "Example": "Oh, Marilla, I little dreamed of this when first we swore our vows of friendship.",
+    "ExampleTranslator": "哦，玛丽拉，我们当初立下友谊誓言的时候，我哪里梦想到会有今天。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>💞 <strong>情感核心词</strong>：<br>• Friend + -ship → state of being friends<br>✅ 小说高光：<br>- ‘Kindred spirits’<br>- Loyalty through misunderstandings<br>🔁 近义：bond, companionship, alliance<br>💡 金句：‘Friendship is the true magic of Avonlea.’</p>"
+    "AIHelp": "<p><strong>词形</strong>：friend + -ship 构成抽象名词，表“友谊、关系”。</p><p><strong>易混提醒</strong>：安妮闯祸、几乎断送与戴安娜友谊的是把红醋栗酒（currant wine）当成覆盆子甜酒（raspberry cordial）待客；覆盆子甜酒只是她们日常喝的饮料。</p><p>词形说明：是《绿山墙的安妮》的核心主题之一，尤其体现在安妮与戴安娜的关系中。</p>"
   },
   {
     "Word": "exist",
     "Phonetic": "英 [ɪɡˈzɪst]，美 [ɪɡˈzɪst]",
-    "Meaning": "动词，意为‘存在、生存’；可描述实体或抽象概念（如希望、偏见）的存在。",
+    "Meaning": "v. 存在；生存",
     "Example": "Hope existed in Anne’s heart even on the grayest November days.",
     "ExampleTranslator": "即使在最阴沉的十一月天，希望也存在于安妮心中。",
     "Audio": "",
@@ -760,57 +760,57 @@
   {
     "Word": "spite",
     "Phonetic": "英 [spaɪt]，美 [spaɪt]",
-    "Meaning": "名词，意为‘恶意、怨恨’；常用于短语 ‘in spite of’（尽管），但本义指负面情绪。",
+    "Meaning": "n. 恶意；怨恨",
     "Example": "Anne held no spite toward Mrs. Lynde, even after the harsh words about her looks.",
     "ExampleTranslator": "即使林德太太曾严厉批评她的相貌，安妮对她也毫无怨恨。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🕊️ <strong>情感对比</strong>：<br>• Spite = malice, ill will<br>✅ 安妮的成长：<br>- Forgives easily<br>- Chooses joy over resentment<br>🔁 近义：malice, bitterness, grudge<br>💡 注意：‘in spite of’ ≠ spite（前者无恶意）<br>口诀：‘Spite poisons; Anne chooses honey.’</p>"
+    "AIHelp": "<p>🕊️ <strong>情感对比</strong>：<br>• Spite = malice, ill will<br>✅ 安妮的成长：<br>- Forgives easily<br>- Chooses joy over resentment<br>🔁 近义：malice, bitterness, grudge<br>💡 注意：‘in spite of’ ≠ spite（前者无恶意）<br>口诀：‘Spite poisons; Anne chooses honey.’</p><p>词形说明：常用于短语 ‘in spite of’（尽管），但本义指负面情绪。</p>"
   },
   {
     "Word": "perhaps",
     "Phonetic": "英 [pəˈhæps]，美 [pərˈhæps]",
-    "Meaning": "副词，意为‘也许、可能’；在对话中表达委婉或不确定。",
+    "Meaning": "adv. 也许；可能",
     "Example": "‘Perhaps,’ said Matthew slowly, ‘she’s not so different from what we hoped for.’",
     "ExampleTranslator": "“也许吧，”马修缓缓说道，“她和我们期待的并没有那么不同。”",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>🤔 <strong>语气软化词</strong>：<br>• Perhaps = maybe, possibly<br>✅ 马修式语言：<br>- Hesitant<br>- Kind<br>- Open-minded<br>🔁 近义：maybe, possibly, conceivably<br>💡 写作建议：‘Use “perhaps” to show gentle doubt or hope.’</p>"
+    "AIHelp": "<p>🤔 <strong>语气软化词</strong>：<br>• Perhaps = maybe, possibly<br>✅ 马修式语言：<br>- Hesitant<br>- Kind<br>- Open-minded<br>🔁 近义：maybe, possibly, conceivably<br>💡 写作建议：‘Use “perhaps” to show gentle doubt or hope.’</p><p>词形说明：在对话中表达委婉或不确定。</p>"
   },
   {
     "Word": "angle",
     "Phonetic": "英 [ˈæŋɡl]，美 [ˈæŋɡl]",
-    "Meaning": "名词，意为‘角、角度’；可指数学概念，也可引申为‘视角、立场’。",
+    "Meaning": "n. 角；角度",
     "Example": "From the east gable window, Anne saw the world from a new angle—one filled with possibility.",
     "ExampleTranslator": "从东山墙的窗户望去，安妮以一种全新的视角看世界——一个充满可能性的世界。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>📐 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>angle</strong><br>• angles = 复数（原文件为 angles，已还原）<br>✅ 双重含义：<br>- Geometric angle<br>- Perspective (journalism: story angle)<br>🔁 近义：viewpoint, perspective, corner<br>💡 隐喻：‘Change your angle, change your world.’</p>"
+    "AIHelp": "<p>📐 <strong>原形还原说明</strong>：<br>✅ 原形：<strong>angle</strong><br>• angles = 复数（原文件为 angles，已还原）<br>✅ 双重含义：<br>- Geometric angle<br>- Perspective (journalism: story angle)<br>🔁 近义：viewpoint, perspective, corner<br>💡 隐喻：‘Change your angle, change your world.’</p><p>词形说明：可指数学概念，也可引申为‘视角、立场’。</p>"
   },
   {
     "Word": "show",
     "Phonetic": "英 [ʃəʊ]，美 [ʃoʊ]",
-    "Meaning": "动词，意为‘展示、表明’；在小说中常用于‘show kindness’或‘show the way’。",
+    "Meaning": "v. 展示；表明",
     "Example": "Marilla never said ‘I love you,’ but she showed it in a hundred quiet ways.",
     "ExampleTranslator": "玛丽拉从不说“我爱你”，但她用上百种安静的方式表达了爱意。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>❤️ <strong>原形还原说明</strong>：<br>✅ 原形：<strong>show</strong><br>• showed = 过去式（原文件为 showed，已还原）<br>✅ 情感表达：<br>- Show, don’t tell<br>- Actions > words<br>🔁 近义：demonstrate, display, reveal<br>💡 金句：‘Love is shown, not announced.’</p>"
+    "AIHelp": "<p>❤️ <strong>原形还原说明</strong>：<br>✅ 原形：<strong>show</strong><br>• showed = 过去式（原文件为 showed，已还原）<br>✅ 情感表达：<br>- Show, don’t tell<br>- Actions > words<br>🔁 近义：demonstrate, display, reveal<br>💡 金句：‘Love is shown, not announced.’</p><p>词形说明：在小说中常用于‘show kindness’或‘show the way’。</p>"
   },
   {
     "Word": "gray",
     "Phonetic": "英 [ɡreɪ]，美 [ɡreɪ]",
-    "Meaning": "形容词/名词，意为‘灰色的’；在小说中常象征单调、年老或忧郁，与安妮的色彩形成对比。",
+    "Meaning": "adj./n. 灰色的",
     "Example": "The world seemed gray to Marilla until Anne painted it with words and wonder.",
     "ExampleTranslator": "在安妮用言语和奇思妙想为世界着色之前，玛丽拉眼中的世界一直是灰暗的。",
     "Audio": "",
     "ExampleAudio": "",
-    "AIHelp": "<p>☁️ <strong>色彩心理学</strong>：<br>• Gray = dullness, age, sobriety<br>✅ 象征对比：<br>- Marilla: gray dresses, gray outlook<br>- Anne: red hair, green trees, blue dreams<br>🔁 近义：drab, muted, ashen<br>💡 隐喻：‘Gray is not absence of color — it’s waiting for someone to add light.’</p>"
+    "AIHelp": "<p>☁️ <strong>色彩心理学</strong>：<br>• Gray = dullness, age, sobriety<br>✅ 象征对比：<br>- Marilla: gray dresses, gray outlook<br>- Anne: red hair, green trees, blue dreams<br>🔁 近义：drab, muted, ashen<br>💡 隐喻：‘Gray is not absence of color — it’s waiting for someone to add light.’</p><p>词形说明：在小说中常象征单调、年老或忧郁，与安妮的色彩形成对比。</p>"
   },
   {
     "Word": "streak",
     "Phonetic": "英 [striːk]，美 [striːk]",
-    "Meaning": "名词，意为‘条纹、 streak（如光线或颜色的痕迹）’；可描述头发、云彩或情绪。",
+    "Meaning": "n. 条纹；streak（如光线或颜色的痕迹）",
     "Example": "Sunlight broke through the clouds in golden streaks, as if heaven were smiling on Green Gables.",
     "ExampleTranslator": "阳光穿透云层，洒下道道金光，仿佛上天正对绿山墙微笑。",
     "Audio": "",
@@ -819,393 +819,393 @@
   },
   {
     "Word": "twist",
-    "Phonetic": "英 [twɪst] 美 [twɪst]",
+    "Phonetic": "英 [twɪst]，美 [twɪst]",
     "Meaning": "扭曲；扭动；转折（twisted 是其过去式和过去分词）",
     "Example": "Anne twisted her hair into a tight bun before starting her chores.",
     "ExampleTranslator": "安妮把头发紧紧地扭成一个发髻，然后开始做家务。",
-    "AIHelp": "<b>词根联想：</b>twist ← 与“two”相关，想象两股绳子“扭”在一起。<br><b>场景记忆：</b>想象安妮在跳舞时<b>twist</b>她的裙子，像《绿山墙的安妮》里她兴奋时的动作。<br><b>职场造句：</b>The plot <b>twisted</b> unexpectedly in the project requirements.<br><b>形式说明：</b>twisted 是 twist 的过去式和过去分词。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "knot",
-    "Phonetic": "英 [nɒt] 美 [nɑːt]",
-    "Meaning": "结；打结；难题",
-    "Example": "Marilla tied a neat knot in the apron strings.",
-    "ExampleTranslator": "玛丽拉在围裙带子上打了一个整齐的结。",
-    "AIHelp": "<b>谐音记忆：</b>“闹” → 绳子打结后“闹”得解不开。<br><b>场景记忆：</b>想象安妮把头发打成乱七八糟的 <b>knot</b>，被玛丽拉训斥。<br><b>职场造句：</b>The team needs to untie this <b>knot</b> in the deployment process.<br><b>近义词对比：</b>knot（结/难题） vs tie（系）。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "wire",
-    "Phonetic": "英 [ˈwaɪə(r)] 美 [ˈwaɪər]",
-    "Meaning": "电线；金属丝；电报",
-    "Example": "The old farm house had bare wires hanging from the ceiling.",
-    "ExampleTranslator": "老农舍的天花板上挂着裸露的电线。",
-    "AIHelp": "<b>场景记忆：</b>想象安妮看到电线（<b>wire</b>）时好奇地问：“这是什么魔法？”<br><b>职场造句：</b>We need to upgrade the network <b>wire</b> to support higher bandwidth.<br><b>近义词对比：</b>wire（电线/金属丝） vs cable（电缆，更粗）。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "aggressively",
-    "Phonetic": "英 [əˈɡresɪvli] 美 [əˈɡresɪvli]",
-    "Meaning": "积极地；咄咄逼人地；侵略性地",
-    "Example": "The salesman pushed the product too aggressively and scared Anne away.",
-    "ExampleTranslator": "那个推销员太咄咄逼人地推销产品，把安妮吓跑了。",
-    "AIHelp": "<b>词根联想：</b>aggress-（攻击） + ive + ly → 攻击性地。<br><b>场景记忆：</b>想象安妮被一个 <b>aggressively</b> 推销的商人吓到。<br><b>职场造句：</b>The company is <b>aggressively</b> recruiting top AI talent.<br><b>近义词对比：</b>aggressively（咄咄逼人） vs assertively（自信地）。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "narrow",
-    "Phonetic": "英 [ˈnærəʊ] 美 [ˈnæroʊ]",
-    "Meaning": "狭窄的；有限的；仔细的",
-    "Example": "The path to Green Gables was narrow and lined with wildflowers.",
-    "ExampleTranslator": "通往绿山墙的小路很窄，两旁开满了野花。",
-    "AIHelp": "<b>场景记忆：</b>《绿山墙的安妮》中，安妮常走那条 <b>narrow</b> 的林间小路。<br><b>职场造句：</b>We have a <b>narrow</b> window to fix the bug before the release.<br><b>近义词对比：</b>narrow（狭窄） vs tight（紧的）。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "rigid",
-    "Phonetic": "英 [ˈrɪdʒɪd] 美 [ˈrɪdʒɪd]",
-    "Meaning": "僵硬的；严格的；固执的",
-    "Example": "Marilla's rigid rules made Anne feel confined at first.",
-    "ExampleTranslator": "玛丽拉严格的规矩一开始让安妮感到束缚。",
-    "AIHelp": "<b>场景记忆：</b>玛丽拉性格 <b>rigid</b>，但后来被安妮软化。<br><b>职场造句：</b>The old system was too <b>rigid</b> to handle modern workloads.<br><b>近义词对比：</b>rigid（僵硬/严格） vs strict（严格，但更侧重纪律）。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "consider",
-    "Phonetic": "英 [kənˈsɪdə(r)] 美 [kənˈsɪdər]",
-    "Meaning": "考虑；认为（considered 是其过去式/过去分词）",
-    "Example": "Marilla considered Anne a handful but grew to love her.",
-    "ExampleTranslator": "玛丽拉最初认为安妮很麻烦，但后来爱上了她。",
-    "AIHelp": "<b>词根联想：</b>consider ← con-（完全） + sider（星星），古人“完全看星星”来思考。<br><b>职场造句：</b>We <b>considered</b> several frameworks before choosing React.<br><b>形式说明：</b>considered 是 consider 的过去式和过去分词。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "indicative",
-    "Phonetic": "英 [ɪnˈdɪkətɪv] 美 [ɪnˈdɪkətɪv]",
-    "Meaning": "【书面·阅读】指示的；表明的",
-    "Example": "Anne's bright eyes were indicative of her lively imagination.",
-    "ExampleTranslator": "安妮明亮的眼睛表明了她活泼的想象力。",
-    "AIHelp": "<b>词根联想：</b>indicate（指示） + ive → 指示性的。<br><b>场景记忆：</b>安妮的表情总是 <b>indicative</b> of her emotions.<br><b>职场造句：</b>High turnover is <b>indicative</b> of poor company culture.<br><b>近义词对比：</b>indicative vs suggestive（暗示的）。",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>词根联想：</b>twist ← 与“two”相关，想象两股绳子“扭”在一起。<br><b>场景记忆：</b>想象安妮在跳舞时<b>twist</b>她的裙子，像《绿山墙的安妮》里她兴奋时的动作。<br><b>职场造句：</b>The plot <b>twisted</b> unexpectedly in the project requirements.<br><b>形式说明：</b>twisted 是 twist 的过去式和过去分词。"
+  },
+  {
+    "Word": "knot",
+    "Phonetic": "英 [nɒt]，美 [nɑːt]",
+    "Meaning": "结；打结；难题",
+    "Example": "Marilla tied a neat knot in the apron strings.",
+    "ExampleTranslator": "玛丽拉在围裙带子上打了一个整齐的结。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>谐音记忆：</b>“闹” → 绳子打结后“闹”得解不开。<br><b>场景记忆：</b>想象安妮把头发打成乱七八糟的 <b>knot</b>，被玛丽拉训斥。<br><b>职场造句：</b>The team needs to untie this <b>knot</b> in the deployment process.<br><b>近义词对比：</b>knot（结/难题） vs tie（系）。"
+  },
+  {
+    "Word": "wire",
+    "Phonetic": "英 [ˈwaɪə(r)]，美 [ˈwaɪər]",
+    "Meaning": "电线；金属丝；电报",
+    "Example": "The old farm house had bare wires hanging from the ceiling.",
+    "ExampleTranslator": "老农舍的天花板上挂着裸露的电线。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>想象安妮看到电线（<b>wire</b>）时好奇地问：“这是什么魔法？”<br><b>职场造句：</b>We need to upgrade the network <b>wire</b> to support higher bandwidth.<br><b>近义词对比：</b>wire（电线/金属丝） vs cable（电缆，更粗）。"
+  },
+  {
+    "Word": "aggressively",
+    "Phonetic": "英 [əˈɡresɪvli]，美 [əˈɡresɪvli]",
+    "Meaning": "积极地；咄咄逼人地；侵略性地",
+    "Example": "Rachel carried her point aggressively enough to silence anyone, and Marilla gave way with a sigh.",
+    "ExampleTranslator": "雷切尔争起来势凶得很，谁也拗不过她，玛丽拉只好叹气让了一步。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>词根联想：</b>aggress-（攻击） + ive + ly → 攻击性地。<br><b>场景记忆：</b>想象安妮被一个 <b>aggressively</b> 推销的商人吓到。<br><b>职场造句：</b>The company is <b>aggressively</b> recruiting top AI talent.<br><b>近义词对比：</b>aggressively（咄咄逼人） vs assertively（自信地）。"
+  },
+  {
+    "Word": "narrow",
+    "Phonetic": "英 [ˈnærəʊ]，美 [ˈnæroʊ]",
+    "Meaning": "狭窄的；有限的；仔细的",
+    "Example": "The path to Green Gables was narrow and lined with wildflowers.",
+    "ExampleTranslator": "通往绿山墙的小路很窄，两旁开满了野花。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>《绿山墙的安妮》中，安妮常走那条 <b>narrow</b> 的林间小路。<br><b>职场造句：</b>We have a <b>narrow</b> window to fix the bug before the release.<br><b>近义词对比：</b>narrow（狭窄） vs tight（紧的）。"
+  },
+  {
+    "Word": "rigid",
+    "Phonetic": "英 [ˈrɪdʒɪd]，美 [ˈrɪdʒɪd]",
+    "Meaning": "僵硬的；严格的；固执的",
+    "Example": "Marilla's rigid rules made Anne feel confined at first.",
+    "ExampleTranslator": "玛丽拉严格的规矩一开始让安妮感到束缚。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>玛丽拉性格 <b>rigid</b>，但后来被安妮软化。<br><b>职场造句：</b>The old system was too <b>rigid</b> to handle modern workloads.<br><b>近义词对比：</b>rigid（僵硬/严格） vs strict（严格，但更侧重纪律）。"
+  },
+  {
+    "Word": "consider",
+    "Phonetic": "英 [kənˈsɪdə(r)]，美 [kənˈsɪdər]",
+    "Meaning": "考虑；认为（considered 是其过去式/过去分词）",
+    "Example": "Marilla considered Anne a handful but grew to love her.",
+    "ExampleTranslator": "玛丽拉最初认为安妮很麻烦，但后来爱上了她。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>词根联想：</b>consider ← con-（完全） + sider（星星），古人“完全看星星”来思考。<br><b>职场造句：</b>We <b>considered</b> several frameworks before choosing React.<br><b>形式说明：</b>considered 是 consider 的过去式和过去分词。"
+  },
+  {
+    "Word": "indicative",
+    "Phonetic": "英 [ɪnˈdɪkətɪv]，美 [ɪnˈdɪkətɪv]",
+    "Meaning": "【书面·阅读】指示的；表明的",
+    "Example": "Anne's bright eyes were indicative of her lively imagination.",
+    "ExampleTranslator": "安妮明亮的眼睛表明了她活泼的想象力。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>词根联想：</b>indicate（指示） + ive → 指示性的。<br><b>场景记忆：</b>安妮的表情总是 <b>indicative</b> of her emotions.<br><b>职场造句：</b>High turnover is <b>indicative</b> of poor company culture.<br><b>近义词对比：</b>indicative vs suggestive（暗示的）。",
     "Register": "literary-reading",
     "Zipf": 3.57
   },
   {
     "Word": "sense",
-    "Phonetic": "英 [sens] 美 [sens]",
+    "Phonetic": "英 [sens]，美 [sens]",
     "Meaning": "感觉；意义；感官",
     "Example": "Anne had a keen sense of beauty in nature.",
     "ExampleTranslator": "安妮对自然之美有着敏锐的感觉。",
-    "AIHelp": "<b>场景记忆：</b>安妮常说“This has no <b>sense</b> of romance!”<br><b>职场造句：</b>Common <b>sense</b> tells us not to deploy on Friday afternoons.<br><b>近义词对比：</b>sense（感觉/意义） vs feeling（情感）。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "humor",
-    "Phonetic": "英 [ˈhjuːmə(r)] 美 [ˈhuːmər]",
-    "Meaning": "幽默；心情；体液（古医学术语）",
-    "Example": "Anne's sense of humor often lightened the mood at Green Gables.",
-    "ExampleTranslator": "安妮的幽默感常常让绿山墙的气氛轻松起来。",
-    "AIHelp": "<b>场景记忆：</b>安妮用 <b>humor</b>化解尴尬。<br><b>职场造句：</b>Good <b>humor</b> in a team meeting can boost morale.<br><b>近义词对比：</b>humor（幽默） vs wit（机智）。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "afraid",
-    "Phonetic": "英 [əˈfreɪd] 美 [əˈfreɪd]",
-    "Meaning": "害怕的；担心的",
-    "Example": "Anne was afraid of being sent back to the orphanage.",
-    "ExampleTranslator": "安妮害怕被送回孤儿院。",
-    "AIHelp": "<b>场景记忆：</b>安妮初到绿山墙时 <b>afraid</b> 会被退回。<br><b>职场造句：</b>I'm <b>afraid</b> we missed the deadline by two days.<br><b>近义词对比：</b>afraid（害怕） vs scared（恐惧） vs fearful（胆怯）。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "twitch",
-    "Phonetic": "英 [twɪtʃ] 美 [twɪtʃ]",
-    "Meaning": "抽搐；猛拉（twitched 是其过去式）",
-    "Example": "Marilla's lips twitched with suppressed laughter.",
-    "ExampleTranslator": "玛丽拉的嘴唇因忍住笑而微微抽动。",
-    "AIHelp": "<b>场景记忆：</b>玛丽拉听到安妮胡说八道时，嘴角 <b>twitch</b>。<br><b>职场造句：</b>His eye <b>twitched</b> when he heard the bad news.<br><b>形式说明：</b>twitched 是 twitch 的过去式和过去分词。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "curiosity",
-    "Phonetic": "英 [ˌkjʊəriˈɒsəti] 美 [ˌkjʊriˈɑːsəti]",
-    "Meaning": "好奇心；珍品",
-    "Example": "Anne's curiosity led her to explore every corner of the farm.",
-    "ExampleTranslator": "安妮的好奇心让她探索了农场的每个角落。",
-    "AIHelp": "<b>场景记忆：</b>安妮的好奇心（<b>curiosity</b>）总是让她闯祸又带来惊喜。<br><b>职场造句：</b>Curiosity drives innovation in tech companies.<br><b>近义词对比：</b>curiosity vs inquisitiveness（更强调探究精神）。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "although",
-    "Phonetic": "英 [ɔːlˈðəʊ] 美 [ɔːlˈðoʊ]",
-    "Meaning": "虽然；尽管",
-    "Example": "Although Anne was talkative, she was also very kind.",
-    "ExampleTranslator": "虽然安妮话很多，但她也很善良。",
-    "AIHelp": "<b>场景记忆：</b>玛丽拉常说“<b>Although</b> you're naughty, I like you.”<br><b>职场造句：</b><b>Although</b> the deadline is tight, we can still deliver quality work.",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "headache",
-    "Phonetic": "英 [ˈhedeɪk] 美 [ˈhedeɪk]",
-    "Meaning": "头痛；麻烦事",
-    "Example": "Dealing with Anne's imagination gave Marilla a headache.",
-    "ExampleTranslator": "应对安妮的想象力让玛丽拉头痛。",
-    "AIHelp": "<b>场景记忆：</b>安妮的奇思妙想常让玛丽拉 <b>headache</b>。<br><b>职场造句：</b>Legacy code is always a <b>headache</b> for developers.<br><b>近义词对比：</b>headache（头痛/麻烦） vs pain（痛苦）。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "yesterday",
-    "Phonetic": "英 [ˈjestədeɪ] 美 [ˈjestərdeɪ]",
-    "Meaning": "昨天",
-    "Example": "Anne talked about her adventures from yesterday.",
-    "ExampleTranslator": "安妮谈论了她昨天的冒险。",
-    "AIHelp": "<b>谐音记忆：</b>“耶死得” → 昨天已经“死掉”了。<br><b>场景记忆：</b>安妮每天都有新故事，昨天（<b>yesterday</b>）的冒险。<br><b>职场造句：</b>The bug was fixed <b>yesterday</b> evening.",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "orphan",
-    "Phonetic": "英 [ˈɔːfən] 美 [ˈɔːrfən]",
-    "Meaning": "孤儿",
-    "Example": "Anne was an orphan before she came to Green Gables.",
-    "ExampleTranslator": "安妮来到绿山墙之前是个孤儿。",
-    "AIHelp": "<b>场景记忆：</b>整部小说的核心：安妮是个 <b>orphan</b>。<br><b>职场联想：</b>“orphan process” = 孤儿进程（计算机术语）。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "asylum",
-    "Phonetic": "英 [əˈsaɪləm] 美 [əˈsaɪləm]",
-    "Meaning": "避难所；精神病院",
-    "Example": "Anne feared being sent to an asylum for orphans.",
-    "ExampleTranslator": "安妮害怕被送到孤儿收容所。",
-    "AIHelp": "<b>词根联想：</b>a-（无） + sylum（保护） → 提供保护的地方。<br><b>场景记忆：</b>安妮最怕被送回 <b>asylum</b>。<br><b>近义词对比：</b>asylum（避难所） vs refuge（庇护所）。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "train",
-    "Phonetic": "英 [treɪn] 美 [treɪn]",
-    "Meaning": "火车；训练",
-    "Example": "Anne arrived at Bright River station by train.",
-    "ExampleTranslator": "安妮坐火车到达了布莱特河车站。",
-    "AIHelp": "<b>场景记忆：</b>小说开头，安妮坐 <b>train</b> 到岛上。<br><b>职场造句：</b>We need to <b>train</b> new employees on the system.",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "stricken",
-    "Phonetic": "英 [ˈstrɪkən] 美 [ˈstrɪkən]",
-    "Meaning": "受打击的；患病的；受惊的",
-    "Example": "Anne was grief-stricken when she thought she had to leave.",
-    "ExampleTranslator": "当安妮以为自己要离开时，她悲痛欲绝。",
-    "AIHelp": "<b>场景记忆：</b>安妮听到要被送走时 <b>stricken</b> with sorrow。<br><b>职场造句：</b>The team was <b>stricken</b> by the sudden resignation of the lead engineer.",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "dumb",
-    "Phonetic": "英 [dʌm] 美 [dʌm]",
-    "Meaning": "哑的；愚蠢的；沉默的",
-    "Example": "Anne was struck dumb with joy when she learned she could stay.",
-    "ExampleTranslator": "当安妮得知自己可以留下时，她高兴得说不出话来。",
-    "AIHelp": "<b>场景记忆：</b>安妮激动时会 <b>dumb</b> 得说不出话。<br><b>职场造句：</b>Don't be <b>dumb</b> enough to delete the production database!",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "force",
-    "Phonetic": "英 [fɔːs] 美 [fɔːrs]",
-    "Meaning": "力量；强迫（forced 是其过去式）",
-    "Example": "Marilla forced herself to be stern with Anne.",
-    "ExampleTranslator": "玛丽拉强迫自己对安妮严厉。",
-    "AIHelp": "<b>场景记忆：</b>玛丽拉 <b>forced</b> 自己不笑。<br><b>职场造句：</b>We were <b>forced</b> to refactor the entire module.<br><b>形式说明：</b>forced 是 force 的过去式和过去分词。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "earnest",
-    "Phonetic": "英 [ˈɜːnɪst] 美 [ˈɜːrnɪst]",
-    "Meaning": "认真的；诚恳的",
-    "Example": "Anne spoke in earnest about her dreams for the future.",
-    "ExampleTranslator": "安妮认真地谈论她对未来的梦想。",
-    "AIHelp": "<b>场景记忆：</b>安妮总是 <b>earnest</b> 地表达自己的情感。<br><b>职场造句：</b>He made an <b>earnest</b> effort to improve his performance.",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "return",
-    "Phonetic": "英 [rɪˈtɜːn] 美 [rɪˈtɜːrn]",
-    "Meaning": "返回；归还（returned 是其过去式）",
-    "Example": "Anne returned to Green Gables with a joyful heart.",
-    "ExampleTranslator": "安妮怀着喜悦的心回到了绿山墙。",
-    "AIHelp": "<b>场景记忆：</b>安妮被允许 <b>return</b> 到绿山墙。<br><b>职场造句：</b>The server <b>returned</b> a 404 error.<br><b>形式说明：</b>returned 是 return 的过去式和过去分词。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "boy",
-    "Phonetic": "英 [bɔɪ] 美 [bɔɪ]",
-    "Meaning": "男孩；儿子（boys 是复数）",
-    "Example": "Marilla originally wanted a boy to help on the farm.",
-    "ExampleTranslator": "玛丽拉原本想要一个男孩来帮农活。",
-    "AIHelp": "<b>场景记忆：</b>小说开头，玛丽拉想收养一个 <b>boy</b>。<br><b>职场造句：</b>The <b>boys</b> in the team handled the heavy lifting.<br><b>复数说明：</b>boys 是 boy 的复数形式。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "farm",
-    "Phonetic": "英 [fɑːm] 美 [fɑːrm]",
-    "Meaning": "农场；耕作",
-    "Example": "Green Gables was a beautiful farm on Prince Edward Island.",
-    "ExampleTranslator": "绿山墙是爱德华王子岛上一个美丽的农场。",
-    "AIHelp": "<b>场景记忆：</b>整个故事发生在 <b>farm</b> 上的绿山墙。<br><b>职场联想：</b>“server farm” = 服务器集群。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "unheard",
-    "Phonetic": "英 [ˌʌnˈhɜːd] 美 [ˌʌnˈhɜːrd]",
-    "Meaning": "【书面·阅读】未被听到的；前所未闻的",
-    "Example": "Anne's wild stories were unheard of in quiet Avonlea.",
-    "ExampleTranslator": "安妮的奇思妙想在安静的艾文利是前所未闻的。",
-    "AIHelp": "<b>场景记忆：</b>安妮的想法总是 <b>unheard</b> of。<br><b>职场造句：</b>The proposal was <b>unheard</b> of until now.",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>安妮常说“This has no <b>sense</b> of romance!”<br><b>职场造句：</b>Common <b>sense</b> tells us not to deploy on Friday afternoons.<br><b>近义词对比：</b>sense（感觉/意义） vs feeling（情感）。"
+  },
+  {
+    "Word": "humor",
+    "Phonetic": "英 [ˈhjuːmə(r)]，美 [ˈhuːmər]",
+    "Meaning": "幽默；心情；体液（古医学术语）",
+    "Example": "Anne's sense of humor often lightened the mood at Green Gables.",
+    "ExampleTranslator": "安妮的幽默感常常让绿山墙的气氛轻松起来。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>安妮用 <b>humor</b>化解尴尬。<br><b>职场造句：</b>Good <b>humor</b> in a team meeting can boost morale.<br><b>近义词对比：</b>humor（幽默） vs wit（机智）。"
+  },
+  {
+    "Word": "afraid",
+    "Phonetic": "英 [əˈfreɪd]，美 [əˈfreɪd]",
+    "Meaning": "害怕的；担心的",
+    "Example": "Anne was afraid of being sent back to the orphanage.",
+    "ExampleTranslator": "安妮害怕被送回孤儿院。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>安妮初到绿山墙时 <b>afraid</b> 会被退回。<br><b>职场造句：</b>I'm <b>afraid</b> we missed the deadline by two days.<br><b>近义词对比：</b>afraid（害怕） vs scared（恐惧） vs fearful（胆怯）。"
+  },
+  {
+    "Word": "twitch",
+    "Phonetic": "英 [twɪtʃ]，美 [twɪtʃ]",
+    "Meaning": "抽搐；猛拉（twitched 是其过去式）",
+    "Example": "Marilla's lips twitched with suppressed laughter.",
+    "ExampleTranslator": "玛丽拉的嘴唇因忍住笑而微微抽动。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>玛丽拉听到安妮胡说八道时，嘴角 <b>twitch</b>。<br><b>职场造句：</b>His eye <b>twitched</b> when he heard the bad news.<br><b>形式说明：</b>twitched 是 twitch 的过去式和过去分词。"
+  },
+  {
+    "Word": "curiosity",
+    "Phonetic": "英 [ˌkjʊəriˈɒsəti]，美 [ˌkjʊriˈɑːsəti]",
+    "Meaning": "好奇心；珍品",
+    "Example": "Anne's curiosity led her to explore every corner of the farm.",
+    "ExampleTranslator": "安妮的好奇心让她探索了农场的每个角落。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>安妮的好奇心（<b>curiosity</b>）总是让她闯祸又带来惊喜。<br><b>职场造句：</b>Curiosity drives innovation in tech companies.<br><b>近义词对比：</b>curiosity vs inquisitiveness（更强调探究精神）。"
+  },
+  {
+    "Word": "although",
+    "Phonetic": "英 [ɔːlˈðəʊ]，美 [ɔːlˈðoʊ]",
+    "Meaning": "虽然；尽管",
+    "Example": "Although Anne was talkative, she was also very kind.",
+    "ExampleTranslator": "虽然安妮话很多，但她也很善良。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>玛丽拉常说“<b>Although</b> you're naughty, I like you.”<br><b>职场造句：</b><b>Although</b> the deadline is tight, we can still deliver quality work."
+  },
+  {
+    "Word": "headache",
+    "Phonetic": "英 [ˈhedeɪk]，美 [ˈhedeɪk]",
+    "Meaning": "头痛；麻烦事",
+    "Example": "Dealing with Anne's imagination gave Marilla a headache.",
+    "ExampleTranslator": "应对安妮的想象力让玛丽拉头痛。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>安妮的奇思妙想常让玛丽拉 <b>headache</b>。<br><b>职场造句：</b>Legacy code is always a <b>headache</b> for developers.<br><b>近义词对比：</b>headache（头痛/麻烦） vs pain（痛苦）。"
+  },
+  {
+    "Word": "yesterday",
+    "Phonetic": "英 [ˈjestədeɪ]，美 [ˈjestərdeɪ]",
+    "Meaning": "昨天",
+    "Example": "Anne talked about her adventures from yesterday.",
+    "ExampleTranslator": "安妮谈论了她昨天的冒险。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>谐音记忆：</b>“耶死得” → 昨天已经“死掉”了。<br><b>场景记忆：</b>安妮每天都有新故事，昨天（<b>yesterday</b>）的冒险。<br><b>职场造句：</b>The bug was fixed <b>yesterday</b> evening."
+  },
+  {
+    "Word": "orphan",
+    "Phonetic": "英 [ˈɔːfən]，美 [ˈɔːrfən]",
+    "Meaning": "孤儿",
+    "Example": "Anne was an orphan before she came to Green Gables.",
+    "ExampleTranslator": "安妮来到绿山墙之前是个孤儿。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>整部小说的核心：安妮是个 <b>orphan</b>。<br><b>职场联想：</b>“orphan process” = 孤儿进程（计算机术语）。"
+  },
+  {
+    "Word": "asylum",
+    "Phonetic": "英 [əˈsaɪləm]，美 [əˈsaɪləm]",
+    "Meaning": "避难所；精神病院",
+    "Example": "Anne feared being sent to an asylum for orphans.",
+    "ExampleTranslator": "安妮害怕被送到孤儿收容所。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>词根联想：</b>a-（无） + sylum（保护） → 提供保护的地方。<br><b>场景记忆：</b>安妮最怕被送回 <b>asylum</b>。<br><b>近义词对比：</b>asylum（避难所） vs refuge（庇护所）。"
+  },
+  {
+    "Word": "train",
+    "Phonetic": "英 [treɪn]，美 [treɪn]",
+    "Meaning": "火车；训练",
+    "Example": "Anne arrived at Bright River station by train.",
+    "ExampleTranslator": "安妮坐火车到达了布莱特河车站。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>小说开头，安妮坐 <b>train</b> 到岛上。<br><b>职场造句：</b>We need to <b>train</b> new employees on the system."
+  },
+  {
+    "Word": "stricken",
+    "Phonetic": "英 [ˈstrɪkən]，美 [ˈstrɪkən]",
+    "Meaning": "受打击的；患病的；受惊的",
+    "Example": "Anne was grief-stricken when she thought she had to leave.",
+    "ExampleTranslator": "当安妮以为自己要离开时，她悲痛欲绝。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>安妮听到要被送走时 <b>stricken</b> with sorrow。<br><b>职场造句：</b>The team was <b>stricken</b> by the sudden resignation of the lead engineer."
+  },
+  {
+    "Word": "dumb",
+    "Phonetic": "英 [dʌm]，美 [dʌm]",
+    "Meaning": "哑的；愚蠢的；沉默的",
+    "Example": "Anne was struck dumb with joy when she learned she could stay.",
+    "ExampleTranslator": "当安妮得知自己可以留下时，她高兴得说不出话来。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>安妮激动时会 <b>dumb</b> 得说不出话。<br><b>职场造句：</b>Don't be <b>dumb</b> enough to delete the production database!"
+  },
+  {
+    "Word": "force",
+    "Phonetic": "英 [fɔːs]，美 [fɔːrs]",
+    "Meaning": "力量；强迫（forced 是其过去式）",
+    "Example": "Marilla forced herself to be stern with Anne.",
+    "ExampleTranslator": "玛丽拉强迫自己对安妮严厉。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>玛丽拉 <b>forced</b> 自己不笑。<br><b>职场造句：</b>We were <b>forced</b> to refactor the entire module.<br><b>形式说明：</b>forced 是 force 的过去式和过去分词。"
+  },
+  {
+    "Word": "earnest",
+    "Phonetic": "英 [ˈɜːnɪst]，美 [ˈɜːrnɪst]",
+    "Meaning": "认真的；诚恳的",
+    "Example": "Anne spoke in earnest about her dreams for the future.",
+    "ExampleTranslator": "安妮认真地谈论她对未来的梦想。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>安妮总是 <b>earnest</b> 地表达自己的情感。<br><b>职场造句：</b>He made an <b>earnest</b> effort to improve his performance."
+  },
+  {
+    "Word": "return",
+    "Phonetic": "英 [rɪˈtɜːn]，美 [rɪˈtɜːrn]",
+    "Meaning": "返回；归还（returned 是其过去式）",
+    "Example": "Anne returned to Green Gables with a joyful heart.",
+    "ExampleTranslator": "安妮怀着喜悦的心回到了绿山墙。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>安妮被允许 <b>return</b> 到绿山墙。<br><b>职场造句：</b>The server <b>returned</b> a 404 error.<br><b>形式说明：</b>returned 是 return 的过去式和过去分词。"
+  },
+  {
+    "Word": "boy",
+    "Phonetic": "英 [bɔɪ]，美 [bɔɪ]",
+    "Meaning": "男孩；儿子（boys 是复数）",
+    "Example": "Marilla originally wanted a boy to help on the farm.",
+    "ExampleTranslator": "玛丽拉原本想要一个男孩来帮农活。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>小说开头，玛丽拉想收养一个 <b>boy</b>。<br><b>职场造句：</b>The <b>boys</b> in the team handled the heavy lifting.<br><b>复数说明：</b>boys 是 boy 的复数形式。"
+  },
+  {
+    "Word": "farm",
+    "Phonetic": "英 [fɑːm]，美 [fɑːrm]",
+    "Meaning": "农场；耕作",
+    "Example": "Green Gables was a beautiful farm on Prince Edward Island.",
+    "ExampleTranslator": "绿山墙是爱德华王子岛上一个美丽的农场。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>整个故事发生在 <b>farm</b> 上的绿山墙。<br><b>职场联想：</b>“server farm” = 服务器集群。"
+  },
+  {
+    "Word": "unheard",
+    "Phonetic": "英 [ˌʌnˈhɜːd]，美 [ˌʌnˈhɜːrd]",
+    "Meaning": "【书面·阅读】未被听到的；前所未闻的",
+    "Example": "Anne's wild stories were unheard of in quiet Avonlea.",
+    "ExampleTranslator": "安妮的奇思妙想在安静的阿冯利是前所未闻的。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>安妮的想法总是 <b>unheard</b> of。<br><b>职场造句：</b>The proposal was <b>unheard</b> of until now.",
     "Register": "literary-reading",
     "Zipf": 3.37
   },
   {
     "Word": "innovation",
-    "Phonetic": "英 [ˌɪnəˈveɪʃn] 美 [ˌɪnəˈveɪʃn]",
+    "Phonetic": "英 [ˌɪnəˈveɪʃn]，美 [ˌɪnəˈveɪʃn]",
     "Meaning": "创新；革新",
     "Example": "Anne's imagination was full of innovation and creativity.",
     "ExampleTranslator": "安妮的想象力充满了创新和创造力。",
-    "AIHelp": "<b>词根联想：</b>in-（进入） + nova（新） + tion → 引入新事物。<br><b>职场造句：</b>The company encourages <b>innovation</b> in product development.",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "receive",
-    "Phonetic": "英 [rɪˈsiːv] 美 [rɪˈsiːv]",
-    "Meaning": "收到；接待（received 是其过去式）",
-    "Example": "Anne received a warm welcome from Matthew.",
-    "ExampleTranslator": "安妮受到了马修的热情欢迎。",
-    "AIHelp": "<b>场景记忆：</b>安妮被 <b>received</b> 进绿山墙。<br><b>职场造句：</b>The server <b>received</b> thousands of requests per second.<br><b>形式说明：</b>received 是 receive 的过去式和过去分词。",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "severe",
-    "Phonetic": "英 [sɪˈvɪə(r)] 美 [sɪˈvɪr]",
-    "Meaning": "严重的；严厉的",
-    "Example": "Marilla's severe expression softened over time.",
-    "ExampleTranslator": "玛丽拉严厉的表情随着时间变得柔和。",
-    "AIHelp": "<b>场景记忆：</b>玛丽拉最初对安妮很 <b>severe</b>。<br><b>职场造句：</b>The bug caused a <b>severe</b> outage for users.",
-    "Audio": "",
-    "ExampleAudio": "",
-    "imgExample": ""
-  },
-  {
-    "Word": "exclamation",
-    "Phonetic": "英 [ˌekskləˈmeɪʃn] 美 [ˌekskləˈmeɪʃn]",
-    "Meaning": "【书面·阅读】感叹；惊呼",
-    "Example": "Anne let out an exclamation of delight when she saw the flowers.",
-    "ExampleTranslator": "安妮看到花朵时发出一声欢快的惊呼。",
-    "AIHelp": "<b>场景记忆：</b>安妮常有 <b>exclamation</b> 如“Oh, how splendid!”<br><b>职场造句：</b>The team let out a collective <b>exclamation</b> when the build succeeded.",
     "Audio": "",
     "ExampleAudio": "",
     "imgExample": "",
+    "AIHelp": "<b>词根联想：</b>in-（进入） + nova（新） + tion → 引入新事物。<br><b>职场造句：</b>The company encourages <b>innovation</b> in product development."
+  },
+  {
+    "Word": "receive",
+    "Phonetic": "英 [rɪˈsiːv]，美 [rɪˈsiːv]",
+    "Meaning": "收到；接待（received 是其过去式）",
+    "Example": "Anne received a warm welcome from Matthew.",
+    "ExampleTranslator": "安妮受到了马修的热情欢迎。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>安妮被 <b>received</b> 进绿山墙。<br><b>职场造句：</b>The server <b>received</b> thousands of requests per second.<br><b>形式说明：</b>received 是 receive 的过去式和过去分词。"
+  },
+  {
+    "Word": "severe",
+    "Phonetic": "英 [sɪˈvɪə(r)]，美 [sɪˈvɪr]",
+    "Meaning": "严重的；严厉的",
+    "Example": "Marilla's severe expression softened over time.",
+    "ExampleTranslator": "玛丽拉严厉的表情随着时间变得柔和。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>玛丽拉最初对安妮很 <b>severe</b>。<br><b>职场造句：</b>The bug caused a <b>severe</b> outage for users."
+  },
+  {
+    "Word": "exclamation",
+    "Phonetic": "英 [ˌekskləˈmeɪʃn]，美 [ˌekskləˈmeɪʃn]",
+    "Meaning": "【书面·阅读】感叹；惊呼",
+    "Example": "Anne let out an exclamation of delight when she saw the flowers.",
+    "ExampleTranslator": "安妮看到花朵时发出一声欢快的惊呼。",
+    "Audio": "",
+    "ExampleAudio": "",
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>安妮常有 <b>exclamation</b> 如“Oh, how splendid!”<br><b>职场造句：</b>The team let out a collective <b>exclamation</b> when the build succeeded.",
     "Register": "literary-reading",
     "Zipf": 3.09
   },
   {
     "Word": "adopt",
-    "Phonetic": "英 [əˈdɒpt] 美 [əˈdɑːpt]",
+    "Phonetic": "英 [əˈdɒpt]，美 [əˈdɑːpt]",
     "Meaning": "收养；采用（adopting 是其现在分词）",
     "Example": "Marilla and Matthew decided to adopt Anne.",
     "ExampleTranslator": "玛丽拉和马修决定收养安妮。",
-    "AIHelp": "<b>场景记忆：</b>小说核心：他们 <b>adopt</b> 了安妮。<br><b>职场造句：</b>We are <b>adopting</b> a new CI/CD pipeline.<br><b>形式说明：</b>adopting 是 adopt 的现在分词。",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>小说核心：他们 <b>adopt</b> 了安妮。<br><b>职场造句：</b>We are <b>adopting</b> a new CI/CD pipeline.<br><b>形式说明：</b>adopting 是 adopt 的现在分词。"
   },
   {
     "Word": "certainly",
-    "Phonetic": "英 [ˈsɜːtnli] 美 [ˈsɜːrtnli]",
+    "Phonetic": "英 [ˈsɜːtnli]，美 [ˈsɜːrtnli]",
     "Meaning": "当然；一定",
     "Example": "Anne certainly knew how to make life interesting.",
     "ExampleTranslator": "安妮当然知道如何让生活变得有趣。",
-    "AIHelp": "<b>场景记忆：</b>玛丽拉常说“<b>Certainly</b> not!”<br><b>职场造句：</b><b>Certainly</b>, we can schedule a review meeting next week.",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>玛丽拉常说“<b>Certainly</b> not!”<br><b>职场造句：</b><b>Certainly</b>, we can schedule a review meeting next week."
   },
   {
     "Word": "notion",
-    "Phonetic": "英 [ˈnəʊʃn] 美 [ˈnoʊʃn]",
+    "Phonetic": "英 [ˈnəʊʃn]，美 [ˈnoʊʃn]",
     "Meaning": "观念；想法；概念",
     "Example": "Anne had the notion that she was a princess in disguise.",
     "ExampleTranslator": "安妮有种想法，认为自己是伪装的公主。",
-    "AIHelp": "<b>场景记忆：</b>安妮的浪漫 <b>notion</b> 总是天马行空。<br><b>职场造句：</b>The new <b>notion</b> of microservices changed our architecture.",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>安妮的浪漫 <b>notion</b> 总是天马行空。<br><b>职场造句：</b>The new <b>notion</b> of microservices changed our architecture."
   },
   {
     "Word": "winter",
-    "Phonetic": "英 [ˈwɪntə(r)] 美 [ˈwɪntər]",
+    "Phonetic": "英 [ˈwɪntə(r)]，美 [ˈwɪntər]",
     "Meaning": "冬天",
     "Example": "Winter at Green Gables was long and cold.",
     "ExampleTranslator": "绿山墙的冬天漫长而寒冷。",
-    "AIHelp": "<b>场景记忆：</b>小说中安妮在 <b>winter</b> 里上学、滑冰。<br><b>职场造句：</b>The project will be completed by next <b>winter</b>.",
     "Audio": "",
     "ExampleAudio": "",
-    "imgExample": ""
+    "imgExample": "",
+    "AIHelp": "<b>场景记忆：</b>小说中安妮在 <b>winter</b> 里上学、滑冰。<br><b>职场造句：</b>The project will be completed by next <b>winter</b>."
   }
 ]
