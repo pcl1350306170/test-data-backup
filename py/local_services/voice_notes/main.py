@@ -27,6 +27,7 @@ from pydantic import BaseModel
 import db
 import ghsync
 import image_sync
+import backup
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 PORT = 8010
@@ -154,6 +155,11 @@ def ping():
 @app.get("/")
 def index():
     return FileResponse(os.path.join(BASE, "index.html"))
+
+
+@app.get("/viewer.html")
+def viewer_page():
+    return FileResponse(os.path.join(BASE, "viewer.html"))
 
 
 # ---------------------------------------------------------------- 记录
@@ -320,6 +326,25 @@ def export():
     fname = "voice_notes_mysql_%s.json" % datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     return Response(content=body, media_type="application/json; charset=utf-8",
                     headers={"Content-Disposition": 'attachment; filename="%s"' % fname})
+
+
+# ---------------------------------------------------------------- 本地 JSON 快照（手动保存 / 只读查看）
+@app.post("/api/backup/save")
+def save_backup():
+    try:
+        return backup.save_snapshot()
+    except ghsync.SyncError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="保存快照失败：%s" % e)
+
+
+@app.get("/api/backup")
+def get_backup():
+    try:
+        return backup.load_snapshot()
+    except ghsync.SyncError as e:
+        raise HTTPException(status_code=404 if "尚未保存" in str(e) else 400, detail=str(e))
 
 
 # ---------------------------------------------------------------- GitHub 拉取

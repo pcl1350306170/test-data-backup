@@ -656,6 +656,38 @@
       display: none !important;
     }
 
+    #snapBar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 9px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    #snapBar button {
+      margin-left: auto;
+      border: 1px solid var(--accent);
+      background: var(--card);
+      color: var(--accent);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    body.snap-mode #btnAdd,
+    body.snap-mode #btnPull,
+    body.snap-mode #btnManage,
+    body.snap-mode #btnSaveBackup,
+    body.snap-mode a[href="/api/export"] {
+      display: none;
+    }
+
     #backTop {
       position: fixed;
       right: 18px;
@@ -809,11 +841,18 @@
       <div class="group">
         <h3>维护</h3>
         <button class="item" id="btnManage"><span>分类 / 标签管理</span></button>
+        <button class="item" id="btnSaveBackup"><span>保存 JSON 快照（加密）</span></button>
+        <button class="item" id="btnViewBackup"><span>查看 JSON 快照（只读）</span></button>
+        <a class="item" href="/viewer.html" target="_blank" style="text-decoration:none;"><span>独立只读查看页 ↗</span></a>
         <a class="item" href="/api/export" style="text-decoration:none;"><span>导出全部 JSON</span></a>
       </div>
     </aside>
 
     <main>
+      <div id="snapBar" class="hidden">
+        <span id="snapBarText"></span>
+        <button id="snapExit">返回数据库视图</button>
+      </div>
       <div id="toolbar">
         <input id="kw" placeholder="搜索笔记内容…（回车）">
         <select class="ctl" id="tagMatch">
@@ -919,7 +958,8 @@
       var LS_THEME = 'vn_local_theme';
       var state = {
         kw: '', category_id: null, tag_ids: [], tag_match: 'any', remote: '', start: '', end: '',
-        order: 'desc', limit: 20, page: 1, total: 0, notes: [], cats: [], tags: [], editing: null, editTags: []
+        order: 'desc', limit: 20, page: 1, total: 0, notes: [], cats: [], tags: [], editing: null, editTags: [],
+        mode: 'db', readonly: false, snap: null, snapSavedAt: ''
       };
       function $(id) { return document.getElementById(id); }
       var listEl = $('list'), emptyEl = $('empty'), toastEl = $('toast');
@@ -1017,6 +1057,7 @@
         return p.join('&');
       }
       function load() {
+        if (state.mode === 'snap') { renderSnap(); return Promise.resolve(); }
         return api('/api/notes?' + qs()).then(function (d) {
           state.total = d.total;
           var pages = Math.max(1, Math.ceil(d.total / state.limit));
@@ -1092,21 +1133,25 @@
           if (!isLong) overflowChecks.push([body, mb]);
 
           var ops = document.createElement('div'); ops.className = 'ops';
-          var pinB = btn(n.pinned ? '取消置顶' : '置顶', function () {
-            api('/api/notes/' + n.id + '/pin', { json: { pinned: !n.pinned }, method: 'PUT' })
-              .then(function () { toast(n.pinned ? '已取消置顶' : '已置顶'); reload(); })
-              .catch(function (e) { toast('操作失败：' + e.message); });
-          });
-          if (n.pinned) pinB.className = 'pinned';
-          ops.appendChild(pinB);
-          ops.appendChild(btn('复制', function () { copy(n); }));
-          ops.appendChild(btn('编辑', function () { openEdit(n); }));
-          var del = btn('删除', function () {
-            askConfirm('本地删除这条记录？（删除后不会被 GitHub 拉回来）', function () {
-              api('/api/notes/' + n.id, { method: 'DELETE' }).then(function () { toast('已删除'); refreshMeta(); reload(); }).catch(function (e) { toast(e.message); });
+          if (!state.readonly) {
+            var pinB = btn(n.pinned ? '取消置顶' : '置顶', function () {
+              api('/api/notes/' + n.id + '/pin', { json: { pinned: !n.pinned }, method: 'PUT' })
+                .then(function () { toast(n.pinned ? '已取消置顶' : '已置顶'); reload(); })
+                .catch(function (e) { toast('操作失败：' + e.message); });
             });
-          });
-          del.className = 'del'; ops.appendChild(del);
+            if (n.pinned) pinB.className = 'pinned';
+            ops.appendChild(pinB);
+          }
+          ops.appendChild(btn('复制', function () { copy(n); }));
+          if (!state.readonly) {
+            ops.appendChild(btn('编辑', function () { openEdit(n); }));
+            var del = btn('删除', function () {
+              askConfirm('本地删除这条记录？（删除后不会被 GitHub 拉回来）', function () {
+                api('/api/notes/' + n.id, { method: 'DELETE' }).then(function () { toast('已删除'); refreshMeta(); reload(); }).catch(function (e) { toast(e.message); });
+              });
+            });
+            del.className = 'del'; ops.appendChild(del);
+          }
           if (n.updated_at) { var u = document.createElement('span'); u.className = 'kv'; u.textContent = '编辑 ' + n.updated_at + (n.source === 'github' ? ' · 来自 GitHub' : ''); ops.appendChild(u); }
           li.appendChild(ops);
           listEl.appendChild(li);
@@ -1124,7 +1169,7 @@
       function copy(n) {
         var done = function (ok) {
           toast(ok ? '已复制' : '复制失败');
-          if (ok) api('/api/notes/' + n.id + '/copy', { method: 'POST' }).then(function () { n.copy_count = (n.copy_count || 0) + 1; }).catch(function () { });
+          if (ok && !state.readonly) api('/api/notes/' + n.id + '/copy', { method: 'POST' }).then(function () { n.copy_count = (n.copy_count || 0) + 1; }).catch(function () { });
         };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(n.content).then(function () { done(true); }, function () { done(fallback(n.content)); });
         else done(fallback(n.content));
@@ -1386,6 +1431,87 @@
           toast('已保存'); $('cToken').value = ''; $('cPwd').value = ''; $('mCfg').classList.add('hidden'); refreshMeta();
         }).catch(function (e) { toast('保存失败：' + e.message); });
       };
+
+      // ---------- 本地 JSON 快照（只读视图；数据以数据库为准） ----------
+      function snapFiltered() {
+        var notes = ((state.snap && state.snap.notes) || []).slice();
+        var kw = state.kw.trim().toLowerCase();
+        if (kw) notes = notes.filter(function (n) { return (n.content || '').toLowerCase().indexOf(kw) >= 0; });
+        if (state.category_id !== null) notes = notes.filter(function (n) { return (n.category_id || '') === state.category_id; });
+        if (state.tag_ids.length) {
+          var tagNames = state.tag_ids.map(function (id) {
+            var hit = (state.snap.tags || []).filter(function (t) { return t.id === id; })[0];
+            return hit ? hit.name : '';
+          }).filter(Boolean);
+          notes = notes.filter(function (n) {
+            var nt = n.tags || [];
+            if (!tagNames.length) return true;
+            if (state.tag_match === 'all') return tagNames.every(function (nm) { return nt.indexOf(nm) >= 0; });
+            return tagNames.some(function (nm) { return nt.indexOf(nm) >= 0; });
+          });
+        }
+        if (state.remote) notes = notes.filter(function (n) { return n.remote_status === state.remote; });
+        if (state.start) notes = notes.filter(function (n) { return (n.created_at || '').slice(0, 10) >= state.start; });
+        if (state.end) notes = notes.filter(function (n) { return (n.created_at || '').slice(0, 10) <= state.end; });
+        var asc = state.order === 'asc';
+        notes.sort(function (a, b) {
+          var pa = a.pinned ? 1 : 0, pb = b.pinned ? 1 : 0;
+          if (pa !== pb) return pb - pa;
+          if (pa) { var ta = a.pinned_at || '', tb = b.pinned_at || ''; if (ta !== tb) return ta < tb ? 1 : -1; }
+          var ca = a.created_at || '', cb = b.created_at || '';
+          if (ca !== cb) return asc ? (ca < cb ? -1 : 1) : (ca > cb ? -1 : 1);
+          return asc ? (a.id > b.id ? 1 : -1) : (a.id < b.id ? 1 : -1);
+        });
+        return notes;
+      }
+      function renderSnap() {
+        var all = snapFiltered();
+        state.total = all.length;
+        var pages = Math.max(1, Math.ceil(state.total / state.limit));
+        if (state.page > pages) state.page = pages;
+        state.notes = all.slice((state.page - 1) * state.limit, state.page * state.limit);
+        renderList(); renderFilterbar(); renderPager(pages);
+      }
+      function applySnapMeta() {
+        var snap = state.snap || {};
+        state.cats = (snap.categories || []).slice();
+        state.tags = (snap.tags || []).slice();
+        var list = snap.notes || [], localN = 0, delN = 0;
+        list.forEach(function (n) { if (n.remote_status === 'local') localN++; else if (n.remote_status === 'deleted') delN++; });
+        state.totalAll = list.length;
+        $('nAll').textContent = list.length; $('nLocal').textContent = localN; $('nDel').textContent = delN;
+        $('nSynced').textContent = list.length - localN - delN;
+        $('stat').textContent = 'JSON 快照（只读） · 共 ' + list.length + ' 条 · 保存于 ' + (state.snapSavedAt || '未知');
+        renderCats(); renderTags(); renderRemote();
+      }
+      function enterSnap() {
+        api('/api/backup').then(function (d) {
+          state.mode = 'snap'; state.readonly = true;
+          state.snap = d.data || {}; state.snapSavedAt = d.saved_at || '';
+          state.page = 1;
+          document.body.classList.add('snap-mode');
+          $('snapBar').classList.remove('hidden');
+          $('snapBarText').textContent = '只读视图 · 本地 JSON 快照（加密文件 backup/voice_notes.json，保存于 ' + (state.snapSavedAt || '未知') + '） · 数据以数据库为准';
+          $('btnViewBackup').firstChild.textContent = '返回数据库视图';
+          applySnapMeta(); renderSnap();
+          window.scrollTo(0, 0);
+        }).catch(function (e) { toast('读取快照失败：' + e.message); });
+      }
+      function exitSnap() {
+        state.mode = 'db'; state.readonly = false; state.snap = null; state.snapSavedAt = '';
+        document.body.classList.remove('snap-mode');
+        $('snapBar').classList.add('hidden');
+        $('btnViewBackup').firstChild.textContent = '查看 JSON 快照（只读）';
+        state.page = 1;
+        refreshMeta().then(reload);
+      }
+      $('btnSaveBackup').onclick = function () {
+        api('/api/backup/save', { method: 'POST' }).then(function (d) {
+          toast('已保存 JSON 快照（加密）：' + d.notes + ' 条 · ' + d.saved_at);
+        }).catch(function (e) { toast('保存快照失败：' + e.message); });
+      };
+      $('btnViewBackup').onclick = function () { if (state.mode === 'snap') exitSnap(); else enterSnap(); };
+      $('snapExit').onclick = function () { exitSnap(); };
 
       // ---------- 工具栏 ----------
       $('kw').addEventListener('keydown', function (e) { if (e.key === 'Enter') { state.kw = this.value.trim(); reload(); } });

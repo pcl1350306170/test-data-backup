@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>语音速记本 · JSON 快照只读查看</title>
+  <link rel="icon" type="image/jpeg" href="https://cdn.jsdelivr.net/gh/pcl1350306170/Miscellaneous@refs/heads/main/GPT-IMG/头像/032.jpg">
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #fff;
+      --text: #1f2937;
+      --muted: #8a94a6;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --danger: #dc2626;
+      --input: #f9fafb;
+      --shadow: 0 1px 3px rgba(0, 0, 0, .06);
+    }
+
+    html[data-theme=dark] {
+      --bg: #111827;
+      --card: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #374151;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --input: #111827;
+      --shadow: none;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    input,
+    select {
+      font-family: inherit;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    header h1 .sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    #stat {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 45%;
+    }
+
+    .hbtn {
+      border: none;
+      background: var(--input);
+      color: var(--text);
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hbtn.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    #openPanel {
+      max-width: 760px;
+      margin: 24px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    #openPanel .row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    input,
+    select {
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      height: 36px;
+      padding: 0 10px;
+      font-size: 14px;
+    }
+
+    #pwd {
+      flex: 1;
+    }
+
+    #btnDecrypt {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 8px;
+      padding: 0 14px;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .kv {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 6px 0 0;
+      line-height: 1.7;
+    }
+
+    #msg {
+      color: var(--accent);
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 16px 60px;
+    }
+
+    #toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    #kw {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    #btnReset {
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 14px;
+    }
+
+    #meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      contain: layout style;
+    }
+
+    .card.pinned-card {
+      border-left: 3px solid var(--accent);
+    }
+
+    .card .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .pin-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .tg {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card .content {
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      font-size: 15px;
+      line-height: 1.75;
+      cursor: text;
+      padding: 2px 0;
+    }
+
+    .card .content > *:first-child {
+      margin-top: 0;
+    }
+
+    .card .content > *:last-child {
+      margin-bottom: 0;
+    }
+
+    .card .content .p {
+      margin: 0 0 8px;
+    }
+
+    .card .content h1,
+    .card .content h2,
+    .card .content h3 {
+      margin: 12px 0 8px;
+      line-height: 1.5;
+    }
+
+    .card .content h1 {
+      font-size: 19px;
+    }
+
+    .card .content h2 {
+      font-size: 17px;
+    }
+
+    .card .content h3 {
+      font-size: 15.5px;
+    }
+
+    .card .content ul,
+    .card .content ol {
+      margin: 0 0 8px;
+      padding-left: 22px;
+    }
+
+    .card .content li {
+      margin: 2px 0;
+    }
+
+    .card .content code {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: Consolas, Menlo, monospace;
+      font-size: 13px;
+    }
+
+    .card .content pre {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin: 0 0 8px;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.6;
+    }
+
+    .card .content pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 13px;
+    }
+
+    .card .content blockquote {
+      margin: 0 0 8px;
+      padding: 4px 12px;
+      border-left: 3px solid var(--border);
+      color: var(--muted);
+    }
+
+    .card .content a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .card .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      vertical-align: middle;
+      margin: 4px 0;
+    }
+
+    .card .content a.md-img-link {
+      display: inline-block;
+      max-width: 100%;
+      text-decoration: none;
+    }
+
+    .card .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 10px 0;
+    }
+
+    .card .content table {
+      border-collapse: collapse;
+      margin: 0 0 8px;
+      font-size: 14px;
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .card .content th,
+    .card .content td {
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      text-align: left;
+    }
+
+    .card .content th {
+      background: var(--input);
+    }
+
+    .ops {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .ops button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 7px;
+    }
+
+    #empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 0;
+    }
+
+    #pager {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    #pager button.pg {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    #pager button.pg:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    #pager button.pg.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    #pager button.pg:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    #pager .pg-info {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 6px;
+    }
+
+    #backTop {
+      position: fixed;
+      right: 18px;
+      bottom: 26px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      font-size: 18px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+    }
+
+    #backTop.show {
+      display: flex;
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 80px;
+      transform: translateX(-50%);
+      background: rgba(17, 24, 39, .9);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+      z-index: 99;
+      max-width: 80vw;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>📝 语音速记本 <span class="sub">JSON 快照 · 只读查看</span></h1>
+    <span id="stat">未打开文件</span>
+    <button class="hbtn" id="themeBtn">🌙</button>
+    <button class="hbtn primary" id="btnPick">选择 JSON 文件</button>
+    <input type="file" id="fileInput" accept=".json,application/json" class="hidden">
+  </header>
+
+  <div id="openPanel">
+    <b>只读查看本地 JSON 快照</b>
+    <p class="kv">
+      点击右上角「选择 JSON 文件」打开 <b>voice_notes/backup/voice_notes.json</b>（加密快照需输入保存时使用的加密口令）。<br>
+      本页仅用于查看，不支持编辑；数据以数据库为准。可把本 HTML 与 JSON 文件拷到其他电脑直接打开（无需服务端）。
+    </p>
+    <div class="row">
+      <input type="password" id="pwd" placeholder="加密口令（明文快照可留空）" autocomplete="off">
+      <button id="btnDecrypt">解密并查看</button>
+    </div>
+    <p id="msg" class="kv"></p>
+  </div>
+
+  <main id="view" class="hidden">
+    <div id="toolbar">
+      <input id="kw" placeholder="搜索笔记内容…">
+      <select id="catSel"></select>
+      <select id="order">
+        <option value="desc">新→旧</option>
+        <option value="asc">旧→新</option>
+      </select>
+      <button id="btnReset">重置</button>
+    </div>
+    <div id="meta"></div>
+    <div id="list"></div>
+    <div id="empty" class="hidden">没有匹配的记录</div>
+    <div id="pager"></div>
+  </main>
+
+  <button id="backTop" title="返回顶部">↑</button>
+  <div id="toast"></div>
+
+  <script>
+    (function () {
+      var LS_THEME = 'vn_viewer_theme';
+      var state = { data: null, kw: '', cat: '__all', order: 'desc', page: 1, limit: 20, notes: [], total: 0 };
+      var pendingEnv = null;
+      function $(id) { return document.getElementById(id); }
+
+      function toast(m) {
+        var t = $('toast'); t.textContent = m; t.classList.add('show');
+        clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2200);
+      }
+
+      // ---------- 主题 ----------
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        $('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+      }
+      applyTheme(localStorage.getItem(LS_THEME) === 'dark' ? 'dark' : 'light');
+      $('themeBtn').onclick = function () {
+        var n = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        localStorage.setItem(LS_THEME, n); applyTheme(n);
+      };
+
+      // ---------- 读取文件 / 解密（与静态页、服务端同一套格式：PBKDF2-SHA256 150000 + AES-GCM 256） ----------
+      function b64dec(s) {
+        var bin = atob((s || '').replace(/\s/g, '')), u = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        return u;
+      }
+      function decryptEnv(env, pw) {
+        if (!window.crypto || !crypto.subtle) {
+          return Promise.reject(new Error('当前浏览器不支持 WebCrypto 解密（请用 Chrome / Edge / Firefox 打开）'));
+        }
+        var enc = new TextEncoder();
+        return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey'])
+          .then(function (km) {
+            return crypto.subtle.deriveKey(
+              { name: 'PBKDF2', salt: b64dec(env.salt), iterations: Number(env.iterations || 150000), hash: 'SHA-256' },
+              km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+          })
+          .then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64dec(env.iv) }, key, b64dec(env.data)); })
+          .then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); })
+          .catch(function () { throw new Error('解密失败：口令错误或文件已损坏'); });
+      }
+
+      $('btnPick').onclick = function () { $('fileInput').click(); };
+      $('fileInput').onchange = function () {
+        var f = this.files && this.files[0];
+        this.value = '';
+        if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () {
+          var obj;
+          try { obj = JSON.parse(String(rd.result || '')); }
+          catch (e) { $('msg').textContent = '不是合法的 JSON 文件'; return; }
+          if (obj && obj.enc === 'v1') {
+            pendingEnv = obj;
+            $('msg').textContent = '已读取加密快照，请输入加密口令后点击「解密并查看」';
+            $('pwd').focus();
+            return;
+          }
+          pendingEnv = null;
+          applyData(obj);
+        };
+        rd.onerror = function () { $('msg').textContent = '文件读取失败'; };
+        rd.readAsText(f, 'utf-8');
+      };
+
+      $('btnDecrypt').onclick = function () {
+        if (!pendingEnv) { $('msg').textContent = '请先点击右上角「选择 JSON 文件」'; return; }
+        var pw = $('pwd').value;
+        if (!pw) { $('msg').textContent = '请输入加密口令'; $('pwd').focus(); return; }
+        $('msg').textContent = '解密中…';
+        decryptEnv(pendingEnv, pw).then(function (obj) {
+          pendingEnv = null;
+          $('msg').textContent = '';
+          applyData(obj);
+        }).catch(function (e) { $('msg').textContent = e.message || '解密失败'; });
+      };
+      $('pwd').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnDecrypt').click(); });
+
+      // ---------- 数据与渲染 ----------
+      function applyData(obj) {
+        if (!obj || !Array.isArray(obj.notes)) { $('msg').textContent = '该 JSON 不是语音速记本快照（缺少 notes）'; return; }
+        state.data = { notes: obj.notes, categories: obj.categories || [], tags: obj.tags || [], exported_at: obj.exported_at || '' };
+        state.kw = ''; state.cat = '__all'; state.order = 'desc'; state.page = 1;
+        $('kw').value = ''; $('order').value = 'desc';
+        $('openPanel').classList.add('hidden');
+        $('view').classList.remove('hidden');
+        $('stat').textContent = '快照 · ' + obj.notes.length + ' 条' + (obj.exported_at ? ' · 保存于 ' + obj.exported_at : '');
+        var sel = $('catSel'); sel.innerHTML = '';
+        var oAll = document.createElement('option'); oAll.value = '__all'; oAll.textContent = '全部记录';
+        sel.appendChild(oAll);
+        (obj.categories || []).forEach(function (c) {
+          if (c.id === '' && !c.count) return;
+          var o = document.createElement('option'); o.value = c.id;
+          o.textContent = c.name + (c.count == null ? '' : '（' + c.count + '）');
+          sel.appendChild(o);
+        });
+        sel.value = '__all';
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      function filtered() {
+        var notes = state.data.notes.slice();
+        var kw = state.kw.trim().toLowerCase();
+        if (kw) notes = notes.filter(function (n) { return (n.content || '').toLowerCase().indexOf(kw) >= 0; });
+        if (state.cat !== '__all') notes = notes.filter(function (n) { return (n.category_id || '') === state.cat; });
+        var asc = state.order === 'asc';
+        notes.sort(function (a, b) {
+          var pa = a.pinned ? 1 : 0, pb = b.pinned ? 1 : 0;
+          if (pa !== pb) return pb - pa;
+          if (pa) { var ta = a.pinned_at || '', tb = b.pinned_at || ''; if (ta !== tb) return ta < tb ? 1 : -1; }
+          var ca = a.created_at || '', cb = b.created_at || '';
+          if (ca !== cb) return asc ? (ca < cb ? -1 : 1) : (ca > cb ? -1 : 1);
+          return asc ? (a.id > b.id ? 1 : -1) : (a.id < b.id ? 1 : -1);
+        });
+        return notes;
+      }
+
+      var PALETTE = [['#1d4ed8', '#dbeafe'], ['#047857', '#d1fae5'], ['#b45309', '#fef3c7'], ['#7c3aed', '#ede9fe'],
+      ['#be185d', '#fce7f3'], ['#0369a1', '#e0f2fe'], ['#15803d', '#dcfce7'], ['#c2410c', '#ffedd5']];
+      function catColor(id) { var h = 0; id = id || ''; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return PALETTE[h % PALETTE.length]; }
+      function catName(id) {
+        if (!id) return '未分类';
+        var cats = state.data.categories || [];
+        for (var i = 0; i < cats.length; i++) if (cats[i].id === id) return cats[i].name;
+        return '未分类';
+      }
+
+      function render() {
+        var all = filtered();
+        state.total = all.length;
+        var pages = Math.max(1, Math.ceil(state.total / state.limit));
+        if (state.page > pages) state.page = pages;
+        var pageNotes = all.slice((state.page - 1) * state.limit, state.page * state.limit);
+        var listEl = $('list'); listEl.innerHTML = '';
+        $('empty').classList.toggle('hidden', state.total !== 0);
+        $('meta').textContent = '共 ' + state.total + ' 条（只读）';
+        pageNotes.forEach(function (n) {
+          var card = document.createElement('div');
+          card.className = 'card' + (n.pinned ? ' pinned-card' : '');
+          var top = document.createElement('div'); top.className = 'top';
+          if (n.pinned) { var pt = document.createElement('span'); pt.className = 'pin-tag'; pt.textContent = '📌 置顶'; top.appendChild(pt); }
+          var tm = document.createElement('span'); tm.textContent = n.created_at || ''; top.appendChild(tm);
+          var col = catColor(n.category_id);
+          var cb = document.createElement('span'); cb.className = 'badge'; cb.textContent = catName(n.category_id);
+          cb.style.color = col[0]; cb.style.background = col[1]; top.appendChild(cb);
+          (n.tags || []).forEach(function (t) { var s = document.createElement('span'); s.className = 'tg'; s.textContent = '#' + t; top.appendChild(s); });
+          card.appendChild(top);
+          var body = document.createElement('div'); body.className = 'content';
+          body.innerHTML = mdRender(n.content || '');
+          card.appendChild(body);
+          var ops = document.createElement('div'); ops.className = 'ops';
+          var cp = document.createElement('button'); cp.textContent = '复制';
+          cp.onclick = function () { copyText(n.content || ''); };
+          ops.appendChild(cp);
+          card.appendChild(ops);
+          listEl.appendChild(card);
+        });
+        renderPager(pages);
+      }
+
+      function renderPager(pages) {
+        var box = $('pager'); box.innerHTML = '';
+        if (state.total === 0 || pages <= 1) return;
+        var cur = state.page;
+        function mk(text, target, disabled) {
+          var b = document.createElement('button'); b.className = 'pg' + (target === cur ? ' active' : '');
+          b.textContent = text;
+          if (disabled) b.disabled = true;
+          else b.onclick = function () { state.page = target; render(); window.scrollTo(0, 0); };
+          box.appendChild(b);
+        }
+        mk('首页', 1, cur === 1);
+        mk('上一页', cur - 1, cur === 1);
+        var start = Math.max(1, cur - 2), end = Math.min(pages, start + 4);
+        start = Math.max(1, end - 4);
+        for (var i = start; i <= end; i++) mk(String(i), i, false);
+        mk('下一页', cur + 1, cur === pages);
+        mk('末页', pages, cur === pages);
+        var info = document.createElement('span'); info.className = 'pg-info';
+        info.textContent = '第 ' + cur + '/' + pages + ' 页 · 共 ' + state.total + ' 条';
+        box.appendChild(info);
+      }
+
+      function copyText(text) {
+        var done = function (ok) { toast(ok ? '已复制' : '复制失败'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+        } else done(fallbackCopy(text));
+      }
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;top:-9999px';
+        document.body.appendChild(ta); ta.select(); var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta); return ok;
+      }
+
+      // ---------- markdown 渲染（先全量转义，仅用于展示） ----------
+      function mdEsc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function mdUnescapeUrl(u) { return u.replace(/\\([&?#=+])/g, '$1'); }
+      function mdInline(s) {
+        var stash = [];
+        function put(html) { stash.push(html); return '\x00' + (stash.length - 1) + '\x00'; }
+        var RE_IMG = new RegExp('!\\[([^\\]]*)\\]\\(([^\\s)]+)\\)', 'g');
+        var RE_LINK = new RegExp('\\[([^\\]]+)\\]\\(([^\\s)]+)\\)', 'g');
+        var RE_PROTO = new RegExp('^(https?:|mailto:|/)', 'i');
+        var RE_IMG_PROTO = new RegExp('^(https?:|//|/|\\.{1,2}/|data:image/)', 'i');
+        var RE_IMG_EXT = new RegExp('\\.(png|jpe?g|gif|webp|bmp|svg|avif)(\\?[^#]*)?(#.*)?$', 'i');
+        var RE_IMG_HOST = new RegExp('^(https?:)?//(images\\.openai\\.com|www\\.google\\.com/s2/favicons|[^/?#]+\\.googleusercontent\\.com|[^/?#]+\\.githubusercontent\\.com|i\\.imgur\\.com)(/|$|\\?)', 'i');
+        function isImgUrl(u) { return RE_IMG_EXT.test(u) || RE_IMG_HOST.test(u); }
+        s = s.replace(/`([^`]+)`/g, function (m, t) { return put('<code>' + t + '</code>'); });
+        s = s.replace(RE_IMG, function (m, alt, url) {
+          var u = mdUnescapeUrl(url);
+          if (!RE_IMG_PROTO.test(u)) return m;
+          return put('<img src="' + u + '" alt="' + alt + '" loading="lazy" decoding="async">');
+        });
+        s = s.replace(RE_LINK, function (m, txt, url) {
+          var u = mdUnescapeUrl(url);
+          if (RE_IMG_PROTO.test(u) && isImgUrl(u)) {
+            return put('<a class="md-img-link" href="' + u + '" target="_blank" rel="noopener"><img src="' + u + '" alt="' + txt + '" loading="lazy" decoding="async"></a>');
+          }
+          var safe = RE_PROTO.test(u) ? u : '#';
+          return '<a href="' + safe + '" target="_blank" rel="noopener">' + txt + '</a>';
+        });
+        s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        s = s.replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g, '$1<em>$2</em>');
+        s = s.replace(/\x00(\d+)\x00/g, function (m, i) { return stash[+i]; });
+        return s;
+      }
+      function mdRender(src) {
+        var NL = String.fromCharCode(10), CR = String.fromCharCode(13);
+        var lines = mdEsc(src).split(CR + NL).join(NL).split(CR).join(NL).split(NL);
+        var out = [], i = 0, arr;
+        function closeP(buf) { if (buf.length) { out.push('<div class="p">' + buf.join('<br>') + '</div>'); buf.length = 0; } }
+        for (var pbuf = []; i < lines.length; i++) {
+          var ln = lines[i], m;
+          if (!/^\s*\S/.test(ln)) { closeP(pbuf); continue; }
+          if ((m = ln.match(/^(\s*)(```|~~~)(.*)$/))) {
+            closeP(pbuf); var lang = mdInline(m[3]), codeb = [];
+            i++;
+            while (i < lines.length && !/^(\s*)(```|~~~)\s*$/.test(lines[i])) { codeb.push(lines[i]); i++; }
+            out.push('<pre><code' + (lang ? ' data-lang="' + lang + '"' : '') + '>' + codeb.join(NL) + '</code></pre>');
+            continue;
+          }
+          if ((m = ln.match(/^(#{1,6})\s+(.*)$/))) { closeP(pbuf); var lv = m[1].length; out.push('<h' + lv + '>' + mdInline(m[2]) + '</h' + lv + '>'); continue; }
+          if (/^\s*([-*_])\s*(\1\s*){2,}$/.test(ln)) { closeP(pbuf); out.push('<hr>'); continue; }
+          if ((m = ln.match(/^\s*&gt;\s?(.*)$/))) {
+            closeP(pbuf); arr = [mdInline(m[1])];
+            while (i + 1 < lines.length && /^\s*&gt;\s?/.test(lines[i + 1])) { arr.push(mdInline(lines[++i].replace(/^\s*&gt;\s?/, ''))); }
+            out.push('<blockquote>' + arr.join('<br>') + '</blockquote>'); continue;
+          }
+          if ((m = ln.match(/^(\s*)([-*+])\s+(.*)$/))) {
+            closeP(pbuf); arr = ['<li>' + mdInline(m[3]) + '</li>'];
+            while (i + 1 < lines.length && (m = lines[i + 1].match(/^(\s*)([-*+])\s+(.*)$/))) { arr.push('<li>' + mdInline(m[3]) + '</li>'); i++; }
+            out.push('<ul>' + arr.join('') + '</ul>'); continue;
+          }
+          if ((m = ln.match(/^(\s*)(\d+)[.)]\s+(.*)$/))) {
+            closeP(pbuf); arr = ['<li>' + mdInline(m[3]) + '</li>'];
+            while (i + 1 < lines.length && (m = lines[i + 1].match(/^(\s*)(\d+)[.)]\s+(.*)$/))) { arr.push('<li>' + mdInline(m[3]) + '</li>'); i++; }
+            out.push('<ol>' + arr.join('') + '</ol>'); continue;
+          }
+          if (ln.indexOf('|') >= 0 && i + 1 < lines.length && /^\s*\|?[:|\s-]+\|[:|\s-]*$/.test(lines[i + 1]) && lines[i + 1].indexOf('-') >= 0) {
+            closeP(pbuf);
+            var cells = function (s) { return s.replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').map(function (x) { return mdInline(x.trim()); }); };
+            var head = cells(ln); i += 2;
+            var rowsB = [];
+            while (i < lines.length && lines[i].indexOf('|') >= 0 && /^\s*\S/.test(lines[i])) { rowsB.push('<tr><td>' + cells(lines[i]).join('</td><td>') + '</td></tr>'); i++; }
+            i--;
+            out.push('<table><thead><tr><th>' + head.join('</th><th>') + '</th></tr></thead><tbody>' + rowsB.join('') + '</tbody></table>');
+            continue;
+          }
+          pbuf.push(mdInline(ln));
+        }
+        closeP(pbuf);
+        return out.join('');
+      }
+
+      // ---------- 工具栏 ----------
+      $('kw').addEventListener('input', function () { state.kw = this.value; state.page = 1; render(); });
+      $('catSel').onchange = function () { state.cat = this.value; state.page = 1; render(); };
+      $('order').onchange = function () { state.order = this.value; state.page = 1; render(); };
+      $('btnReset').onclick = function () {
+        state.kw = ''; state.cat = '__all'; state.order = 'desc'; state.page = 1;
+        $('kw').value = ''; $('catSel').value = '__all'; $('order').value = 'desc';
+        render();
+      };
+
+      // ---------- 返回顶部 ----------
+      var backTop = $('backTop'), topTick = false;
+      window.addEventListener('scroll', function () {
+        if (topTick) return; topTick = true;
+        requestAnimationFrame(function () { topTick = false; backTop.classList.toggle('show', window.scrollY > 300); });
+      }, { passive: true });
+      backTop.onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    })();
+  </script>
+</body>
+
+</html>
