@@ -204,6 +204,11 @@
       contain: layout style;
     }
 
+    .card.cv {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 260px;
+    }
+
     .card.pinned-card {
       border-left: 3px solid var(--accent);
     }
@@ -240,8 +245,7 @@
     }
 
     .card .content {
-      word-break: break-word;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
       font-size: 15px;
       line-height: 1.75;
       cursor: text;
@@ -367,6 +371,22 @@
 
     .card .content th {
       background: var(--input);
+    }
+
+    .card .content.clamp {
+      display: -webkit-box;
+      -webkit-line-clamp: 6;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .more {
+      border: none;
+      background: none;
+      color: var(--accent);
+      font-size: 12px;
+      padding: 2px 0;
+      display: none;
     }
 
     .ops {
@@ -655,6 +675,7 @@
         return '未分类';
       }
 
+      var renderSeq = 0;
       function render() {
         var all = filtered();
         state.total = all.length;
@@ -662,6 +683,7 @@
         if (state.page > pages) state.page = pages;
         var pageNotes = all.slice((state.page - 1) * state.limit, state.page * state.limit);
         var listEl = $('list'); listEl.innerHTML = '';
+        var overflowChecks = [];
         $('empty').classList.toggle('hidden', state.total !== 0);
         $('meta').textContent = '共 ' + state.total + ' 条（只读）';
         pageNotes.forEach(function (n) {
@@ -675,9 +697,25 @@
           cb.style.color = col[0]; cb.style.background = col[1]; top.appendChild(cb);
           (n.tags || []).forEach(function (t) { var s = document.createElement('span'); s.className = 'tg'; s.textContent = '#' + t; top.appendChild(s); });
           card.appendChild(top);
-          var body = document.createElement('div'); body.className = 'content';
-          body.innerHTML = mdRender(n.content || '');
+          // 超长内容折叠态只渲染开头一段，展开时才渲染全文，避免长文本页面滚动卡顿
+          var src = n.content || '';
+          var isLong = src.length > MD_PREVIEW_LEN;
+          var previewHtml = mdRender(isLong ? mdPreview(src) : src);
+          var fullHtml = isLong ? '' : previewHtml;
+          var body = document.createElement('div'); body.className = 'content clamp'; body.innerHTML = previewHtml;
           card.appendChild(body);
+          var mb = document.createElement('button'); mb.className = 'more'; mb.textContent = '展开全文';
+          mb.style.display = isLong ? 'block' : 'none';
+          function setOpen(open) {
+            if (open && !fullHtml) fullHtml = mdRender(src);
+            body.innerHTML = open ? fullHtml : previewHtml;
+            body.classList.toggle('clamp', !open);
+            mb.textContent = open ? '收起' : '展开全文';
+          }
+          mb.onclick = function () { setOpen(body.classList.contains('clamp')); };
+          body._collapse = function () { if (!body.classList.contains('clamp')) setOpen(false); };
+          card.appendChild(mb);
+          if (!isLong) overflowChecks.push([body, mb]);
           var ops = document.createElement('div'); ops.className = 'ops';
           var cp = document.createElement('button'); cp.textContent = '复制';
           cp.onclick = function () { copyText(n.content || ''); };
@@ -686,6 +724,17 @@
           listEl.appendChild(card);
         });
         renderPager(pages);
+        // 批量测量溢出，完成后再开启 content-visibility（离屏卡片跳过渲染）
+        var seq = ++renderSeq;
+        requestAnimationFrame(function () {
+          if (seq !== renderSeq) return;
+          if (overflowChecks.length) {
+            var overflow = overflowChecks.map(function (p) { return p[0].scrollHeight > p[0].clientHeight + 2; });
+            overflowChecks.forEach(function (p, i) { if (overflow[i]) p[1].style.display = 'block'; });
+          }
+          var cards = listEl.querySelectorAll('.card');
+          for (var i = 0; i < cards.length; i++) cards[i].classList.add('cv');
+        });
       }
 
       function renderPager(pages) {
@@ -807,6 +856,14 @@
         closeP(pbuf);
         return out.join('');
       }
+      // 折叠态预览截取的字符上限（尽量截在换行处，避免把 markdown 语法切断在行中）
+      var MD_PREVIEW_LEN = 1200;
+      function mdPreview(src) {
+        var cut = src.slice(0, MD_PREVIEW_LEN);
+        var nl = cut.lastIndexOf(String.fromCharCode(10));
+        if (nl > MD_PREVIEW_LEN * 0.6) cut = cut.slice(0, nl);
+        return cut;
+      }
 
       // ---------- 工具栏 ----------
       $('kw').addEventListener('input', function () { state.kw = this.value; state.page = 1; render(); });
@@ -817,6 +874,14 @@
         $('kw').value = ''; $('catSel').value = '__all'; $('order').value = 'desc';
         render();
       };
+
+      // ---------- 点击卡片外部自动收起展开的卡片 ----------
+      document.addEventListener('click', function (e) {
+        document.querySelectorAll('#list .card .content:not(.clamp)').forEach(function (c) {
+          var card = c.closest('.card');
+          if (card && !card.contains(e.target) && c._collapse) c._collapse();
+        });
+      });
 
       // ---------- 返回顶部 ----------
       var backTop = $('backTop'), topTick = false;

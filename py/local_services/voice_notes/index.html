@@ -287,6 +287,11 @@
       contain: layout style;
     }
 
+    .card.cv {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 260px;
+    }
+
     .card .top {
       display: flex;
       flex-wrap: wrap;
@@ -298,8 +303,7 @@
     }
 
     .card .content {
-      word-break: break-word;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
       font-size: 15px;
       line-height: 1.75;
       cursor: text;
@@ -1096,6 +1100,7 @@
       function catName(id) { if (!id) return '未分类'; for (var i = 0; i < state.cats.length; i++) if (state.cats[i].id === id) return state.cats[i].name; return '未分类'; }
       var RS = { local: ['仅本地', 'local'], synced: ['远端现存', 'synced'], deleted: ['远端已删', 'deleted'] };
 
+      var renderSeq = 0;
       function renderList() {
         listEl.innerHTML = '';
         emptyEl.style.display = state.notes.length ? 'none' : 'block';
@@ -1157,12 +1162,17 @@
           listEl.appendChild(li);
         });
         // 批量检测溢出（读几何信息与写样式分两趟，一次布局搞定）
-        if (overflowChecks.length) {
-          requestAnimationFrame(function () {
+        // 测量完成后再开启 content-visibility：离屏卡片跳过渲染，滚动不卡；先测再开避免跳过布局导致高度检测不准
+        var seq = ++renderSeq;
+        requestAnimationFrame(function () {
+          if (seq !== renderSeq) return;
+          if (overflowChecks.length) {
             var overflow = overflowChecks.map(function (p) { return p[0].scrollHeight > p[0].clientHeight + 2; });
             overflowChecks.forEach(function (p, i) { if (overflow[i]) p[1].style.display = 'block'; });
-          });
-        }
+          }
+          var cards = listEl.querySelectorAll('.card');
+          for (var i = 0; i < cards.length; i++) cards[i].classList.add('cv');
+        });
       }
       function btn(text, fn) { var b = document.createElement('button'); b.textContent = text; b.onclick = fn; return b; }
 
