@@ -147,6 +147,12 @@ class TaskEngine:
                 "gap_ms": self._task_config.get("gap_ms", 400),
             }
             total_chars = sum(len(b["text"]) for b in blocks)
+            errors, lint_warn, stats = script_parser.lint_blocks(blocks, info)
+            warnings = list(warnings) + list(lint_warn)
+            if errors:
+                raise ValueError(
+                    "硬闸门 %d 条错误（文风/碎块化/时长偏差），未开始合成。首条：%s"
+                    % (len(errors), errors[0]))
             self._emit({
                 "type": "parsed",
                 "total_blocks": len(blocks),

@@ -126,6 +126,8 @@ def main():
     ap.add_argument("input", help="任务清单 .json 或播客脚本 .md")
     ap.add_argument("--out-dir", required=True, help="输出 wav 目录")
     ap.add_argument("--force", action="store_true", help="强制重生成已存在的 wav")
+    ap.add_argument("--skip-lint", action="store_true",
+                    help="跳过文风硬闸门（仅在人工确认旧脚本时使用）")
     args = ap.parse_args()
 
     if not os.path.isfile(args.input):
@@ -143,10 +145,28 @@ def main():
         with open(args.input, "r", encoding="utf-8") as f:
             data = json.load(f)
         blocks = data.get("blocks", [])
-        info = {"书名": data.get("book", "")}
+        info = {"书名": data.get("book", ""),
+                "目标时长": data.get("duration_min", "")}
         if not blocks:
             print("[ERROR] 任务清单中没有 blocks")
             return 1
+
+    # 文风硬闸门：.md 与 .json 两个入口都要过
+    # （json 可能来自 --lenient 或人工编辑，绕过闸门就等于没有闸门）
+    if not args.skip_lint:
+        from parse_script import lint_script
+        errors, lint_warn, stats = lint_script(blocks, info)
+        for w in lint_warn:
+            print("[WARN] %s" % w)
+        print("[STATS] " + " | ".join("%s=%s" % (k, v) for k, v in stats.items()))
+        if errors:
+            for e in errors[:40]:
+                print("[FAIL] " + e)
+            print("[BLOCKED] 文风硬闸门 %d 条错误，未开始生成音频。"
+                  "请按 references/script-format.md 第 3 节改写脚本后重试；"
+                  "确需放行加 --skip-lint。" % len(errors))
+            return 1
+        print("[CHECK] 文风硬闸门通过（%d 块）" % len(blocks))
 
     os.makedirs(args.out_dir, exist_ok=True)
     total = len(blocks)

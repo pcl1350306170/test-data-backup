@@ -3,11 +3,36 @@
 
 从现有 parse_script.py 抽取核心逻辑，供 Web 后端直接调用。
 脚本格式契约见 ../references/script-format.md。
+文风硬闸门复用 CLI 的实现（../scripts/parse_script.py），避免两套规则跑偏。
 """
+import importlib.util
 import os
 import re
 
 from . import voice_manager
+
+_SKILL_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_LINT_MOD = None
+
+
+def _lint_module():
+    """按需加载 CLI 的 parse_script.py，取其中的 lint_script。"""
+    global _LINT_MOD
+    if _LINT_MOD is None:
+        path = os.path.join(_SKILL_ROOT, "scripts", "parse_script.py")
+        spec = importlib.util.spec_from_file_location("podcast_cli_parser", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _LINT_MOD = mod
+    return _LINT_MOD
+
+
+def lint_blocks(blocks, info=None):
+    """文风/体量硬闸门：返回 (errors, warnings, stats)。errors 非空即不允许生成。
+
+    规则单一来源在 ../scripts/parse_script.py，这里只是转发（传 info 才会校验时长偏差）。
+    """
+    return _lint_module().lint_script(blocks, info)
 
 # 台词块行：[音色名] 台词内容
 BLOCK_RE = re.compile(r"^\s*\[([^\]]+)\]\s*(.+?)\s*$")
@@ -40,6 +65,15 @@ def parse_script(md_path, voice_names=None):
     in_body = False
     pending_voice = None
     pending_text = []
+    section = "（无段标题）"
+
+    def flush():
+        blocks.append({
+            "idx": len(blocks) + 1,
+            "voice": pending_voice,
+            "text": "".join(pending_text),
+            "_section": section,
+        })
 
     for lineno, raw in enumerate(lines, start=1):
         line = raw.strip()
@@ -63,13 +97,10 @@ def parse_script(md_path, voice_names=None):
         # 段标题：冲刷当前块（打断跨段同角色合并）
         if SECTION_RE.match(line):
             if pending_voice is not None:
-                blocks.append({
-                    "idx": len(blocks) + 1,
-                    "voice": pending_voice,
-                    "text": "".join(pending_text),
-                })
+                flush()
                 pending_voice = None
                 pending_text = []
+            section = line.strip().strip("【】").strip()
             continue
 
         m = BLOCK_RE.match(line)
@@ -85,22 +116,14 @@ def parse_script(md_path, voice_names=None):
                 pending_text.append(text)
             else:
                 if pending_voice is not None:
-                    blocks.append({
-                        "idx": len(blocks) + 1,
-                        "voice": pending_voice,
-                        "text": "".join(pending_text),
-                    })
+                    flush()
                 pending_voice = voice
                 pending_text = [text]
         else:
             warnings.append("第%d行：无法识别（已跳过）：%s" % (lineno, raw[:60]))
 
     if pending_voice is not None:
-        blocks.append({
-            "idx": len(blocks) + 1,
-            "voice": pending_voice,
-            "text": "".join(pending_text),
-        })
+        flush()
 
     if not blocks:
         hint = ""
@@ -116,12 +139,13 @@ def parse_script(md_path, voice_names=None):
 def estimate_duration(blocks):
     """估算成品时长（秒）。
 
-    基于本地 CosyVoice 实测：100 字 ≈ 22 秒（含 400ms 块间静音）。
-    公式：成品秒数 ≈ 字数 × 0.212 + 块数 × 0.4
+    基于本地 CosyVoice 两点标定（计时基数是含标点的合成字符数，非纯汉字）：
+    《清平乐·村居》6650 字符/112 块 → 1455 秒；《北京京华》8903 字符/241 块 → 1882 秒。
+    公式：成品秒数 ≈ 字符数 × 0.206 + 块数 × 0.4
     """
-    total_chars = sum(len(b["text"]) for b in blocks)
+    total_chars = sum(len(re.sub(r"\s", "", b["text"])) for b in blocks)
     num_blocks = len(blocks)
-    return total_chars * 0.212 + num_blocks * 0.4
+    return total_chars * 0.206 + num_blocks * 0.4
 
 
 def parse_preview(md_path):
