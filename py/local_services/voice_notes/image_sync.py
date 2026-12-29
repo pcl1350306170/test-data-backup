@@ -143,9 +143,14 @@ def _save_image(url, cfg):
 
 
 # ------------------------------------------------------------------ git
+# Windows 下隐藏子进程控制台窗口（服务以后台/无窗口方式运行时，避免每次 git 调用闪黑窗）
+GIT_CREATE_FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+
+
 def _git(args, cwd, timeout=120):
     r = subprocess.run(["git"] + args, cwd=cwd, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", timeout=timeout)
+                       encoding="utf-8", errors="replace", timeout=timeout,
+                       creationflags=GIT_CREATE_FLAGS)
     return r.returncode, ((r.stdout or "") + (r.stderr or "")).strip()
 
 
