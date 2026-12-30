@@ -237,6 +237,19 @@ async def start_task(data: dict):
     return {"ok": True, "total_jobs": len(paths)}
 
 
+@app.post("/api/task/append")
+async def append_task(data: dict):
+    """向正在执行的任务队列追加脚本（任务运行/暂停中可用）。"""
+    paths = data.get("script_paths") or []
+    paths = [p for p in paths if p and os.path.isfile(p)]
+    if not paths:
+        raise HTTPException(400, "未找到有效的脚本文件")
+    ok, err, appended, total = engine.append_jobs(paths)
+    if not ok:
+        raise HTTPException(409, err)
+    return {"ok": True, "appended": appended, "total_jobs": total}
+
+
 @app.get("/api/task/status")
 async def task_status():
     st = engine.get_status()
@@ -477,7 +490,7 @@ def open_browser(port):
 
 if __name__ == "__main__":
     import uvicorn
-    PORT = 8642
+    PORT = 8809
     
     # 仅在非 Hub 托管模式下自动打开浏览器（避免远程启动时弹本地浏览器）
     if not os.environ.get("HUB_MANAGED"):

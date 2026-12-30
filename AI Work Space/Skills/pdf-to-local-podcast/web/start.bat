@@ -3,7 +3,7 @@ chcp 65001 >nul 2>&1
 title 本地播客制作系统
 echo ========================================
 echo   本地播客制作系统 - 启动中...
-echo   访问地址: http://localhost:8642
+echo   访问地址: http://localhost:8809
 echo   按 Ctrl+C 停止服务
 echo ========================================
 echo.

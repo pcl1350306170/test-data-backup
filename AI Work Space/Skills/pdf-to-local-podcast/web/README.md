@@ -34,7 +34,7 @@ python server.py
 
 在 Flow Launcher 中搜索 **"播客"** 或 **"podcast"**，选择 **"本地AI播客制作任务启动器"** 即可启动。
 
-启动后访问地址：**http://localhost:8642**
+启动后访问地址：**http://localhost:8809**
 
 ---
 

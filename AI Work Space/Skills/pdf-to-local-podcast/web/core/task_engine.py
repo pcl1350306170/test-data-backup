@@ -114,6 +114,31 @@ class TaskEngine:
         self._thread.start()
         return True, None
 
+    def append_jobs(self, script_paths):
+        """向正在执行的任务队列追加脚本（运行/暂停中可用，沿用当前任务参数）。
+
+        返回 (ok, error_msg, appended_count, total_jobs)。
+        """
+        with self._lock:
+            if self._cancel_event.is_set() or self.status == "cancelling":
+                return False, "任务正在停止，无法追加队列", 0, 0
+            if not self._jobs or self._thread is None or not self._thread.is_alive():
+                return False, "当前没有正在运行的任务", 0, 0
+
+            existing = {j["script_path"] for j in self._jobs}
+            new_jobs = []
+            for p in script_paths:
+                if not p or p in existing:
+                    continue
+                existing.add(p)
+                new_jobs.append({"script_path": p, "output_name": ""})
+            if not new_jobs:
+                return False, "所选脚本已在当前任务队列中", 0, 0
+
+            self._jobs.extend(new_jobs)
+            self._total_jobs = self._job_index + len(self._jobs)
+            return True, None, len(new_jobs), self._total_jobs
+
     def _queue_ctx(self):
         """当前队列上下文（仅多任务时返回，事件带此字段供前端区分批次进度）。"""
         if self._total_jobs > 1:
@@ -269,8 +294,12 @@ class TaskEngine:
 
     def _run_queue_worker(self):
         """后台线程：按顺序逐个执行队列中的脚本，完成或失败后进入下一个。"""
-        while self._jobs:
-            job = self._jobs[0]
+        while True:
+            # 运行中队列可被 append_jobs 追加，判空/取队首/出队均置于锁内
+            with self._lock:
+                if not self._jobs:
+                    break
+                job = self._jobs[0]
             if self._cancel_event.is_set():
                 break
             # 队首非当前任务（如解析失败后顺延）时重新解析
@@ -279,8 +308,9 @@ class TaskEngine:
                     "script": os.path.basename(job["script_path"]),
                     "error": (self.error_message or "解析失败")[:80],
                 })
-                self._jobs.pop(0)
-                self._job_index += 1
+                with self._lock:
+                    self._jobs.pop(0)
+                    self._job_index += 1
                 continue
             try:
                 self._do_generate()
@@ -298,8 +328,9 @@ class TaskEngine:
                     "script": os.path.basename(job["script_path"]),
                     "error": (self.error_message or "失败")[:100],
                 })
-            self._jobs.pop(0)
-            self._job_index += 1
+            with self._lock:
+                self._jobs.pop(0)
+                self._job_index += 1
 
         self.end_time = time.time()
         if self.status == "cancelled" or (self._cancel_event.is_set() and not self._jobs):

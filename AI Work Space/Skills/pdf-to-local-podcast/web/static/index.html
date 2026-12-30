@@ -105,12 +105,13 @@
       <div class="task-config">
         <div class="form-row">
           <div class="form-group flex-2">
-            <label>选择脚本（可加入多个，按顺序逐个生成）</label>
-            <div class="bgm-picker">
-              <select id="task-script-available"></select>
+            <label>选择脚本（可勾选多个，按顺序逐个生成）</label>
+            <div class="script-check-toolbar">
+              <span id="script-check-count" class="script-check-count">未勾选脚本</span>
               <button id="btn-add-to-queue" class="btn btn-sm">➕ 加入队列</button>
               <button id="btn-clear-queue" class="btn btn-sm">🧹 清空</button>
             </div>
+            <div id="task-script-available" class="script-check-list"></div>
             <div id="script-queue" class="script-queue"></div>
             <div class="queue-hint" id="queue-hint" style="display:none"></div>
           </div>

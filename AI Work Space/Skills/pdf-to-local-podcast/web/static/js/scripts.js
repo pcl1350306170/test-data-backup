@@ -48,7 +48,9 @@ const Scripts = {
     this.renderList();
     try {
       const data = await App.api('/api/scripts/content', { body: { path } });
-      document.getElementById('script-editor').value = data.content;
+      const editor = document.getElementById('script-editor');
+      editor.value = data.content;
+      editor.scrollTop = 0;  // 切换文档后滚动条回到顶部
       document.getElementById('parse-result').style.display = 'none';
     } catch (e) {
       App.toast('加载脚本内容失败: ' + e.message, 'error');

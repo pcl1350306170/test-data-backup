@@ -57,25 +57,93 @@ const Task = {
   async loadScriptOptions() {
     try {
       const data = await App.api('/api/scripts');
-      const sel = document.getElementById('task-script-available');
-      const cur = sel.value;
-      sel.innerHTML = '<option value="">-- 请选择脚本 --</option>' +
-        data.scripts.map(s =>
-          `<option value="${App.escapeHtml(s.path)}">${App.escapeHtml(s.name)}</option>`
-        ).join('');
-      if (cur) sel.value = cur;
+      const box = document.getElementById('task-script-available');
+      const prev = this.getCheckedItems().map(it => it.path);
+      box.innerHTML = '';
+      if (!data.scripts.length) {
+        box.innerHTML = '<div class="script-check-empty">暂无脚本</div>';
+        this.updateCheckedCount();
+        return;
+      }
+      data.scripts.forEach(s => {
+        const label = document.createElement('label');
+        label.className = 'script-check-item';
+        label.title = s.path;
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = s.path;
+        cb.checked = prev.includes(s.path);
+        cb.addEventListener('change', () => this.updateCheckedCount());
+        const nameEl = document.createElement('span');
+        nameEl.className = 'script-check-name';
+        nameEl.textContent = s.name;
+        label.appendChild(cb);
+        label.appendChild(nameEl);
+        box.appendChild(label);
+      });
+      this.updateCheckedCount();
     } catch (e) { /* ignore */ }
   },
 
-  /* ── 脚本队列（存 localStorage，换页不丢） ── */
-  addToQueue() {
-    const sel = document.getElementById('task-script-available');
-    const path = sel.value;
-    if (!path) { App.toast('请先选择脚本', 'info'); return; }
-    if (this.queue.some(q => q.path === path)) { App.toast('该脚本已在队列中', 'info'); return; }
-    const name = sel.options[sel.selectedIndex].text;
-    this.queue.push({ path, name });
-    this.renderQueue();
+  getCheckedItems() {
+    return [...document.querySelectorAll('#task-script-available input[type="checkbox"]:checked')]
+      .map(cb => ({
+        path: cb.value,
+        name: (cb.closest('.script-check-item')?.querySelector('.script-check-name')?.textContent)
+          || cb.value.split(/[\\/]/).pop(),
+      }));
+  },
+
+  uncheckAll() {
+    document.querySelectorAll('#task-script-available input[type="checkbox"]')
+      .forEach(cb => { cb.checked = false; });
+    this.updateCheckedCount();
+  },
+
+  updateCheckedCount() {
+    const el = document.getElementById('script-check-count');
+    if (!el) return;
+    const n = document.querySelectorAll('#task-script-available input[type="checkbox"]:checked').length;
+    el.textContent = n ? `已勾选 ${n} 个脚本` : '未勾选脚本';
+  },
+
+  /* ── 脚本队列（存 localStorage，换页不丢；任务进行中时直接追加到后端队列） ── */
+  async addToQueue() {
+    const items = this.getCheckedItems();
+    if (!items.length) { App.toast('请先勾选脚本', 'info'); return; }
+
+    // 任务正在执行（或暂停）中：直接追加到当前任务队列，跑完后自动接着做
+    let status = null;
+    try { status = await App.api('/api/task/status'); } catch (e) { /* ignore */ }
+    const active = status && ['parsing', 'generating', 'merging', 'validating', 'paused']
+      .includes(status.status);
+    if (active) {
+      try {
+        const res = await App.api('/api/task/append', {
+          method: 'POST',
+          body: { script_paths: items.map(it => it.path) },
+        });
+        this._lastTotalJobs = res.total_jobs || this._lastTotalJobs;
+        App.toast(`已追加 ${res.appended} 个脚本到当前任务队列（共 ${res.total_jobs} 个）`, 'success');
+        this.uncheckAll();
+        this._refreshExecQueue();
+      } catch (e) {
+        App.toast('追加队列失败: ' + e.message, 'error');
+      }
+      return;
+    }
+
+    let added = 0, dup = 0;
+    for (const it of items) {
+      if (this.queue.some(q => q.path === it.path)) { dup++; continue; }
+      this.queue.push({ path: it.path, name: it.name });
+      added++;
+    }
+    if (added) {
+      this.renderQueue();
+      this.uncheckAll();
+    }
+    if (dup) App.toast(`已跳过 ${dup} 个已在队列中的脚本`, 'info');
   },
 
   enqueue(path, name) {
