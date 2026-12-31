@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>亚华 OA 助手 · 设置</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Microsoft YaHei', sans-serif;
+            background: #f5f6f8;
+            padding: 24px;
+            color: #333;
+        }
+        .wrap { max-width: 720px; margin: 0 auto; }
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 22px 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.08);
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        h1 span { color: #e4393c; }
+        .sub { font-size: 13px; color: #888; margin-bottom: 20px; }
+        h2 {
+            font-size: 14px; font-weight: 600; color: #e4393c;
+            margin-bottom: 14px; padding-left: 8px;
+            border-left: 3px solid #e4393c;
+        }
+        .row { display: flex; gap: 12px; }
+        .group { margin-bottom: 14px; flex: 1; }
+        label { display: block; font-size: 13px; color: #555; margin-bottom: 6px; }
+        input[type="text"], input[type="number"], input[type="time"], textarea, select {
+            width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 4px;
+            font-size: 13px; font-family: inherit; transition: border-color .2s;
+        }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: #e4393c; }
+        textarea { min-height: 68px; resize: vertical; font-family: Consolas, monospace; }
+        .hint { font-size: 12px; color: #999; margin-top: 4px; line-height: 1.6; }
+        .days { display: flex; gap: 8px; }
+        .day {
+            display: flex; align-items: center; gap: 4px; min-width: 0; margin: 0;
+            padding: 6px 10px; border: 1px solid #ddd; border-radius: 4px;
+            font-size: 13px; color: #555; cursor: pointer; user-select: none;
+        }
+        .day input { width: 14px; height: 14px; }
+        .switch { display: flex; align-items: center; gap: 8px; }
+        .switch input { width: 16px; height: 16px; }
+        .btns { display: flex; gap: 10px; margin-top: 6px; }
+        button {
+            padding: 10px 18px; border: none; border-radius: 4px; font-size: 13px;
+            font-weight: 500; cursor: pointer;
+        }
+        .primary { background: #e4393c; color: #fff; }
+        .primary:hover { background: #c9302c; }
+        .ghost { background: #f0f0f0; color: #333; }
+        .ghost:hover { background: #e4e4e4; }
+        .msg { margin-top: 14px; font-size: 13px; display: none; padding: 10px 12px; border-radius: 4px; }
+        .msg.ok { display: block; background: #e7f6e9; color: #2e7d32; }
+        .msg.err { display: block; background: #fdecea; color: #c62828; }
+        .log-list { max-height: 320px; overflow: auto; font-size: 12px; }
+        .log-item { padding: 7px 0; border-bottom: 1px dashed #eee; line-height: 1.7; }
+        .log-item b { color: #333; }
+        .log-ok { color: #2e7d32; }
+        .log-fail { color: #c62828; }
+        .log-time { color: #999; margin-right: 8px; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>亚华 <span>OA</span> 助手</h1>
+    <p class="sub">定时打卡 / 快捷加班申请 / 设计变更，设置保存在当前 Chrome 账号</p>
+
+    <div class="card">
+        <h2>站点</h2>
+        <div class="group">
+            <label>OA 站点根地址</label>
+            <input type="text" id="oaBaseUrl" placeholder="https://oa.yarward.com:35877">
+        </div>
+        <div class="group">
+            <label>出勤页地址（打卡按钮只在这一页）</label>
+            <input type="text" id="attendUrl">
+            <p class="hint">保持默认 <code>…/attend</code> 即可，它会自动跳到「出勤情况」页；门户默认页没有打卡入口，入口在「更多应用 → 出勤」。</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>定时打卡</h2>
+        <div class="group switch">
+            <input type="checkbox" id="attEnabled">
+            <label for="attEnabled" style="margin:0">启用定时打卡（需保持 Chrome 运行）</label>
+        </div>
+        <div class="group">
+            <label>生效周几（只在这些日子的时段内工作）</label>
+            <div class="days" id="dayBoxes">
+                <label class="day"><input type="checkbox" value="1"><span>一</span></label>
+                <label class="day"><input type="checkbox" value="2"><span>二</span></label>
+                <label class="day"><input type="checkbox" value="3"><span>三</span></label>
+                <label class="day"><input type="checkbox" value="4"><span>四</span></label>
+                <label class="day"><input type="checkbox" value="5"><span>五</span></label>
+                <label class="day"><input type="checkbox" value="6"><span>六</span></label>
+                <label class="day"><input type="checkbox" value="0"><span>日</span></label>
+            </div>
+        </div>
+        <div class="row">
+            <div class="group">
+                <label>签到时间段 · 起</label>
+                <input type="time" id="inStart">
+            </div>
+            <div class="group">
+                <label>签到时间段 · 止</label>
+                <input type="time" id="inEnd">
+            </div>
+        </div>
+        <div class="row">
+            <div class="group">
+                <label>签退时间段 · 起</label>
+                <input type="time" id="outStart">
+            </div>
+            <div class="group">
+                <label>签退时间段 · 止</label>
+                <input type="time" id="outEnd">
+            </div>
+        </div>
+        <div class="row">
+            <div class="group">
+                <label>提醒间隔（分钟）</label>
+                <input type="number" id="remindIntervalMin" min="1" max="30">
+            </div>
+            <div class="group">
+                <label>连续几次无响应就自动打卡</label>
+                <input type="number" id="remindCount" min="1" max="10">
+            </div>
+            <div class="group">
+                <label>时段结束后宽限（分钟）</label>
+                <input type="text" value="10（固定值，改 background.js）" disabled>
+            </div>
+        </div>
+        <p class="hint">工作方式：在时间段内随机取一个时刻开始检查 → 发现还没打卡就弹 1 条通知提醒你 →
+        下个检查点（约 1 分钟后）仍未打卡就自动帮你打卡。如果你先自己打好了，插件查到记录就自动闭嘴。
+        把「连续几次无响应」调大可以改成多次提醒。</p>
+        <div class="group switch">
+            <input type="checkbox" id="rescueEarlyLeave">
+            <label for="rescueEarlyLeave" style="margin:0">提前点了签退（早于班次签退时间）时，在签退时段内自动再签退一次把时间刷新</label>
+        </div>
+        <div class="group switch">
+            <input type="checkbox" id="requireWorkday">
+            <label for="requireWorkday" style="margin:0">只在考勤日打卡（单双周轮休 + 节假日）</label>
+        </div>
+        <div class="row">
+            <div class="group">
+                <label>单双周锚点（该周的周一）</label>
+                <input type="text" id="weekAnchorMonday" placeholder="2026-12-14">
+            </div>
+            <div class="group">
+                <label>该周是</label>
+                <select id="weekAnchorKind">
+                    <option value="single">单周（周一~周六）</option>
+                    <option value="double">双周（周一~周五）</option>
+                </select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="group">
+                <label>节假日（每行一个，如 2027-01-01）</label>
+                <textarea id="holidays" placeholder="2027-01-01"></textarea>
+            </div>
+            <div class="group">
+                <label>调休上班日（每行一个）</label>
+                <textarea id="makeupWorkdays"></textarea>
+            </div>
+        </div>
+        <p class="hint">签退时间会影响加班计算：17:30 之后离开越晚加班越多，自动签退按你填的时间写入记录。</p>
+    </div>
+
+    <div class="card">
+        <h2>加班申请 / 设计变更</h2>
+        <div class="group">
+            <label>加班申请流程表单地址</label>
+            <input type="text" id="overtimeUrl" placeholder="https://oa.yarward.com:35877/sp/workflow/flowpage/create/...">
+        </div>
+        <div class="group">
+            <label>加班申请预填字段（JSON：{ "字段名": "值" }）</label>
+            <textarea id="overtimeMap" placeholder='{"加班事由":"版本发布","加班时长":"2"}'></textarea>
+        </div>
+        <div class="group">
+            <label>设计变更流程表单地址</label>
+            <input type="text" id="designUrl" placeholder="https://oa.yarward.com:35877/sp/workflow/flowpage/create/...">
+        </div>
+        <div class="group">
+            <label>设计变更预填字段（JSON）</label>
+            <textarea id="designMap" placeholder='{"变更模块":"","变更原因":""}'></textarea>
+        </div>
+        <p class="hint">先用浮窗里的「扫描表单字段」看清楚字段名，再填这里；提交按钮始终由你手动点。</p>
+    </div>
+
+    <div class="card">
+        <h2>浮窗与外观</h2>
+        <div class="row">
+            <div class="group">
+                <label>按钮收缩态图片 URL（留空显示 OA 字样）</label>
+                <input type="text" id="btnImageCollapsed">
+            </div>
+            <div class="group">
+                <label>按钮展开态图片 URL</label>
+                <input type="text" id="btnImageExpanded">
+            </div>
+        </div>
+        <div class="group">
+            <label>菜单自动收起（秒，0 = 不收起）</label>
+            <input type="number" id="autoCollapseTimeout" min="0" max="300">
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>操作日志</h2>
+        <div class="log-list" id="logList">加载中…</div>
+        <div class="btns" style="margin-top:12px">
+            <button class="ghost" id="refreshLog">刷新</button>
+            <button class="ghost" id="clearLog">清空日志</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="btns">
+            <button class="primary" id="save">保存设置</button>
+            <button class="ghost" id="reset">恢复默认</button>
+        </div>
+        <div class="msg" id="msg"></div>
+    </div>
+</div>
+
+<script src="storage.js"></script>
+<script src="workday.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

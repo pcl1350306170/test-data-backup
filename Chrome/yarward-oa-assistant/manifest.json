@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "亚华 OA 助手",
+  "version": "0.1.7",
+  "description": "亚华 OA 快捷操作：定时打卡、快速加班申请、设计变更申请等，逐步扩展",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage", "alarms", "tabs", "notifications"],
+  "host_permissions": ["https://oa.yarward.com:35877/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://oa.yarward.com:35877/*"],
+      "js": [
+        "storage.js",
+        "workday.js",
+        "modules/attendance.js",
+        "modules/oaForm.js",
+        "modules/overtime.js",
+        "modules/designChange.js",
+        "content.js"
+      ],
+      "css": ["button.css", "oa.css"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "options_page": "options.html",
+  "web_accessible_resources": [
+    {
+      "resources": ["*.png", "*.jpg", "*.svg"],
+      "matches": ["https://oa.yarward.com:35877/*"]
+    }
+  ],
+  "action": {
+    "default_title": "亚华 OA 助手",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  }
+}
+
+
+
+
+
+

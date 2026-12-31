@@ -1,0 +1,142 @@
+/* ===== 亚华 OA 助手 · 扩展样式（基础浮窗样式在 button.css） ===== */
+
+/* 主按钮改成 OA 主题红，与站点头部一致 */
+#tple-toggle-btn {
+    background: linear-gradient(135deg, #e4393c, #b01f22);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+#tple-toggle-btn.expanded {
+    background: linear-gradient(135deg, #e4393c, #7c1416);
+    font-size: 15px;
+}
+
+/* ===== 打卡状态面板 ===== */
+.oa-status-box {
+    font-size: 14px;
+    color: #333;
+}
+
+.oa-status-main {
+    font-size: 20px;
+    font-weight: 700;
+    color: #e4393c;
+    margin-bottom: 4px;
+}
+
+.oa-status-sub {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 14px;
+}
+
+.oa-status-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px dashed #eee;
+    font-size: 13px;
+    color: #666;
+}
+
+.oa-status-row b {
+    color: #333;
+}
+
+.oa-status-addr {
+    font-size: 12px;
+    color: #777;
+    line-height: 1.7;
+    padding: 8px 0 14px;
+    word-break: break-all;
+}
+
+/* 弹窗内的多行文本与下拉 */
+.ward-form-group textarea,
+.ward-form-group select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 13px;
+    box-sizing: border-box;
+    font-family: inherit;
+    resize: vertical;
+}
+
+.ward-form-group textarea:focus,
+.ward-form-group select:focus {
+    outline: none;
+    border-color: #e4393c;
+}
+
+/* 考勤结果徽标 */
+.oa-badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.oa-badge.ok { background: #e7f6e9; color: #2e7d32; }
+.oa-badge.warn { background: #fff6e5; color: #b26a00; }
+.oa-badge.bad { background: #fdecea; color: #c62828; }
+.oa-badge.plain { background: #f0f0f0; color: #666; }
+
+/* ===== 按钮行 ===== */
+.oa-btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.oa-btn-row .ward-submit-btn {
+    flex: 1;
+    margin-top: 0;
+}
+
+/* ===== 表单字段扫描结果 ===== */
+.oa-field-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px dashed #eee;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.oa-field-row b {
+    color: #333;
+    min-width: 96px;
+}
+
+.oa-field-row span {
+    color: #1565C0;
+    min-width: 64px;
+}
+
+.oa-field-row em {
+    color: #999;
+    font-style: normal;
+}
+
+.oa-field-row i {
+    color: #7b1fa2;
+    font-style: normal;
+}
+
+/* ===== 提示 ===== */
+.oa-tip {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: #fff8e1;
+    border-left: 3px solid #ffb300;
+    border-radius: 3px;
+    font-size: 12px;
+    color: #8d6e63;
+    line-height: 1.7;
+}
