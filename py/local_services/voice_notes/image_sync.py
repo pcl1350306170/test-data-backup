@@ -187,6 +187,22 @@ def _commit_and_push(filenames, cfg):
 
 
 # ------------------------------------------------------------------ 对外入口
+def find_image_urls(content, prefix=""):
+    """返回正文中需要同步的在线图片 [(原始串, 还原转义后的URL)]；已在图床上的地址会被跳过。"""
+    out = []
+    for raw in dict.fromkeys(URL_RE.findall(content or "")):
+        u = _unescape_url(raw)
+        if _is_img_url(u, prefix):
+            out.append((raw, u))
+    return out
+
+
+def has_pending_images(content, cfg=None):
+    """正文是否含有尚未同步到图床的在线图片（前端「下载图片」按钮显示依据）。"""
+    cfg = _cfg(cfg)
+    return bool(find_image_urls(content, cfg["cdn_prefix"]))
+
+
 def sync_content(content, cfg=None):
     """扫描正文中的在线图片：下载到 image-cdn → 提交推送 → 返回改写后的正文与处理报告。
     任何一步失败都不改对应 URL；报告字段：images/synced/failed/rewritten/error。"""
@@ -196,11 +212,7 @@ def sync_content(content, cfg=None):
         return content, report
     cfg = _cfg(cfg)
     prefix = cfg["cdn_prefix"]
-    img_raws = []
-    for raw in dict.fromkeys(URL_RE.findall(content)):
-        u = _unescape_url(raw)
-        if _is_img_url(u, prefix):
-            img_raws.append((raw, u))
+    img_raws = find_image_urls(content, prefix)
     if not img_raws:
         return content, report
 

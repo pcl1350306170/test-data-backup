@@ -1099,6 +1099,21 @@
       function catColor(id) { var h = 0; id = id || ''; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return PALETTE[h % PALETTE.length]; }
       function catName(id) { if (!id) return '未分类'; for (var i = 0; i < state.cats.length; i++) if (state.cats[i].id === id) return state.cats[i].name; return '未分类'; }
       var RS = { local: ['仅本地', 'local'], synced: ['远端现存', 'synced'], deleted: ['远端已删', 'deleted'] };
+      // 是否存在尚未同步到图床的在线图片（与服务端 image_sync 的识别规则一致）
+      var IMG_CDN_PREFIX = 'https://cdn.jsdelivr.net/gh/pcl1350306170/image-cdn@refs/heads/main/Upload/';
+      var IMG_URL_RE = new RegExp('https?://[^\\s\\)\\]"<>]+', 'g');
+      var IMG_EXT_RE = new RegExp('\\.(png|jpe?g|gif|webp|bmp|svg|avif)(\\?[^#]*)?(#.*)?$', 'i');
+      var IMG_HOST_RE = new RegExp('^(https?:)?//(images\\.openai\\.com|www\\.google\\.com/s2/favicons|[^/?#]+\\.googleusercontent\\.com|[^/?#]+\\.githubusercontent\\.com|i\\.imgur\\.com)(/|$|\\?)', 'i');
+      function hasPendingImages(content) {
+        IMG_URL_RE.lastIndex = 0;
+        var m;
+        while ((m = IMG_URL_RE.exec(content || '')) !== null) {
+          var u = m[0].replace(/\\([&?#=+])/g, '$1');
+          if (u.indexOf(IMG_CDN_PREFIX) === 0) continue;
+          if (IMG_EXT_RE.test(u) || IMG_HOST_RE.test(u)) return true;
+        }
+        return false;
+      }
 
       var renderSeq = 0;
       function renderList() {
@@ -1146,6 +1161,21 @@
             });
             if (n.pinned) pinB.className = 'pinned';
             ops.appendChild(pinB);
+            if (hasPendingImages(n.content)) {
+              var dlB = btn('下载图片', function () {
+                dlB.disabled = true; dlB.textContent = '下载中…';
+                api('/api/notes/' + n.id + '/sync_images', { method: 'POST' }).then(function (d) {
+                  if (d && d.started) { toast('已开始下载图片…'); return; }
+                  toast((d && d.reason) || '没有需要下载的图片');
+                  dlB.disabled = false; dlB.textContent = '下载图片';
+                  if (d && !d.running) load();
+                }).catch(function (e) {
+                  toast('下载图片失败：' + e.message);
+                  dlB.disabled = false; dlB.textContent = '下载图片';
+                });
+              });
+              ops.appendChild(dlB);
+            }
           }
           ops.appendChild(btn('复制', function () { copy(n); }));
           if (!state.readonly) {
@@ -1587,6 +1617,7 @@
           else if (d.failed) msg = '图片同步失败：' + d.failed + ' 张图片无法下载（保留原链接）';
           else msg = '图片已同步到图床（' + d.synced + ' 张）';
           toast(msg);
+          if (state.mode === 'db') load();
         };
       }
 

@@ -97,14 +97,22 @@ async def sse_events(request: Request):
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
+IMG_SYNC_LOCK = threading.Lock()
+IMG_SYNC_RUNNING = set()
+
+
 def _sync_note_images(note_id, content):
     """后台任务：下载图片→提交推送→改写 md 原文，完成后通过 SSE 通知前端。"""
-    report = image_sync.process_note({"id": note_id, "content": content})
-    if not report.get("images") and not report.get("error"):
-        return
-    payload = {"type": "image_sync", "note_id": note_id}
-    payload.update(report)
-    EVENTS.publish(payload)
+    try:
+        report = image_sync.process_note({"id": note_id, "content": content})
+        if not report.get("images") and not report.get("error"):
+            return
+        payload = {"type": "image_sync", "note_id": note_id}
+        payload.update(report)
+        EVENTS.publish(payload)
+    finally:
+        with IMG_SYNC_LOCK:
+            IMG_SYNC_RUNNING.discard(note_id)
 
 
 # ---------------------------------------------------------------- 请求体
@@ -181,7 +189,7 @@ def list_notes(kw: str = Query(""), category_id: Optional[str] = Query(None),
 
 
 @app.post("/api/notes")
-def create_note(body: NoteBody, background: BackgroundTasks):
+def create_note(body: NoteBody):
     content = (body.content or "").strip()
     if not content:
         raise HTTPException(status_code=400, detail="内容不能为空")
@@ -189,8 +197,7 @@ def create_note(body: NoteBody, background: BackgroundTasks):
                           created_at=body.created_at, source="local", tags=body.tags)
     if not note:
         raise HTTPException(status_code=500, detail="保存失败")
-    # 先返回成功；图片下载/推送/改写 md 原文放后台，完成后通过 SSE 给前端推送提示
-    background.add_task(_sync_note_images, note["id"], note.get("content") or "")
+    # 图片不再自动下载：由前端在卡片上点「下载图片」手动触发
     return note
 
 
@@ -240,6 +247,23 @@ def pin_note(note_id: str, body: PinBody):
     if not db.set_pinned(note_id, bool(body.pinned)):
         raise HTTPException(status_code=404, detail="记录不存在")
     return db.get_note(note_id)
+
+
+@app.post("/api/notes/{note_id}/sync_images")
+def sync_note_images(note_id: str, background: BackgroundTasks):
+    """手动触发：下载该笔记里尚未同步的在线图片（后台执行，完成后 SSE 通知）。"""
+    note = db.get_note(note_id)
+    if not note:
+        raise HTTPException(status_code=404, detail="记录不存在")
+    content = note.get("content") or ""
+    if not image_sync.has_pending_images(content):
+        return {"ok": True, "started": False, "reason": "没有需要下载的图片"}
+    with IMG_SYNC_LOCK:
+        if note_id in IMG_SYNC_RUNNING:
+            return {"ok": True, "started": False, "running": True, "reason": "该笔记图片正在下载中"}
+        IMG_SYNC_RUNNING.add(note_id)
+    background.add_task(_sync_note_images, note_id, content)
+    return {"ok": True, "started": True}
 
 
 # ---------------------------------------------------------------- 分类
